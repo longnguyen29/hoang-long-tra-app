@@ -13,6 +13,7 @@ import { authenticateManagerRequest } from "@/lib/staff-api-auth";
 import { maybeSendShippingSms, readShippingSms } from "@/lib/shipping-sms-server";
 import { readOrderSmsHistory } from "@/lib/order-sms-history-server";
 import { SUPPORTED_SELLING_UNITS } from "@/lib/selling-units";
+import { RECIPIENTS, VAT_RATES } from "@/lib/sale-terms";
 import { applyOrderLinePriceChanges } from "@/lib/order-price-history";
 
 async function readEvents(admin, orderId) {
@@ -277,6 +278,12 @@ export async function PATCH(request, { params }) {
   const update = {};
   const events = [];
   let expectedPriceLines = null;
+  if (body?.saleVatRate !== undefined || body?.paymentRecipient !== undefined) {
+    if (!VAT_RATES.includes(body.saleVatRate) || !Object.hasOwn(RECIPIENTS,body.paymentRecipient)) return Response.json({ok:false,error:"invalid_sale_terms"},{status:400});
+    update.sale_vat_rate = body.saleVatRate;
+    update.payment_recipient = body.paymentRecipient;
+    events.push({kind:"price_change",message:"VAT cộng thêm "+body.saleVatRate+"% · Nhận tiền: "+RECIPIENTS[body.paymentRecipient]});
+  }
   if (externalVehicle !== undefined) {
     const valid = externalVehicle === null || (
       externalVehicle && !Array.isArray(externalVehicle)
@@ -416,6 +423,7 @@ export async function PATCH(request, { params }) {
     .select()
     .maybeSingle();
   if (error) {
+    if (error.message?.includes("sale_terms_payment_locked")) return Response.json({ok:false,error:"receivable_exists"},{status:409});
     if (`${error.message || ''} ${error.details || ''}`.includes('procedure_stop_or_preflight_incomplete')) {
       const { data: run } = await staff.admin.from('procedure_runs').select('id').eq('order_id', id).maybeSingle();
       return Response.json({ ok: false, error: 'procedure_preflight_incomplete', procedureRunId: run?.id || null }, { status: 409 });
