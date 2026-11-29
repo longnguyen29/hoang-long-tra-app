@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { authenticateStaffRequest } from "@/lib/staff-api-auth";
-import { canReviewTastings, INFUSION_FIELDS, isTastingId, validTasting } from "@/lib/tea-tasting";
+import { canReviewTastings, submittedInfusion, isTastingId, validTasting } from "@/lib/tea-tasting";
 
 const TABLE = "tea_tasting_sheets";
 const reply = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -38,9 +38,7 @@ export async function POST(request) {
   const table = actor.admin.from(TABLE);
   if (body.action === "submit") {
     if (!validTasting(body)) return reply({ error: "Kiểm tra tên trà và các lượt nước trước khi gửi." }, 400);
-    const infusions = body.infusions.map(({ id, at, seconds, ...fields }) => ({
-      id, at, seconds, ...Object.fromEntries(INFUSION_FIELDS.map(({ key }) => [key, fields[key]])),
-    }));
+    const infusions = body.infusions.map(submittedInfusion);
     const record = { id: body.id, tea: body.tea.trim(), notes: body.notes, infusions, submitted_by: actor.user.id };
     const { error } = await table.insert(record);
     if (!error) return reply({ ok: true }, 201);

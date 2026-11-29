@@ -10,8 +10,8 @@
 .editor,.grid { display:grid; gap:.8rem; }
 .editor { max-width:58rem; margin-block:1rem .25rem; }
 .editor label { display:grid; gap:.28rem; font-size:.9rem; }
-.editor input,.editor textarea { min-width:0; width:100%; min-height:44px; padding:.5rem; border:1px solid var(--color-rule); border-radius:var(--radius-control); background:var(--color-paper); color:inherit; font:inherit; font-size:1rem; }
-.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); padding:.75rem; min-width:0; border:1px solid var(--color-rule); }
+.editor input,.editor select,.editor textarea { min-width:0; width:100%; min-height:44px; padding:.5rem; border:1px solid var(--color-rule); border-radius:var(--radius-control); background:var(--color-paper); color:inherit; font:inherit; font-size:1rem; }
+.grid { grid-template-columns:minmax(0,1fr); padding:.75rem; min-width:0; border:1px solid var(--color-rule); }
 .grid legend { padding:0 .3rem; font-weight:600; }
 .rounds { max-height:10rem; overflow:auto; }
 .list p,.sheet p { margin:.55rem 0; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -21,3 +21,10 @@
 .sheet li { margin:.55rem 0; }
 .picker { margin:1rem 0; padding:.85rem; background:var(--color-paper-2); border:1px solid var(--color-rule); }
 .customer h3,.picker h4 { margin:.3rem 0; }
+
+.preset,.profile { display:grid; gap:.45rem; min-width:0; }
+.profile { margin:0; border:0; padding:.35rem 0; }
+.profile legend { padding:0; }
+.choices { display:flex; flex-wrap:wrap; gap:.35rem; }
+.choices button { border-radius:2rem; display:inline-flex; align-items:center; gap:.25rem; }
+.choices button[aria-pressed=true] { background:var(--color-ink); color:var(--color-paper); }
