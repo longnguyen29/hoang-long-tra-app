@@ -7,9 +7,10 @@ import { CalendarDays, ChevronDown, ExternalLink, LogOut, Menu } from "lucide-re
 import { createClient } from "@/lib/supabase/client";
 import { visibleStaffWorkAreas, activeStaffWorkLink } from "./staff-navigation";
 import styles from "./StaffShell.module.css";
+import LiveTeaTasting from "./LiveTeaTasting";
 import { StaffFeaturesContext } from "./StaffFeatures";
 
-export default function StaffShell({ children, partnerNetworkEnabled = false, allowedModules = null, canManageAccess = false }) {
+export default function StaffShell({ children, tastingUserId, tastingReviewer, partnerNetworkEnabled = false, allowedModules = null, canManageAccess = false }) {
   const pathname = usePathname();
   const router = useRouter();
   const search = useSearchParams();
@@ -69,6 +70,7 @@ export default function StaffShell({ children, partnerNetworkEnabled = false, al
       <div className={styles.account}><button onClick={logout} disabled={leaving} aria-label="Đăng xuất"><LogOut/><span>{leaving ? "Đang đăng xuất…" : "Đăng xuất"}</span></button>{error && <p role="alert">{error}</p>}</div>
     </aside>
     <div id="staff-content" tabIndex={-1} className={styles.content}>
+      {tastingUserId && ["/admin", "/admin/work"].includes(pathname) && <LiveTeaTasting key={tastingUserId} userId={tastingUserId} reviewer={tastingReviewer}/>}
       {children}
     </div>
   </div></StaffFeaturesContext.Provider>;
