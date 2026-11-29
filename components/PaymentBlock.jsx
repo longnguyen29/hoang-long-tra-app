@@ -23,7 +23,7 @@ export default function PaymentBlock({ order, payment, qrUrl, locale = "vi", t, 
         <div>
           <p style={{ fontSize: 13, color: TOKENS.jadeSoft, marginBottom: 12 }}>{t.paymentHint}</p>
           <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-            <img src={qrUrl} alt="VietQR" style={{ width: 140, height: 140, borderRadius: 8, border: `1px solid ${TOKENS.brassDeep}33` }} />
+            <div style={{width:"min(100%, 320px)", textAlign:"center"}}><img src={qrUrl} alt="VietQR" style={{ width: "100%", height: "auto", imageRendering: "pixelated", borderRadius: 8, border: `1px solid ${TOKENS.brassDeep}33` }} /><a href={qrUrl} download="Hoang-Long-QR.png">{locale === "en" ? "Save QR image" : "Lưu ảnh QR"}</a></div>
             <div style={{ fontSize: 13, lineHeight: 1.9 }}>
               <div><strong>{payment.bankShortName}</strong></div>
               <div>{t.accountNumberLabel}: {payment.accountNumber}</div>

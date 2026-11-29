@@ -11,3 +11,5 @@
 .options button:disabled{opacity:.5;cursor:default}
 .options .error{color:#963d2e;margin:12px 0 0}
 @media(max-width:480px){.options{width:100%;max-width:100%}.options button{width:100%}}
+
+.saveQr{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;color:#173b2d;font-weight:600;text-underline-offset:3px}
