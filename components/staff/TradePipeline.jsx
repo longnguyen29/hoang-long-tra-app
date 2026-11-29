@@ -17,6 +17,7 @@ import LoadFailure from "./LoadFailure";
 import styles from "./TradePipeline.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import { persistFollowup } from "@/lib/customer-followup-entry";
+import { CustomerTastingSheets } from "./TastingSheets";
 import CustomerOrders from "./CustomerOrders";
 import CustomerFollowupSheet from "./CustomerFollowupSheet";
 import CustomerAgenda from "./CustomerAgenda";
@@ -537,9 +538,10 @@ export default function TradePipeline({ supabase, email, role }) {
     {selected && <div className={styles.overlay} onPointerDown={(event) => { if (event.target === event.currentTarget) closeSelected(); }}><aside ref={dialogRef} tabIndex={-1} className={styles.drawer} aria-label="Chi tiết cơ hội" role="dialog" aria-modal="true">
       <header><div><p>{stageLabel(selected.stage)}</p><h2>{selected.business_name}</h2><span>{selected.preferred_contact || selected.contact}</span></div><button type="button" onClick={closeSelected} aria-label="Đóng"><X/></button></header>
       <nav className={styles.profileNav} aria-label="Nội dung hồ sơ khách hàng">
-        {[["care","Chăm sóc"],["trade","Mẫu, giá & đơn"],["details","Thông tin"]].map(([id,label]) =>
+        {[["care","Chăm sóc"],["trade","Mẫu, giá & đơn"],["tasting","Thử trà"],["details","Thông tin"]].map(([id,label]) =>
           <button key={id} type="button" aria-pressed={profilePage === id} aria-controls={`customer-panel-${id}`} onClick={() => { setProfilePage(id); dialogRef.current?.scrollTo({ top: 0 }); }}>{label}</button>)}
       </nav>
+      {profilePage === "tasting" && <div id="customer-panel-tasting"><CustomerTastingSheets key={selected.id} customer={selected}/></div>}
       {canManageB2B && profilePage === "care" && <CustomerB2BWorkflow key={selected.id} customerId={selected.id}
         onClassificationChange={() => setB2bOverviewRevision(value => value + 1)}/>}
       <div id="customer-panel-care" hidden={profilePage !== "care"}>

@@ -1,0 +1,23 @@
+.desk,.customer { color:var(--color-ink); background:var(--color-paper); padding:1rem clamp(1rem,3vw,2rem); border-bottom:1px solid var(--color-rule); }
+.desk { border-top:3px solid var(--color-accent); }
+.bar,.actions,.links,.rounds { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.bar { justify-content:space-between; }
+.desk small,.sheet small { display:block; color:var(--color-muted); margin-top:.2rem; }
+.desk button,.customer button { min-height:44px; padding:.45rem .85rem; border:1px solid var(--color-rule); border-radius:var(--radius-control); background:var(--color-paper); color:var(--color-ink); font:inherit; cursor:pointer; }
+.desk .primary,.rounds button[aria-pressed=true] { display:inline-flex; align-items:center; gap:.25rem; background:var(--color-ink); color:var(--color-paper); }
+.desk button:disabled,.customer button:disabled { opacity:.55; cursor:default; }
+.links button { padding:.1rem .25rem; border:0; font-size:.85rem; text-decoration:underline; text-underline-offset:.22em; }
+.editor,.grid { display:grid; gap:.8rem; }
+.editor { max-width:58rem; margin-block:1rem .25rem; }
+.editor label { display:grid; gap:.28rem; font-size:.9rem; }
+.editor input,.editor textarea { min-width:0; width:100%; min-height:44px; padding:.5rem; border:1px solid var(--color-rule); border-radius:var(--radius-control); background:var(--color-paper); color:inherit; font:inherit; font-size:1rem; }
+.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); padding:.75rem; min-width:0; border:1px solid var(--color-rule); }
+.grid legend { padding:0 .3rem; font-weight:600; }
+.rounds { max-height:10rem; overflow:auto; }
+.list p,.sheet p { margin:.55rem 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.sheet { padding:.65rem 0; border-top:1px solid var(--color-rule); overflow-wrap:anywhere; }
+.sheet summary { min-height:44px; cursor:pointer; }
+.sheet ol { padding-left:1.4rem; }
+.sheet li { margin:.55rem 0; }
+.picker { margin:1rem 0; padding:.85rem; background:var(--color-paper-2); border:1px solid var(--color-rule); }
+.customer h3,.picker h4 { margin:.3rem 0; }
