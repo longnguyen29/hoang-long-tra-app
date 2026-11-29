@@ -1,4 +1,5 @@
 "use client";
+import { paymentQrUrl } from "@/lib/payment-qr";
 import { formatMassKg } from "@/lib/format-mass";
 import { catalogSellingUnit, sellingUnitLabel, formatLineQuantities } from "@/lib/selling-units";
 import { safeReferrer } from "@/lib/public-attribution";
@@ -1471,11 +1472,8 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
 
   const vietQrUrl = (order, amountOverride) => {
     if (!payment.bin || !payment.accountNumber) return null;
-    const info = encodeURIComponent(order ? order.id : "");
-    const name = encodeURIComponent(payment.accountName || "");
     const amount = amountOverride ?? order?.estimatedTotal;
-    const amountParam = amount ? `&amount=${Math.round(amount)}` : "";
-    return `https://img.vietqr.io/image/${payment.bin}-${payment.accountNumber}-compact2.png?accountName=${name}&addInfo=${info}${amountParam}`;
+    return paymentQrUrl(order?.id || "", amount || null);
   };
 
   const unreadOrders = orders.filter((o) => o.unread).length;

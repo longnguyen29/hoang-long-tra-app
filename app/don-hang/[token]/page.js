@@ -1,3 +1,4 @@
+import { paymentQrUrl } from "@/lib/payment-qr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, Info, MessageCircle, PackageCheck, RefreshCw, ExternalLink, ScanLine, Truck, WalletCards } from "lucide-react";
@@ -53,9 +54,7 @@ const money = (value) => new Intl.NumberFormat("vi-VN", {
 
 function vietQrUrl(payment, paymentReference, amount) {
   if (!payment?.bin || !payment?.account_number || amount <= 0) return "";
-  const name = encodeURIComponent(payment.account_name || "");
-  const info = encodeURIComponent(paymentReference);
-  return `https://img.vietqr.io/image/${encodeURIComponent(payment.bin)}-${encodeURIComponent(payment.account_number)}-compact2.png?accountName=${name}&addInfo=${info}&amount=${Math.round(amount)}`;
+  return paymentQrUrl(paymentReference, amount);
 }
 
 async function readOrder(token) {
@@ -206,7 +205,7 @@ export default async function PublicOrderJourneyPage({ params }) {
               <div className={styles.transferSlip}>
                 {qrUrl ? <figure>
                   <img src={qrUrl} alt={`Mã QR thanh toán ${money(remaining)}`}/>
-                  <figcaption><ScanLine aria-hidden="true"/>Quét QR để điền sẵn số tiền và nội dung</figcaption>
+                  <figcaption><ScanLine aria-hidden="true"/><a href={qrUrl} download="Hoang-Long-QR.png">Lưu ảnh QR thanh toán</a></figcaption>
                 </figure> : <p className={styles.qrUnavailable}>Mã QR sẽ xuất hiện sau khi Nhà hoàn tất thông tin tài khoản.</p>}
                 <dl>
                   <div><dt>Ngân hàng</dt><dd>{payment?.bank_short_name || "—"}</dd></div>

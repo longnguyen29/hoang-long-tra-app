@@ -34,7 +34,9 @@
     "lucide-react": "^0.454.0",
     "next": "^16.2.12",
     "pdf-lib": "1.17.1",
+    "qrcode": "1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "vietnam-qr-pay": "1.5.1"
   }
 }

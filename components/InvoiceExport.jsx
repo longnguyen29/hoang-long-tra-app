@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { Printer } from 'lucide-react';
-import { buildOrderInvoiceHtml } from '@/lib/order-invoice';
+import { buildOrderInvoiceHtml, invoicePaymentDetails } from '@/lib/order-invoice';
 import styles from './InvoiceExport.module.css';
 
 export default function InvoiceExport({ order, locale = 'vi', disabled = false, payment, receivable }) {
@@ -11,6 +11,7 @@ export default function InvoiceExport({ order, locale = 'vi', disabled = false, 
   const [preparing, setPreparing] = useState(false);
   const helpId = useId();
   const en = locale === 'en';
+  const qr = order && invoicePaymentDetails(order, { payment, receivable }).qrUrl;
   const print = async () => {
     if (disabled || preparing || !order) return;
     setError('');
@@ -54,6 +55,7 @@ export default function InvoiceExport({ order, locale = 'vi', disabled = false, 
       <p id={helpId}>{en ? 'The saved price before a per-order price adjustment. Missing originals display “—”. The payable total stays unchanged.' : 'Giá trước khi sửa giá riêng cho đơn, đã được lưu. Chưa lưu sẽ hiện “—”. Tổng thanh toán giữ nguyên.'}</p>
       <p>{en ? 'The invoice includes a payment QR. Recorded payments are deducted when the order has a payment ledger.' : 'Hóa đơn kèm QR thanh toán; trừ khoản đã ghi nhận nếu đơn có theo dõi thanh toán.'}</p>
       <button type="button" disabled={disabled || preparing || !order} onClick={print}><Printer size={16} aria-hidden="true"/>{preparing ? (en ? 'Preparing QR…' : 'Đang chuẩn bị QR…') : (en ? 'Print / save PDF' : 'In / lưu PDF')}</button>
+      {qr && !disabled && <a className={styles.saveQr} href={qr} download="Hoang-Long-QR.png">{en ? 'Save QR image' : 'Lưu ảnh QR'}</a>}
       {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   </details>;
