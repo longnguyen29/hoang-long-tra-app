@@ -1,10 +1,57 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
-import { addInfusion, INFUSION_FIELDS, MAX_INFUSIONS, newTasting, readTasting, tastingKey, writeTasting } from "@/lib/tea-tasting";
+import { Check, Plus } from "lucide-react";
+import { addInfusion, INFUSION_FIELDS, MAX_INFUSIONS, newTasting, readTasting, sensorySelection, tastingKey, writeTasting } from "@/lib/tea-tasting";
 import { tastingRequest, TastingList } from "./TastingSheets";
 import styles from "./TeaTasting.module.css";
+
+const TEA_NAMES = ["Hồng Trà Shan Mật", "Hồng Trà Shan Khói", "Lục Trà Shan Mộc", "Lục Trà Lài", "Lục Trà Sen", "Lục Trà Hoa Ngọc Lan", "Phổ Nhĩ Sống", "Phổ Nhĩ Chín"];
+const STEEP_SECONDS = ["5", "10", "15", "20", "30", "45", "60", "90", "120", "180"];
+
+function PresetField({ label, options, value, onChange, numeric, disabled }) {
+  const [custom, setCustom] = useState(false);
+  const isCustom = custom || Boolean(value && !options.includes(value));
+  return <div className={styles.preset}>
+    <label>{label}<select disabled={disabled} value={isCustom ? "other" : value} onChange={event => {
+      const choice = event.target.value;
+      setCustom(choice === "other");
+      onChange(choice === "other" ? "" : choice);
+    }}>
+      <option value="">Chọn…</option>
+      {options.map(choice => <option key={choice} value={choice}>{choice}</option>)}
+      <option value="other">Khác…</option>
+    </select></label>
+    {isCustom && <label>{label} khác<input disabled={disabled} inputMode={numeric ? "numeric" : "text"}
+      maxLength={numeric ? 5 : 160} value={value} onChange={e => onChange(e.target.value)}/></label>}
+  </div>;
+}
+
+function SensoryField({ field, value, onChange }) {
+  const selection = sensorySelection(value, field.options);
+  function toggle(choice) {
+    onChange(current => {
+      const selected = current.selected.includes(choice)
+        ? current.selected.filter(item => item !== choice)
+        : [...current.selected, choice];
+      return { ...current, selected };
+    });
+  }
+  return <fieldset className={styles.profile}><legend>{field.label}</legend>
+    <div className={styles.choices}>{field.options.map(choice => {
+      const selected = selection.selected.includes(choice);
+      return <button key={choice} type="button" aria-pressed={selected} onClick={() => toggle(choice)}>
+        {selected && <Check size={15} aria-hidden="true"/>}{choice}
+      </button>;
+    })}
+      <button type="button" aria-pressed={selection.other !== null} onClick={() => onChange(current => ({
+        ...current, other: current.other === null ? "" : null,
+      }))}>{selection.other !== null && <Check size={15} aria-hidden="true"/>}Khác</button>
+    </div>
+    {selection.other !== null && <label>{field.label} khác<input maxLength={600} value={selection.other}
+      onChange={event => { const other = event.target.value; onChange(current => ({ ...current, other })); }}/></label>}
+  </fieldset>;
+}
 
 export default function LiveTeaTasting({ userId, reviewer }) {
   const key = tastingKey(userId);
@@ -56,6 +103,10 @@ export default function LiveTeaTasting({ userId, reviewer }) {
     if (field === "seconds" && !/^\d{0,5}$/.test(value)) return;
     edit(current => ({ ...current, infusions: current.infusions.map(row => row.id === id ? { ...row, [field]: value } : row) }));
   }
+  function changeProfile(id, field, update) {
+    edit(current => ({ ...current, infusions: current.infusions.map(row => row.id === id
+      ? { ...row, [field.key]: update(sensorySelection(row[field.key], field.options)) } : row) }));
+  }
   async function submit() {
     if (busy || !draft) return;
     setBusy(true); setError(""); setNotice("");
@@ -89,12 +140,16 @@ export default function LiveTeaTasting({ userId, reviewer }) {
       </div>
     </div>
     {open && draft && <div className={styles.editor}>
-      <label>Tên trà / mã mẫu<input maxLength={160} disabled={draft.sealed} value={draft.tea} placeholder="Ví dụ: Hồng Trà Shan Mật" onChange={e => edit(current => ({ ...current, tea: e.target.value }))}/></label>
+      <PresetField key={draft.id} label="Tên trà / mã mẫu" options={TEA_NAMES} disabled={draft.sealed} value={draft.tea}
+        onChange={tea => edit(current => ({ ...current, tea }))}/>
       <div className={styles.rounds} role="group" aria-label="Chọn lượt nước">{draft.infusions.map((row, i) => <button key={row.id} type="button" aria-pressed={row.id === active.id} onClick={() => setRowId(row.id)}>Nước {i + 1}</button>)}</div>
       {active && <fieldset disabled={draft.sealed} className={styles.grid}>
         <legend>Nước {draft.infusions.indexOf(active) + 1} · {new Date(active.at).toLocaleTimeString("vi-VN", {hour:"2-digit",minute:"2-digit"})}</legend>
-        <label>Thời gian hãm (giây)<input inputMode="numeric" maxLength={5} value={active.seconds} onChange={e => changeRow(active.id, "seconds", e.target.value)}/></label>
-        {INFUSION_FIELDS.map(({key: field, label}) => <label key={field}>{label}<input value={active[field]} maxLength={600} onChange={e => changeRow(active.id, field, e.target.value)}/></label>)}
+        <PresetField key={active.id} label="Thời gian hãm (giây)" options={STEEP_SECONDS} numeric value={active.seconds}
+          onChange={value => changeRow(active.id, "seconds", value)}/>
+        <small>Chạm để chọn nhiều mục. Chạm lại để bỏ chọn.</small>
+        {INFUSION_FIELDS.map(field => <SensoryField key={field.key} field={field} value={active[field.key]}
+          onChange={update => changeProfile(active.id, field, update)}/>)}
       </fieldset>}
       <label>Nhận xét chung<textarea rows={2} disabled={draft.sealed} maxLength={3000} value={draft.notes} placeholder="Nhận xét về mẫu trà hoặc ý kiến của khách" onChange={e => edit(current => ({ ...current, notes: e.target.value }))}/></label>
       <div className={styles.bar}><small>{draft.sealed ? "Phiếu đang chờ xác nhận gửi" : "Nháp tự lưu trên thiết bị này"}</small>
