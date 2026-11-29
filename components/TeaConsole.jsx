@@ -6,7 +6,7 @@ import { safeReferrer } from "@/lib/public-attribution";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Search, ChevronRight, ChevronLeft, Menu, X, Edit3, Save, Plus, Trash2,
-  Leaf, Mountain, Languages, Copy, Check, Lock, Clock, Upload, Sparkles, ShoppingCart, Minus,
+  Leaf, Languages, Copy, Check, Lock, Clock, Upload, Sparkles, ShoppingCart, Minus,
   MessageCircle, Send, Download, LogOut, Tag, Truck, Loader2, Calendar, Phone, Images, Gift, Undo2,
   BarChart3, Users, Building2, Package, Ticket, Star, CreditCard, Home, UserPlus, ArrowLeft, Sprout, FileText,
 } from "lucide-react";
@@ -94,43 +94,31 @@ function linkifyText(text, color) {
 
 // Expands catalog products (incl. variants) into flat orderable line items keyed by cartKey.
 function flattenOrderable(products) {
-  return products.flatMap((p) => {
-    if (p.variants && p.variants.length > 0) {
-      return p.variants.map((v) => ({
-        cartKey: `${p.id}__${v.weight}`,
-        productId: p.id,
-        weight: v.weight,
-        line: p.line,
-        kind: p.kind,
-        packSize: p.packSize,
-        available: p.available,
-        name: p.name,
-        notes: p.notes,
-        brew: p.brew,
-        photoUrl: p.photoUrl,
-        photoPosition: p.photoPosition,
-        price: v.price,
-        stockHaGiang: v.stockHaGiang,
-        stockSocSon: v.stockSocSon,
-      }));
+  return products.flatMap((product) => {
+    const makeItem = (offer, cartKey, weight) => ({
+      cartKey,
+      productId: product.id,
+      weight,
+      line: product.line,
+      kind: product.kind,
+      packSize: product.packSize,
+      available: product.available,
+      name: product.name,
+      notes: product.notes,
+      brew: product.brew,
+      photoUrl: product.photoUrl,
+      photoPosition: product.photoPosition,
+      price: offer.price,
+      stockHaGiang: offer.stockHaGiang,
+      stockSocSon: offer.stockSocSon,
+    });
+
+    if (product.variants && product.variants.length > 0) {
+      return product.variants.map((variant) =>
+        makeItem(variant, `${product.id}__${variant.weight}`, variant.weight)
+      );
     }
-    return [{
-      cartKey: p.id,
-      productId: p.id,
-      weight: null,
-      line: p.line,
-      kind: p.kind,
-      packSize: p.packSize,
-      available: p.available,
-      name: p.name,
-      notes: p.notes,
-      brew: p.brew,
-      photoUrl: p.photoUrl,
-      photoPosition: p.photoPosition,
-      price: p.price,
-      stockHaGiang: p.stockHaGiang,
-      stockSocSon: p.stockSocSon,
-    }];
+    return [makeItem(product, product.id, null)];
   });
 }
 
@@ -258,7 +246,6 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
   const [reportMonth, setReportMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [telegramTest, setTelegramTest] = useState(null); // null | "sending" | "ok" | message
   const [vendors, setVendors] = useState([]);
-  const [openVendor, setOpenVendor] = useState(null); // vendor id whose story is expanded
   const [vendorDraft, setVendorDraft] = useState(null); // Dashboard editor
   const [uploadingVendorPhoto, setUploadingVendorPhoto] = useState(false);
   const [vendorPhotoError, setVendorPhotoError] = useState(false);
