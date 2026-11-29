@@ -1,5 +1,7 @@
 "use client";
 
+import SaleTermsFields from "./SaleTermsFields";
+import { saleAmounts, RECIPIENTS } from "@/lib/sale-terms";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Store, X } from "lucide-react";
 import { fromCatalogRow, fromOrderRow, fromVariantRow, toOrderRow } from "@/lib/mappers";
@@ -59,6 +61,8 @@ export default function NewOrderPanel({ supabase, onClose, onCreated, sourceOrde
   const [contact, setContact] = useState(b2bCustomer?.preferred_contact || b2bCustomer?.contact || sourceOrder?.contact || initialDraft?.contact || "");
   const [address, setAddress] = useState(b2bCustomer?.delivery_address || sourceOrder?.address || initialDraft?.address || "");
   const [taxNumber, setTaxNumber] = useState(b2bCustomer?.b2b_legal?.taxId || sourceOrder?.taxNumber || "");
+  const [rate,setRate]=useState(sourceOrder?.saleVatRate ?? 0);
+  const [recipient,setRecipient]=useState(sourceOrder?.paymentRecipient ?? "hoang-long");
   const [note, setNote] = useState(initialDraft?.note || "");
   const [paymentMethod, setPaymentMethod] = useState(sourceOrder?.paymentMethod || (initialDraft ? "" : "qr"));
   const [lines, setLines] = useState(() => {
@@ -203,7 +207,7 @@ export default function NewOrderPanel({ supabase, onClose, onCreated, sourceOrde
       lines: serializedLines,
       totalKg: type === "wholesale" ? selectedLines.reduce((total, line) => total + (line.unit === "kg" ? line.qty : 0), 0) : null,
       totalItems: type === "retail" ? selectedLines.reduce((total, line) => total + line.qty, 0) : null,
-      estimatedTotal,
+      estimatedTotal, saleVatRate:rate, paymentRecipient:recipient,
       tier: null,
       paymentMethod,
       reorderOfOrderId: sourceOrder?.id || null,
@@ -222,7 +226,8 @@ export default function NewOrderPanel({ supabase, onClose, onCreated, sourceOrde
       const result=await submissionRef.current.run({
         create:async()=>{
           if(type === "retail"){
-            const response=await supabase.rpc("submit_retail_order",{
+            const response=await supabase.rpc("staff_submit_retail_order_with_terms",{
+              p_vat_rate:rate,p_recipient:recipient,
               p_customer_name:draft.customerName,p_contact:draft.contact,p_address:draft.address,
               p_tax_number:draft.taxNumber,p_note:draft.note,p_lines:draft.lines,
               p_total_items:draft.totalItems,p_estimated_total:draft.estimatedTotal,
@@ -322,6 +327,7 @@ export default function NewOrderPanel({ supabase, onClose, onCreated, sourceOrde
             </div>
             <button className={styles.addLine} type="button" onClick={() => setLines((current) => [...current, blankLine()])}><Plus /> Thêm sản phẩm</button>
           </section>
+          <SaleTermsFields rate={rate} recipient={recipient} onRate={setRate} onRecipient={setRecipient} base={estimatedTotal}/>
           <section className={styles.section}>
             <div className={styles.sectionTitle}><span>03</span><h3>Ghi chú</h3></div>
             <label className={styles.note}>Thông tin cần nhớ<textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Yêu cầu giao hàng, đóng gói, xuất hóa đơn…" /></label>
@@ -333,6 +339,7 @@ export default function NewOrderPanel({ supabase, onClose, onCreated, sourceOrde
             <div><dt>Khách hàng</dt><dd>{customerName.trim()}</dd></div>
             <div><dt>Liên hệ</dt><dd>{contact.trim()}</dd></div>
             <div><dt>Giao đến</dt><dd>{address.trim() || "Chưa ghi địa chỉ"}</dd></div>
+            <div><dt>VAT cộng thêm</dt><dd>{rate}%</dd></div><div><dt>Nhận tiền</dt><dd>{RECIPIENTS[recipient]}</dd></div>
             <div><dt>Thanh toán</dt><dd>{paymentMethod === "cash" ? "Tiền mặt" : "Chuyển khoản QR"}</dd></div>
           </dl>
           <div className={styles.reviewLines}>
@@ -346,7 +353,7 @@ export default function NewOrderPanel({ supabase, onClose, onCreated, sourceOrde
         </section>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         <footer className={styles.footer}>
-          <div><span>{unitSummary}</span><b>{estimatedTotal === null ? "Chưa đủ giá" : formatMoney(estimatedTotal)}</b></div>
+          <div><span>{unitSummary}</span><b>{estimatedTotal === null ? "Chưa đủ giá" : formatMoney(saleAmounts(estimatedTotal,rate).total)}</b></div>
           <button type="submit" disabled={!canReview||submissionState==="uncertain"||submissionState==="created"}>{saving ? "Đang xử lý…" : submissionState==="read_failed" ? "Tải đơn vừa tạo" : step === "edit" ? "Kiểm tra đơn" : "Xác nhận tạo đơn"}<ArrowMark /></button>
         </footer>
       </form>

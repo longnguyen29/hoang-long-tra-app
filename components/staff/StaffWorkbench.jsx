@@ -1,5 +1,7 @@
 "use client";
 
+import SaleTermsFields from "./SaleTermsFields";
+import { saleAmounts, RECIPIENTS } from "@/lib/sale-terms";
 import { useCallback,useEffect,useMemo,useState,useRef } from "react";
 import Link from "next/link";
 import { Activity,Edit3,ArrowLeft,ArrowRight,Calendar,CheckCircle2,ChevronRight,CircleDollarSign,ClipboardList,Clock3,Copy,ExternalLink,LogOut,MessageCircle,MessageSquare,PackageCheck,Plus,RefreshCw,RotateCcw,Save,Search,Send,Smartphone,Trash2,Truck,Users,WalletCards } from "lucide-react";
@@ -476,14 +478,23 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
  useEffect(()=>{const agent=navigator.userAgent||"";setSmsPlatform(/iPhone|iPad|iPod/i.test(agent)||(/Macintosh/i.test(agent)&&navigator.maxTouchPoints>1)?"ios":"android")},[]);
  const pricesComplete=priceDrafts.length>0&&priceDrafts.every(value=>value!==""&&Number.isFinite(Number(value))&&Number(value)>=0);
  const pricePreview=pricesComplete?order.lines.reduce((total,line,index)=>total+(Number(line.qty)||0)*Number(priceDrafts[index]),0):null;
- const economics=useMemo(()=>orderEconomics(order.estimatedTotal,costs),[order.estimatedTotal,costs]);
+ const economics=useMemo(()=>orderEconomics(order.netTotal,costs),[order.netTotal,costs]);
  const hasCostBasis=costs.length>0&&!loadingEvents&&!detailError;
- const savePrices=async()=>{const saved=await onUpdate({linePrices:priceDrafts.map((value,index)=>({index,price:value===""?null:Number(value)}))});if(saved)setEditingPrices(false)};
+ const [termRate,setTermRate]=useState(order.saleVatRate || 0);
+ const [termRecipient,setTermRecipient]=useState(order.paymentRecipient || "hoang-long");
+ useEffect(()=>{setTermRate(order.saleVatRate || 0);setTermRecipient(order.paymentRecipient || "hoang-long")},[order.id,order.saleVatRate,order.paymentRecipient,editingPrices]);
+ const pricesChanged=priceDrafts.some((v,i)=>(v===""?null:Number(v))!==(order.lines[i]?.price??null));
+ const saleBase=pricesChanged?pricePreview:order.netTotal;
+ const savePrices=async()=>{
+   const patch={saleVatRate:termRate,paymentRecipient:termRecipient};
+   if(pricesChanged) patch.linePrices=priceDrafts.map((v,index)=>({index,price:v===""?null:Number(v)}));
+   if(await onUpdate(patch))setEditingPrices(false);
+ };
  const removingLine=removingLineIndex===null?null:order.lines?.[removingLineIndex];
  const remainingLines=removingLine?(order.lines||[]).filter((_,index)=>index!==removingLineIndex):[];
  const pricedSubtotal=(lines)=>lines.length&&lines.every(line=>line.price!==null&&line.price!==undefined&&Number.isFinite(Number(line.price))&&Number(line.price)>=0&&Number.isFinite(Number(line.qty))&&Number(line.qty)>0)?lines.reduce((total,line)=>total+Number(line.price)*Number(line.qty),0):null;
  const beforeSubtotal=pricedSubtotal(order.lines||[]),remainingSubtotal=pricedSubtotal(remainingLines);
- const recordedDiscount=Number(order.tier?.pct),recordedTotal=order.estimatedTotal===null||order.estimatedTotal===undefined?null:Number(order.estimatedTotal);
+ const recordedDiscount=Number(order.tier?.pct),recordedTotal=order.netTotal==null?null:Number(order.netTotal);
  const matchesRecordedTier=beforeSubtotal!==null&&Number.isFinite(recordedDiscount)&&recordedDiscount>=0&&recordedDiscount<=100&&recordedTotal===Math.round(beforeSubtotal*(1-recordedDiscount/100));
  const remainingTotalPreview=recordedTotal===null||remainingSubtotal===null?null:Math.abs(recordedTotal-beforeSubtotal)<0.01?Math.round(remainingSubtotal*100)/100:matchesRecordedTier?Math.round(remainingSubtotal*(1-recordedDiscount/100)):null;
  const startLineRemoval=(index)=>{if(lineActionsDisabled||editingPrices||!canRemoveLines||(order.lines||[]).length<2)return;setRemovingLineIndex(index);setLineRemovalReason("");setLineRemovalNotice("")};
@@ -630,7 +641,7 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
     {removingLineIndex===index&&<form id={`order-line-removal-${index}`} className={styles.lineRemoval} onSubmit={saveLineRemoval}>
      <h3>Xoá dòng {lineName(line)}?</h3>
      <p><b>{line.qty} {sellingUnitLabel(line.unit)}</b> sẽ rời đơn. Tổng đơn được tính lại từ các dòng còn lại; yêu cầu thanh toán của khách (nếu có) cập nhật theo tổng mới. Đơn giữ nguyên bước <b>{stage.label}</b>.</p>
-     <div className={styles.lineRemovalPreview}><span><small>{remainingTotalPreview!==null?"Tổng còn lại dự kiến":"Tiền hàng còn lại"} · {remainingLines.length} dòng</small><b>{money(remainingTotalPreview??remainingSubtotal)}</b></span><small>{remainingTotalPreview!==null?"Tính theo giá và chiết khấu đã ghi nhận.":remainingSubtotal===null?"Một dòng còn lại chưa có giá; tổng sẽ chờ báo giá.":recordedTotal===null?"Tổng đơn hiện chưa báo giá và vẫn chờ chốt giá sau khi xoá.":"Đây là tiền hàng trước chiết khấu. Tổng đơn sẽ tính lại theo khoản điều chỉnh đã ghi nhận."}</small></div>
+     <div className={styles.lineRemovalPreview}><span><small>{remainingTotalPreview!==null?"Tổng còn lại dự kiến":"Tiền hàng còn lại"} · {remainingLines.length} dòng</small><b>{money(remainingTotalPreview!==null?saleAmounts(remainingTotalPreview,order.saleVatRate).total:remainingSubtotal)}</b></span><small>{remainingTotalPreview!==null?"Tính theo giá và chiết khấu đã ghi nhận.":remainingSubtotal===null?"Một dòng còn lại chưa có giá; tổng sẽ chờ báo giá.":recordedTotal===null?"Tổng đơn hiện chưa báo giá và vẫn chờ chốt giá sau khi xoá.":"Đây là tiền hàng trước chiết khấu. Tổng đơn sẽ tính lại theo khoản điều chỉnh đã ghi nhận."}</small></div>
      {receivable&&Number(receivable.paid)>0&&<p className={styles.lineRemovalPayment}>Đã thu {money(receivable.paid)}. Tổng mới không được thấp hơn tiền đã thu. Hệ thống kiểm tra đối soát trước khi cập nhật yêu cầu thanh toán.</p>}
      <label>Lý do xoá dòng (bắt buộc)<textarea autoFocus required minLength={5} maxLength={1000} disabled={saving} value={lineRemovalReason} onChange={event=>setLineRemovalReason(event.target.value)} placeholder="Ví dụ: nhập nhầm sản phẩm, khách chỉ chốt các dòng còn lại" aria-describedby={`order-line-reason-help-${index}`}/></label>
      <small id={`order-line-reason-help-${index}`}>Ghi từ 5 đến 1.000 ký tự. Lý do được lưu trong lịch sử đơn.</small>
@@ -641,7 +652,9 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
    {canRemoveLines&&(order.lines||[]).length<2&&<p className={styles.lineRemovalHint}>Đơn phải còn ít nhất một dòng sản phẩm.</p>}
    {lineRemovalNotice&&<p className={styles.lineRemovalNotice} role="status">{lineRemovalNotice}</p>}
    {editingPrices&&receivable&&<p className={styles.error}>Đơn đã có yêu cầu thanh toán. Cần xử lý công nợ trước khi lưu giá mới.</p>}
-   {editingPrices&&<div className={styles.priceSaveBar}><span><small>Tổng sau điều chỉnh</small><b>{money(pricePreview)}</b></span><button disabled={saving||loadingEvents||!!detailError||!!receivable} onClick={savePrices} title="Lưu giá riêng vào đơn, tính lại tổng và ghi thay đổi vào lịch sử."><Save/>Lưu giá riêng</button></div>}
+   {editingPrices && <SaleTermsFields rate={termRate} recipient={termRecipient} onRate={setTermRate} onRecipient={setTermRecipient} base={saleBase} disabled={saving||!!receivable}/>}
+   {!editingPrices && <p>VAT cộng thêm {order.saleVatRate || 0}% · {RECIPIENTS[order.paymentRecipient || "hoang-long"]}</p>}
+   {editingPrices&&<div className={styles.priceSaveBar}><span><small>Tổng sau điều chỉnh</small><b>{money(saleAmounts(saleBase,termRate).total)}</b></span><button disabled={saving||loadingEvents||!!detailError||!!receivable} onClick={savePrices} title="Lưu giá riêng vào đơn, tính lại tổng và ghi thay đổi vào lịch sử."><Save/>Lưu giá riêng</button></div>}
    <div className={styles.detailTotal}><span>Tổng dự kiến</span><b>{money(order.estimatedTotal)}</b></div>
   </section>
   <details className={styles.orderFold}><summary>Liên hệ và địa chỉ giao hàng</summary>

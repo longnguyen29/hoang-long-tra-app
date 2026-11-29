@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock3, Info, MessageCircle, PackageCheck, RefreshCw, ExternalLink, ScanLine, Truck, WalletCards } from "lucide-react";
 import { carrierLabel } from "@/lib/carrier-tracking";
 import { ORDER_STAGES, orderStageIndex, reconcileOrderStage, orderStagesForType } from "@/lib/order-flow";
-import { withPaymentBankOverride } from "@/lib/payment-settings";
+import { orderBank } from "@/lib/sale-terms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicDeliveryState, latestOrderUpdate, publicOrderLines, orderQuantitySummary, carrierTrackingUrl } from "@/lib/public-order-journey";
 import { CopyTrackingCode, ReorderRequest } from "./JourneyActions";
@@ -52,9 +52,9 @@ const money = (value) => new Intl.NumberFormat("vi-VN", {
   style: "currency", currency: "VND", maximumFractionDigits: 0,
 }).format(Number(value || 0));
 
-function vietQrUrl(payment, paymentReference, amount) {
-  if (!payment?.bin || !payment?.account_number || amount <= 0) return "";
-  return paymentQrUrl(paymentReference, amount);
+function vietQrUrl(payment, paymentReference, amount, order) {
+  if (!payment?.bin || !payment?.accountNumber || amount <= 0) return "";
+  return paymentQrUrl(paymentReference, amount, order);
 }
 
 async function readOrder(token) {
@@ -62,7 +62,7 @@ async function readOrder(token) {
   const admin = createAdminClient();
   const { data: order, error } = await admin
     .from("orders")
-    .select("id,ts,type,lines,status,stage,tracking_code,shipping_carrier,carrier_status_code,carrier_status_name,carrier_status_at,delivered_at,payment_method,estimated_total")
+    .select("id,ts,type,lines,status,stage,tracking_code,shipping_carrier,carrier_status_code,carrier_status_name,carrier_status_at,delivered_at,payment_method,estimated_total,payment_recipient,payment_bank")
     .eq("public_tracking_token", token)
     .maybeSingle();
   if (error) {
@@ -70,16 +70,15 @@ async function readOrder(token) {
     return null;
   }
   if (!order) return null;
-  const [{ data: receivable }, { data: lastEvent }, { data: payment }] = await Promise.all([
+  const [{ data: receivable }, { data: lastEvent }] = await Promise.all([
     admin.from("receivables").select("invoice_number,issued_at,due_at,total,paid,status,payment_terms").eq("order_id", order.id).neq("status", "void").maybeSingle(),
     admin.from("order_events").select("created_at").eq("order_id", order.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    admin.from("settings_payment").select("bin,bank_short_name,account_number,account_name").eq("id", 1).maybeSingle(),
   ]);
   return {
     order,
     receivable,
     lastEventAt: lastEvent?.created_at,
-    payment: withPaymentBankOverride(payment || { bank_short_name: "", account_number: "", account_name: "" }),
+    payment: orderBank(order),
   };
 }
 
@@ -104,7 +103,7 @@ export default async function PublicOrderJourneyPage({ params }) {
   const recordedPaid = Math.min(paymentTotal, Math.max(0, Number(receivable?.paid || 0)));
   const remaining = Math.max(0, paymentTotal - recordedPaid);
   const paymentReference = receivable?.invoice_number || order.id;
-  const qrUrl = vietQrUrl(payment, paymentReference, remaining);
+  const qrUrl = vietQrUrl(payment, paymentReference, remaining, order);
 
   return (
     <main className={styles.shell}>
@@ -208,9 +207,9 @@ export default async function PublicOrderJourneyPage({ params }) {
                   <figcaption><ScanLine aria-hidden="true"/><a href={qrUrl} download="Hoang-Long-QR.png">Lưu ảnh QR thanh toán</a></figcaption>
                 </figure> : <p className={styles.qrUnavailable}>Mã QR sẽ xuất hiện sau khi Nhà hoàn tất thông tin tài khoản.</p>}
                 <dl>
-                  <div><dt>Ngân hàng</dt><dd>{payment?.bank_short_name || "—"}</dd></div>
-                  <div><dt>Số tài khoản</dt><dd>{payment?.account_number || "—"}</dd></div>
-                  <div><dt>Chủ tài khoản</dt><dd>{payment?.account_name || "—"}</dd></div>
+                  <div><dt>Ngân hàng</dt><dd>{payment?.bankShortName || "—"}</dd></div>
+                  <div><dt>Số tài khoản</dt><dd>{payment?.accountNumber || "—"}</dd></div>
+                  <div><dt>Chủ tài khoản</dt><dd>{payment?.accountName || "—"}</dd></div>
                   <div><dt>Nội dung</dt><dd>{paymentReference}</dd></div>
                   {receivable.due_at && <div><dt>Hạn thanh toán</dt><dd>{shortDate(receivable.due_at)}</dd></div>}
                 </dl>

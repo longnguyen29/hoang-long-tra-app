@@ -1,8 +1,10 @@
 "use client";
 
+import { orderBank } from "@/lib/sale-terms";
 import InvoiceExport from "./InvoiceExport";
 
 export default function PaymentBlock({ order, payment, qrUrl, locale = "vi", t, TOKENS }) {
+  payment = orderBank(order);
   return (
     <div style={{ marginTop: 20, textAlign: "left", background: TOKENS.paperDeep, border: `1px solid ${TOKENS.brassDeep}44`, borderRadius: 12, padding: 18 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
@@ -19,7 +21,7 @@ export default function PaymentBlock({ order, payment, qrUrl, locale = "vi", t, 
       </div>
       {order.paymentMethod === "cash" ? (
         <p style={{ fontSize: 13, color: TOKENS.jadeSoft, fontStyle: "italic" }}>{t.cashConfirmedNote}</p>
-      ) : qrUrl ? (
+      ) : qrUrl && payment ? (
         <div>
           <p style={{ fontSize: 13, color: TOKENS.jadeSoft, marginBottom: 12 }}>{t.paymentHint}</p>
           <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>

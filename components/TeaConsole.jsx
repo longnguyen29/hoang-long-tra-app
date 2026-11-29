@@ -1473,7 +1473,7 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
   const vietQrUrl = (order, amountOverride) => {
     if (!payment.bin || !payment.accountNumber) return null;
     const amount = amountOverride ?? order?.estimatedTotal;
-    return paymentQrUrl(order?.id || "", amount || null);
+    return paymentQrUrl(order?.id || "", amount || null, order);
   };
 
   const unreadOrders = orders.filter((o) => o.unread).length;
