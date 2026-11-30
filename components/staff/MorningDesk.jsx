@@ -184,9 +184,9 @@ function buildExceptions(snapshot, mode) {
   add(Number(queue.samples_waiting) > 0, {
     id: "samples-waiting",
     title: `${queue.samples_waiting} yêu cầu mẫu đang chờ`,
-    detail: "Xác nhận điều kiện và ngày gửi mẫu cho quán.",
+    detail: "Kiểm tra người nhận và ghi nhận lúc bàn giao cho đơn vị vận chuyển.",
     appKey: "orders",
-    href: "/admin/orders#contacts",
+    href: "/admin/orders#packing-samples",
     level: "normal",
     rank: mode === "sales" ? 4 : 8,
   });
