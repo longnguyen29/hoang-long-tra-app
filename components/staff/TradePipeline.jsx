@@ -13,6 +13,7 @@ import { B2BWorkflowOverview, CustomerB2BWorkflow } from "./B2BCustomerWorkflow"
 import { useStaffFeatures } from "./StaffFeatures";
 import { contactCandidates, searchCustomer, interestItems, addInterest, removeInterest } from "@/lib/customer-contacts";
 import { useDialogFocus } from "./useDialogFocus";
+import LoadingPanel from "@/components/LoadingPanel";
 import LoadFailure from "./LoadFailure";
 import styles from "./TradePipeline.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
@@ -147,6 +148,7 @@ export default function TradePipeline({ supabase, email, role }) {
   const [categoryError, setCategoryError] = useState("");
   const [showLost, setShowLost] = useState(false);
   const [mobileStage, setMobileStage] = useState(TRADE_STAGES[0].id);
+  const [loadedOnce, setLoadedOnce] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -257,7 +259,7 @@ export default function TradePipeline({ supabase, email, role }) {
       (v.data || []).forEach((row) => (byProduct[row.product_id] ||= []).push(fromVariantRow(row)));
       setProducts((p.data || []).map((row) => ({ ...fromCatalogRow(row), variants: byProduct[row.id] || [] })));
     }
-    setLoading(false);
+    setLoadedOnce(true);
 
     } catch { setDataFailure(true); } finally { setLoading(false); }
   }, [supabase]);
@@ -557,6 +559,7 @@ export default function TradePipeline({ supabase, email, role }) {
 
   if(dataFailure) return <LoadFailure onRetry={load} loading={loading}/>;
 
+  if(!loadedOnce) return <main><LoadingPanel label="Đang tải danh sách khách hàng…"/></main>;
   return <main className={styles.page}>
     <header className={styles.top}><div><Link href="/admin"><ArrowLeft/>Bàn làm việc</Link></div><div><button onClick={load} disabled={loading} aria-label="Làm mới"><RefreshCw/></button></div></header>
     <section className={styles.hero}><div><h1>Khách hàng</h1><span>Quản lý liên hệ, đơn hàng và việc cần làm tiếp theo.</span></div><button onClick={() => setEditing(newOpportunity())}><Plus/>Thêm khách hàng</button></section>
@@ -570,7 +573,7 @@ export default function TradePipeline({ supabase, email, role }) {
     {canManageB2B && <B2BWorkflowOverview revision={b2bOverviewRevision}/>}
     <div className={styles.viewSwitch} role="group" aria-label="Kiểu xem khách hàng"><button type="button" aria-pressed={viewMode === "agenda"} data-active={viewMode === "agenda"} onClick={() => setViewMode("agenda")}>Lịch chăm sóc</button><button type="button" aria-pressed={viewMode === "list"} data-active={viewMode === "list"} onClick={() => setViewMode("list")}>Danh sách</button><button type="button" aria-pressed={viewMode === "pipeline"} data-active={viewMode === "pipeline"} onClick={() => setViewMode("pipeline")}>Theo giai đoạn</button></div>
     <section className={styles.tools}><label><Search/><input aria-label="Tìm khách hàng" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm khách, liên hệ hoặc sản phẩm quan tâm"/></label>{viewMode !== "agenda" && <button data-active={showLost} onClick={() => setShowLost(!showLost)}>Tạm dừng · {opportunities.filter((item) => item.stage === "lost").length}</button>}</section>
-    {viewMode === "agenda" && <CustomerAgenda key={query} customers={agendaCustomers} loading={loading} onOpen={openOpportunity} onSave={(base, patch) => persistFollowup(supabase, base, patch)} onSaved={applyFollowup}/>}
+    {viewMode === "agenda" && <CustomerAgenda key={query} customers={agendaCustomers} loading={!loadedOnce} onOpen={openOpportunity} onSave={(base, patch) => persistFollowup(supabase, base, patch)} onSaved={applyFollowup}/>}
     {viewMode === "list" && <section className={styles.directory} aria-label="Danh sách khách hàng">
       <header><div><h2>Danh sách khách hàng</h2><p>{directory.length} hồ sơ CRM · Tổng đơn là giá trị dự kiến, không phải tiền đã thu.</p></div><label>Loại khách<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}><option value="all">Tất cả</option><option value="uncategorized">Chưa phân loại</option>{CUSTOMER_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label></header>
       <div className={styles.directoryHead} aria-hidden="true"><span>Khách hàng</span><span>Loại / giai đoạn</span><span>Số đơn</span><span>Tổng dự kiến</span><span>Đặt gần nhất</span></div>
