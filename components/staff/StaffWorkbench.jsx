@@ -173,7 +173,13 @@ export default function StaffWorkbench({supabase,email,role,onLogout}){
  const [flowBlock,setFlowBlock]=useState(null);
  const [smsSaving,setSmsSaving]=useState(false);
  const smsBusy=useRef(false),selectedOrderId=useRef(null);
- useEffect(()=>{selectedOrderId.current=selected?.id||null},[selected?.id]);
+ const detailRead = useRef(null);
+ useEffect(() => {
+   selectedOrderId.current = selected?.id || null;
+   return () => {
+     if (detailRead.current?.orderId === selected?.id) detailRead.current?.controller.abort();
+   };
+ }, [selected?.id]);
  const [dataFailure,setDataFailure]=useState(false);
  const [orderEvents,setOrderEvents]=useState([]),[orderCosts,setOrderCosts]=useState([]),[orderReceivable,setOrderReceivable]=useState(null),[trackingSms,setTrackingSms]=useState(null),[smsHistory,setSmsHistory]=useState({items:[],unavailable:false}),[detailLoading,setDetailLoading]=useState(false),[flowSaving,setFlowSaving]=useState(false),[healthDraft,setHealthDraft]=useState("on_track"),[waitingDraft,setWaitingDraft]=useState("us"),[healthNoteDraft,setHealthNoteDraft]=useState(""),[trackingDraft,setTrackingDraft]=useState(""),[carrierDraft,setCarrierDraft]=useState("");
  const [loadedOnce,setLoadedOnce]=useState(false);
@@ -192,9 +198,35 @@ export default function StaffWorkbench({supabase,email,role,onLogout}){
  const filtered=visibleOrders.filter(o=>(linkedOrder?o.id===linkedOrder:stageFilter?o.stage===stageFilter:orderView==="all"||(orderView==="completed"?o.stage==="completed":o.stage!=="completed"))&&`${o.id} ${o.customerName} ${o.contact}`.toLowerCase().includes(query.trim().toLowerCase()));
  const customerStats=useMemo(()=>customer?customerOrderStats(customer.detail?.history||[],orders):null,[customer,orders]);
  const ageLabel=(days)=>days===null?"Chưa rõ":days===0?"Hôm nay":`${days} ngày trước`;
- const staffRequest=useCallback(async(orderId,{method="GET",body}={})=>{const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error("not_authenticated");const response=await fetch(`/api/staff/orders/${encodeURIComponent(orderId)}`,{method,headers:{Authorization:`Bearer ${session.access_token}`,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});const result=await response.json();if(!response.ok){const error=new Error(result.error||`order_request_${response.status}`);error.procedureRunId=result.procedureRunId;throw error}return result},[supabase]);
+ const staffRequest=useCallback(async(orderId,{method="GET",body,signal}={})=>{const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error("not_authenticated");const response=await fetch(`/api/staff/orders/${encodeURIComponent(orderId)}`,{method,signal,headers:{Authorization:`Bearer ${session.access_token}`,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});const result=await response.json();if(!response.ok){const error=new Error(result.error||`order_request_${response.status}`);error.procedureRunId=result.procedureRunId;throw error}return result},[supabase]);
  const costRequest=useCallback(async(orderId,{method="POST",body}={})=>{const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error("not_authenticated");const response=await fetch(`/api/staff/orders/${encodeURIComponent(orderId)}/costs`,{method,headers:{Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json"},body:JSON.stringify(body||{})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||`cost_request_${response.status}`);return result},[supabase]);
- const loadEvents=useCallback(async(orderId)=>{setDetailLoading(true);setDetailError("");try{const result=await staffRequest(orderId);setOrderEvents(result.events||[]);setOrderCosts(result.costs||[]);setOrderReceivable(result.receivable||null);setTrackingSms(result.trackingSms||null);setSmsHistory(result.smsHistory||{items:[],unavailable:true})}catch{setOrderEvents([]);setOrderCosts([]);setOrderReceivable(null);setTrackingSms(null);setSmsHistory({items:[],unavailable:true});setDetailError("Chưa tải được lịch sử, chi phí và thanh toán của đơn.")}finally{setDetailLoading(false)}},[staffRequest]);
+ const loadEvents = useCallback(async orderId => {
+   if (orderId !== selectedOrderId.current) return;
+   detailRead.current?.controller.abort();
+   const controller = new AbortController();
+   detailRead.current = { orderId, controller };
+   setDetailLoading(true);
+   setDetailError("");
+   try {
+     const result = await staffRequest(orderId, { signal: controller.signal });
+     if (controller.signal.aborted) return;
+     setOrderEvents(result.events || []);
+     setOrderCosts(result.costs || []);
+     setOrderReceivable(result.receivable || null);
+     setTrackingSms(result.trackingSms || null);
+     setSmsHistory(result.smsHistory || { items: [], unavailable: true });
+   } catch {
+     if (controller.signal.aborted) return;
+     setOrderEvents([]);
+     setOrderCosts([]);
+     setOrderReceivable(null);
+     setTrackingSms(null);
+     setSmsHistory({ items: [], unavailable: true });
+     setDetailError("Chưa tải được lịch sử, chi phí và thanh toán của đơn.");
+   } finally {
+     if (!controller.signal.aborted) setDetailLoading(false);
+   }
+ }, [staffRequest]);
  const orderSmsAction=async(body)=>{
   if(!selected||smsBusy.current||flowSaving)throw new Error("already_processing");
   const orderId=selected.id;smsBusy.current=true;setSmsSaving(true);
@@ -215,7 +247,7 @@ export default function StaffWorkbench({supabase,email,role,onLogout}){
    throw error;
   }finally{smsBusy.current=false;setSmsSaving(false)}
  };
- const selectOrder=async(order)=>{setTask(null);setActiveThread(null);setCustomer(null);setFlowBlock(null);const next=order.unread?{...order,unread:false}:order;setSelected(next);setHealthDraft(next.health||"on_track");setWaitingDraft(next.waitingOn||"us");setHealthNoteDraft(next.healthNote||"");setTrackingDraft(next.trackingCode||"");setCarrierDraft(next.shippingCarrier||"");setOrderEvents([]);setTrackingSms(null);setSmsHistory({items:[],unavailable:false});loadEvents(next.id);if(order.unread){await supabase.from("orders").update({unread:false}).eq("id",order.id);setOrders(current=>current.map(o=>o.id===order.id?next:o))}};
+ const selectOrder=async(order)=>{selectedOrderId.current=order.id;setOrderCosts([]);setOrderReceivable(null);setTask(null);setActiveThread(null);setCustomer(null);setFlowBlock(null);const next=order.unread?{...order,unread:false}:order;setSelected(next);setHealthDraft(next.health||"on_track");setWaitingDraft(next.waitingOn||"us");setHealthNoteDraft(next.healthNote||"");setTrackingDraft(next.trackingCode||"");setCarrierDraft(next.shippingCarrier||"");setOrderEvents([]);setTrackingSms(null);setSmsHistory({items:[],unavailable:false});loadEvents(next.id);if(order.unread){await supabase.from("orders").update({unread:false}).eq("id",order.id);setOrders(current=>current.map(o=>o.id===order.id?{...o,unread:false}:o))}};
  const openedOrderLink=useRef("");
  useEffect(()=>{
   if (!linkedOrder) { openedOrderLink.current = ""; return; }
@@ -576,13 +608,14 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
  const chooseMessageKind=(kind)=>{setMessageKind(kind);setMessageDraft(buildManualOrderMessage({order,kind,amountDue}));setMessageCopied(false)};
 
  return <aside ref={dialogRef} tabIndex={-1} className={`${styles.detail} ${styles.orderDetail}`} aria-label="Kiểm tra và điều phối đơn hàng" aria-modal="true" role="dialog">
-  <header><div><h2>{order.customerName}</h2><span className={styles.detailStage}>{stage.label} · {money(order.estimatedTotal)}</span></div><button onClick={onClose} aria-label="Đóng">×</button>
+  <header><div><h2>{order.customerName}</h2><span className={styles.detailStage}>{stage.label} · {money(order.estimatedTotal)}</span></div><button onClick={onClose} disabled={saving} aria-label="Đóng">×</button>
    <nav className={styles.orderDetailNav} aria-label="Mục trong đơn">
     {[["products","Sản phẩm"],["shipping","Xử lý"],["payment","Thanh toán"],["records","Hồ sơ"]].map(([id,label])=><button
       key={id} type="button" aria-controls={`order-panel-${id}`} aria-pressed={orderPanel===id}
       onClick={()=>{setOrderPanel(id);dialogRef.current?.scrollTo({top:0})}}>{label}</button>)}
    </nav>
   </header>
+  {loadingEvents && <p className={styles.detailReadStatus} role="status">Đang tải lịch sử và thanh toán…</p>}
   {detailError && <p className={styles.error} role="alert">{detailError} <button onClick={onRetry}>Thử tải lại</button></p>}
   {actionError&&<p className={styles.error} role="alert">{actionError}</p>}
   {latestInventoryReview&&<section className={styles.inventoryReview} aria-labelledby="quantity-inventory-review-title">
