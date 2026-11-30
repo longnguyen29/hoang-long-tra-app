@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { sampleFollowupId, sampleFollowupPath } from "@/lib/sample-followup";
 import { STR } from "@/lib/strings";
 
 export default function AdminLoginPage() {
@@ -30,7 +31,8 @@ export default function AdminLoginPage() {
       setError(t.loginError);
       return;
     }
-    router.push("/admin");
+    const id = sampleFollowupId(new URLSearchParams(window.location.search).get("followup"));
+    router.replace(id ? sampleFollowupPath(id) : "/admin");
     router.refresh();
   };
 

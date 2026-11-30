@@ -103,3 +103,13 @@ test('gateway 5xx ambiguity is not retried and alerts only after the lease expir
  f.options.now=new Date('2026-10-10T03:30:00Z');await processSampleFollowups(f.admin,f.options);
  assert.equal(f.sms.length,1);assert.equal(f.telegram.length,1);assert.match(f.telegram[0],/Chưa xác nhận kết quả/);
 });
+
+test('reminder links identify the queue receipt and omit customer information', async () => {
+ const { sampleFollowupPath, sampleFollowupTelegramText } = await import('../lib/sample-followup.js');
+ const id = 'bb018b99-9daf-47aa-a13d-a35be9a4a990';
+ const text = sampleFollowupTelegramText({ id, source_id: 'sample-order', customer_name: 'Test café' });
+ assert.ok(text.endsWith('https://www.hoanglongtra.com/admin/orders?followup=' + id));
+ for (const invalid of [null, ['abc'], '//external.example', 'sample-order']) {
+   assert.equal(sampleFollowupPath(invalid), '/admin/orders#sample-followups');
+ }
+});
