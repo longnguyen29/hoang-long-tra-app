@@ -628,7 +628,7 @@ export default function TradePipeline({ supabase, email, role }) {
       <PipelineSample canDispatch={allowedModules === null || allowedModules.includes("orders")} key={selected.id} opportunity={selected} supabase={supabase} samples={samples} onCreated={async () => {
         const refreshed = await load();
         const customer = refreshed?.find(item => item.id === selected.id);
-        if (customer) setSelected(current => current?.id === customer.id ? customer : current);
+        if (customer) setSelectedRaw(current => current?.id === customer.id ? customer : current);
       }}/>
       <section className={styles.priceBook}>
         <header><div><p>Partner price ledger</p><h3>Giá riêng đang áp dụng</h3></div><div className={styles.priceActions}><Link className={styles.priceCalculator} href={pricingHref(selected.id)}><Calculator/>Tính giá riêng</Link><button disabled={selected.prospect_suppressed} onClick={() => setPriceDraft(newPriceAgreement(selected, latestAgreement))}><Plus/>{latestAgreement ? "Phiên bản mới" : "Thiết lập giá"}</button></div></header>
