@@ -38,3 +38,14 @@ browser signs in first, then the normal orders workspace permission applies.
 The focused view reads one record, including its latest status and notes.
 Staff can record a reply and tasting notes together, or return to the full queue.
 Old reminders continue to open the full queue. Opening a reminder is read-only.
+
+### Ghi nhận bàn giao bộ mẫu
+
+Từ bàn điều phối, mở **Mẫu chờ bàn giao → Xem phiếu**, kiểm tra bộ trà,
+người nhận, số điện thoại và địa chỉ. Khi đơn vị vận chuyển đã nhận hàng,
+chọn **Đã giao cho đơn vị vận chuyển**. Có thể làm ngay trong chi tiết việc
+cần xử lý hoặc trong cơ hội bán hàng liên kết nếu có quyền sổ đơn.
+Lưu yêu cầu, in nhãn hay nhập thông tin vận chuyển đều chưa xác nhận bàn giao.
+Thời điểm gửi do cơ sở dữ liệu ghi nhận. Với mẫu đủ điều kiện, hệ thống dùng
+thời điểm này để lên lịch hỏi thăm sau bảy ngày. Hai người mở cùng một phiếu
+chỉ có thể ghi nhận chuyển từ trạng thái mới sang đã gửi một lần.

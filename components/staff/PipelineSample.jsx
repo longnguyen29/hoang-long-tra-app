@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
+import SampleDispatch from "./SampleDispatch";
 import styles from './TradePipeline.module.css';
 
-export default function PipelineSample({opportunity,supabase,samples,onCreated}) {
+export default function PipelineSample({opportunity,supabase,samples,onCreated,canDispatch}) {
  const [suppressed,setSuppressed]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const request=useRef(null);
  const linked=samples.filter(s=>s.opportunity_id===opportunity.id);
@@ -18,11 +19,17 @@ export default function PipelineSample({opportunity,supabase,samples,onCreated})
    setMessage(`Đã lưu ${data}. Chưa gửi hàng.`);request.current=null;form.reset();await onCreated();
   }catch(error){setMessage(error.message);}finally{setBusy(false);}
  }
- return <section className={styles.notes}>
+ return <section id="pipeline-sample" className={styles.notes}>
   <h3>Bộ mẫu</h3>
   {opportunity.discovery_prospect_id&&<a href={`/admin/discovery?prospect=${encodeURIComponent(opportunity.discovery_prospect_id)}`}>Mở hồ sơ & lịch sử trao đổi</a>}
   {suppressed&&<p role="alert">Không liên hệ: dừng chuẩn bị mẫu và liên hệ mới. Lịch sử giao dịch được giữ lại.</p>}
-  {open?<p>Yêu cầu {open.id} · {open.pack} · {open.status==='sent'?'Đã gửi':'Chờ chuẩn bị'}. <a href="/admin/orders#contacts">Mở xử lý bộ mẫu</a></p>:<details><summary>Chuẩn bị bộ mẫu</summary>
+  {open?<div>
+   <p>{open.pack} · {open.status==='sent'?'Đã bàn giao':'Chờ bàn giao'}</p>
+   <p>{[open.contact_name,open.phone,open.address].filter(Boolean).join(' · ')}</p>
+   {open.status === 'new' && !canDispatch && <p>Nhân viên có quyền sổ đơn xác nhận khi bàn giao.</p>}
+   {open.status === 'new' && canDispatch && suppressed === false &&
+     <SampleDispatch sample={open} supabase={supabase} onUpdated={onCreated}/>}
+  </div>:<details><summary>Chuẩn bị bộ mẫu</summary>
    <form className={styles.sampleForm} onSubmit={save}>
     <p>Nhập thông tin người nhận đã xác nhận. Lưu yêu cầu không gửi hàng hoặc tin nhắn.</p>
     <label>Người nhận<input name="recipient" required maxLength={150}/></label>

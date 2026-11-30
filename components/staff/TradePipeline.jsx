@@ -237,13 +237,14 @@ export default function TradePipeline({ supabase, email, role }) {
     if(failed) return;
     if (o.error || q.error) setError("Chưa tải được dữ liệu phát triển đối tác. Kiểm tra migration 0033.");
     else if (a.error) setError("Chưa tải được sổ giá đối tác. Kiểm tra migration 0034.");
+    let refreshedOpportunities = [];
     if (!o.error) {
-      const enriched=await Promise.all((o.data||[]).map(async item=>{
+      refreshedOpportunities=await Promise.all((o.data||[]).map(async item=>{
         if(!item.discovery_prospect_id)return item;
         const result=await supabase.rpc('pipeline_prospect_suppressed',{p_opportunity_id:item.id});
         return {...item,prospect_suppressed:result.error?true:result.data};
       }));
-      setOpportunities(enriched);
+      setOpportunities(refreshedOpportunities);
     }
     if (!q.error) setQuotes(q.data || []);
     if (!a.error) setAgreements((a.data || []).map((agreement) => ({ ...agreement, partner_price_rules: [...(agreement.partner_price_rules || [])].sort((left, right) => left.sort_order - right.sort_order) })));
@@ -260,6 +261,7 @@ export default function TradePipeline({ supabase, email, role }) {
       setProducts((p.data || []).map((row) => ({ ...fromCatalogRow(row), variants: byProduct[row.id] || [] })));
     }
     setLoadedOnce(true);
+    return refreshedOpportunities;
 
     } catch { setDataFailure(true); } finally { setLoading(false); }
   }, [supabase]);
@@ -405,6 +407,12 @@ export default function TradePipeline({ supabase, email, role }) {
   const moveStage = async (stage) => {
     if (!selected) return;
     if(selected.prospect_suppressed && ["sample_requested","sample_sent","feedback","quoted"].includes(stage)){setError("Không liên hệ: dừng bước chuẩn bị mới.");return;}
+    if (stage === "sample_sent" && ["lead", "sample_requested"].includes(selected.stage)
+      && samples.some(sample => sample.opportunity_id === selected.id && sample.status === "new")) {
+      setProfilePage("trade");
+      requestAnimationFrame(() => dialogRef.current?.querySelector("#pipeline-sample")?.scrollIntoView({ block: "center" }));
+      return;
+    }
     const nextAction = stage === "sample_sent" ? "Hỏi phản hồi sau khi thử trà" : stage === "quoted" ? "Xác nhận khách đã nhận báo giá" : stage === "won" ? "Xác nhận và chuẩn bị đơn đầu tiên" : selected.next_action;
     const patch = { stage, next_action: nextAction, updated_at: new Date().toISOString() };
     const { data, error: updateError } = await supabase.from("trade_opportunities").update(patch).eq("id", selected.id).select().single();
@@ -617,7 +625,11 @@ export default function TradePipeline({ supabase, email, role }) {
       </div>
       <div id="customer-panel-trade" hidden={profilePage !== "trade"}>
       <CustomerOrders key={selected.id} orders={orderIndex.byCustomer.get(selected.id) || []}/>
-      <PipelineSample key={selected.id} opportunity={selected} supabase={supabase} samples={samples} onCreated={async()=>{await load();const {data}=await supabase.from('trade_opportunities').select('*').eq('id',selected.id).single();if(data)setSelected(data);}}/>
+      <PipelineSample canDispatch={allowedModules === null || allowedModules.includes("orders")} key={selected.id} opportunity={selected} supabase={supabase} samples={samples} onCreated={async () => {
+        const refreshed = await load();
+        const customer = refreshed?.find(item => item.id === selected.id);
+        if (customer) setSelectedRaw(current => current?.id === customer.id ? customer : current);
+      }}/>
       <section className={styles.priceBook}>
         <header><div><p>Partner price ledger</p><h3>Giá riêng đang áp dụng</h3></div><div className={styles.priceActions}><Link className={styles.priceCalculator} href={pricingHref(selected.id)}><Calculator/>Tính giá riêng</Link><button disabled={selected.prospect_suppressed} onClick={() => setPriceDraft(newPriceAgreement(selected, latestAgreement))}><Plus/>{latestAgreement ? "Phiên bản mới" : "Thiết lập giá"}</button></div></header>
         {latestAgreement ? <>
