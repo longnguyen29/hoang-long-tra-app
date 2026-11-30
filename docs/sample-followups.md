@@ -31,3 +31,10 @@ The laptop and browser do not need to remain open.
 Validation: `tests/sample-followup.test.mjs` mocks all external sends;
 `tests/sql/sample-followups.sql` runs transactional fixtures and rolls back.
 Do not invoke the live sending endpoint or seed customer messages for QA.
+
+Telegram reminders open the specific sample follow-up in the staff order book.
+The link contains the queue UUID. An employee opening it from a signed-out
+browser signs in first, then the normal orders workspace permission applies.
+The focused view reads one record, including its latest status and notes.
+Staff can record a reply and tasting notes together, or return to the full queue.
+Old reminders continue to open the full queue. Opening a reminder is read-only.

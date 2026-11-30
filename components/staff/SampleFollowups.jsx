@@ -34,7 +34,7 @@ const dateTime = (value) => value && !Number.isNaN(new Date(value).getTime())
   ? new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value)) : "—";
 const unavailable = (error) => ["42P01", "PGRST202", "PGRST205"].includes(error?.code);
 
-function FollowupRow({ row, busy, onAction }) {
+function FollowupRow({ row, busy, onAction, focused = false }) {
   const [note, setNote] = useState("");
   const [copyMessage, setCopyMessage] = useState("");
   const noteId = useId();
@@ -86,7 +86,7 @@ function FollowupRow({ row, busy, onAction }) {
       <button type="button" disabled={disabled} onClick={() => onAction(row, "contacted", note)}><CheckCheck aria-hidden="true"/>Đã liên hệ</button>
       <button type="button" className={styles.stop} disabled={disabled} onClick={() => onAction(row, "cancelled", note)}><Square aria-hidden="true"/>Dừng</button>
     </div>}
-    <details className={styles.details}>
+    <details className={styles.details} open={focused || undefined}>
       <summary>Bản nháp & ghi chú</summary>
       <div className={styles.draft}>
         <p>{draft}</p>
@@ -104,7 +104,7 @@ function FollowupRow({ row, busy, onAction }) {
         <textarea id={noteId} value={note} maxLength={1000} rows={2} disabled={disabled} onChange={(event) => setNote(event.target.value)} placeholder="Phản hồi về mẫu / bước tiếp theo…"/>
         <button type="button" disabled={disabled || !note.trim()} onClick={() => onAction(row, "note", note)}><Save aria-hidden="true"/>Lưu ghi chú</button>
       </div>
-      {!resolved && !sending && !row.sms_queued_at && ["pending", "failed"].includes(row.status) && <div className={styles.channel}>
+      {!resolved && !sending && !uncertain && !row.sms_queued_at && ["pending", "failed"].includes(row.status) && <div className={styles.channel}>
         <span>{row.channel === "telegram" ? "Chỉ nhắc đội ngũ qua Telegram; nhân viên tự liên hệ khách." : "Đến lịch, gửi SMS và báo kết quả qua Telegram."}</span>
         <button type="button" disabled={busy} onClick={() => onAction(row, "channel", note, row.channel === "telegram" ? "sms" : "telegram")}>{row.channel === "telegram" ? "Đổi sang SMS tự động" : "Chuyển sang Telegram nội bộ"}</button>
       </div>}
@@ -117,7 +117,7 @@ function FollowupRow({ row, busy, onAction }) {
   </article>;
 }
 
-export default function SampleFollowups({ supabase, role }) {
+export default function SampleFollowups({ supabase, role, followupId = "" }) {
   const [rows, setRows] = useState([]);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -139,16 +139,17 @@ export default function SampleFollowups({ supabase, role }) {
     if (!quiet) setLoading(true);
     const request = (async () => {
     try {
+      const queue = supabase.from("sample_followups").select(FIELDS);
       const [queueResult, settingsResult] = await Promise.all([
-        supabase.from("sample_followups").select(FIELDS).order("due_at", { ascending: true }),
-        supabase.from("sample_followup_settings").select("id,enabled,starts_at,default_channel").eq("id", 1).maybeSingle(),
+        followupId ? queue.eq("id", followupId) : queue.order("due_at", { ascending: true }),
+        followupId ? {} : supabase.from("sample_followup_settings").select("id,enabled,starts_at,default_channel").eq("id", 1).maybeSingle(),
       ]);
       const error = queueResult.error || settingsResult.error;
       if (error) {
         setLoadError(unavailable(error) ? "Chức năng hỏi thăm mẫu chưa sẵn sàng trên hệ thống. Các mục khác vẫn dùng bình thường." : "Chưa tải được lịch hỏi thăm mẫu. Thử tải lại khi kết nối ổn định.");
         return;
       }
-      if (!settingsResult.data) {
+      if (!followupId && !settingsResult.data) {
         setLoadError("Chức năng hỏi thăm mẫu chưa có thiết lập. Các mục khác vẫn dùng bình thường.");
         return;
       }
@@ -165,7 +166,7 @@ export default function SampleFollowups({ supabase, role }) {
     loadInFlight.current = request;
     try { await request; }
     finally { loadInFlight.current = null; }
-  }, [supabase]);
+  }, [supabase, followupId]);
 
   useEffect(() => {
     load();
@@ -229,6 +230,19 @@ export default function SampleFollowups({ supabase, role }) {
       setSettingsBusy(false);
     }
   }
+
+  if (followupId) return <section className={`${styles.panel} ${styles.focused}`} aria-labelledby="followup-heading">
+    <header>
+      <Link href="/admin/orders#sample-followups">← Tất cả lịch hỏi thăm</Link>
+      <h1 id="followup-heading">Hỏi thăm mẫu thử</h1>
+    </header>
+    {loadError ? <div className={styles.error} role="alert">{loadError} <button onClick={() => load()}>Tải lại</button></div>
+      : loading ? <p className={styles.empty} role="status">Đang tải lịch hỏi thăm…</p>
+      : rows[0] ? <FollowupRow row={rows[0]} busy={Boolean(busyId)} onAction={act} focused/>
+      : <p className={styles.empty}>Không tìm thấy lịch hỏi thăm này trong phạm vi truy cập của bạn.</p>}
+    {actionError && <div className={styles.error} role="alert">{actionError} <button onClick={() => load()}>Tải lại</button></div>}
+    {notice && <p className={styles.notice} role="status">{notice}</p>}
+  </section>;
 
   return <section id="sample-followups" className={styles.panel} aria-labelledby="sample-followups-title">
     <header className={styles.header}>
