@@ -31,3 +31,6 @@
 .navArea button[aria-expanded=true] svg:last-child { transform:rotate(180deg); }
 .navArea ul { list-style:none; padding:0 0 0 calc(var(--space-sm) + var(--space-xs)); margin:0; }
 .navArea li a { justify-content:space-between; }
+.menuLabel[aria-busy="true"]::after{content:"";display:inline-block;width:.65em;height:.65em;margin-inline-start:.5em;border:1.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:menuLoading .8s linear infinite}
+@keyframes menuLoading{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.menuLabel[aria-busy="true"]::after{animation:none}}

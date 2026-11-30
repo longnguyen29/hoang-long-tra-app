@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronDown, ExternalLink, LogOut, Menu } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -9,6 +9,11 @@ import { visibleStaffWorkAreas, activeStaffWorkLink } from "./staff-navigation";
 import styles from "./StaffShell.module.css";
 import LiveTeaTasting from "./LiveTeaTasting";
 import { StaffFeaturesContext } from "./StaffFeatures";
+
+function MenuLabel({ children }) {
+  const { pending } = useLinkStatus();
+  return <span className={styles.menuLabel} aria-busy={pending}>{children}</span>;
+}
 
 export default function StaffShell({ children, tastingUserId, tastingReviewer, partnerNetworkEnabled = false, allowedModules = null, canManageAccess = false }) {
   const pathname = usePathname();
@@ -35,7 +40,7 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
     }
   }
   const navigation = <>
-    {allowedModules === null && <Link prefetch={false} href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}><CalendarDays/><span>Hôm nay</span></Link>}
+    {allowedModules === null && <Link prefetch={false} href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}><CalendarDays/><MenuLabel>Hôm nay</MenuLabel></Link>}
     {areas.map(({ id, label, icon: Icon, links }) => {
       const open = openArea === id;
       return <section key={id} className={styles.navArea}>
@@ -45,7 +50,7 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
         {open && <ul>{links.map(item => <li key={item.href}>{item.external
           ? <a href={item.href} target="_blank" rel="noreferrer">{item.label}<ExternalLink aria-hidden="true"/></a>
           : <Link href={item.href} prefetch={false} aria-current={item.href === current?.href ? "page" : undefined}>
-            {item.label}
+            <MenuLabel>{item.label}</MenuLabel>
           </Link>}</li>)}</ul>}
       </section>;
     })}
