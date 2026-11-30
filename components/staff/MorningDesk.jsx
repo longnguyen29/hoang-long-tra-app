@@ -597,9 +597,9 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
           <section className={styles.exceptions}>
             <header className={styles.sectionHeader}>
               <div><h2>Cần xử lý</h2></div>
-              <span>{exceptions.length} {locale === "en" ? (exceptions.length === 1 ? "item" : "items") : "mục"}</span>
+              <span>{!snapshot || dataIncomplete ? "—" : exceptions.length} {locale === "en" ? (exceptions.length === 1 ? "item" : "items") : "mục"}</span>
             </header>
-            {loading ? (
+            {loading && !snapshot ? (
               <div className={styles.skeleton} aria-label="Đang tải ngoại lệ"><i /><i /><i /></div>
             ) : dataIncomplete ? (<p role="status">Chưa thể xác nhận danh sách công việc. <button onClick={load}>Thử tải lại</button></p>) : exceptions.length ? (
               <div id="today-exceptions" className={styles.exceptionRows}>
@@ -618,7 +618,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
             ) : (
               <div className={styles.clearState}><CheckCircle2 /><div><b>Chưa có việc nào cần xử lý trong góc nhìn này.</b></div></div>
             )}
-            {!loading && !dataIncomplete && exceptions.length > 3 &&
+            {snapshot && !dataIncomplete && exceptions.length > 3 &&
               <button type="button" className={styles.moreToday} aria-expanded={showAllExceptions} aria-controls="today-exceptions"
                 onClick={() => setShowAllExceptions(value => !value)}>{showAllExceptions ? "Thu gọn" : `Xem đủ ${exceptions.length} việc`}</button>}
           </section>
@@ -647,7 +647,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
           {metrics.map(([label, value, note]) => (
             <article key={label}>
               <span>{label}</span>
-              <b>{loading || dataIncomplete ? "—" : value}</b>
+              <b>{!snapshot || dataIncomplete ? "—" : value}</b>
               <small>{note}</small>
             </article>
           ))}

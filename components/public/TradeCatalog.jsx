@@ -13,6 +13,7 @@ import { B2B_BULK_PACKING } from "@/lib/b2b-packing";
 import { CORE_EXPORT_PRODUCTS, EXPORT_PRODUCT_COPY } from "@/lib/export-product-profile";
 import PolicyLinks from "@/components/PolicyLinks";
 import styles from "./TradeCatalog.module.css";
+import LoadingPanel from "@/components/LoadingPanel";
 import PublicSiteHeader from "./PublicSiteHeader";
 
 function ProductPhoto({ product, facts, vi }) {
@@ -119,7 +120,7 @@ export default function TradeCatalog() {
       {status === "ready" && <div className={styles.resultCount}><p role="status">{vi ? `${filtered.length} / ${teas.length} dòng trà` : `${filtered.length} of ${teas.length} teas`}</p>{(query || group !== "all") && <button type="button" onClick={resetFilters}>{vi ? "Xóa bộ lọc" : "Clear filters"}</button>}</div>}
 
       <div className={styles.products} aria-busy={status === "loading"}>
-        {status === "loading" && <div className={styles.state} role="status"><p>{vi ? "Đang tải danh mục trà…" : "Loading teas…"}</p></div>}
+        {status === "loading" && <LoadingPanel catalog label={vi ? "Đang tải danh mục trà…" : "Loading teas…"}/>}
         {status === "error" && <div className={styles.state} role="alert"><h3>{vi ? "Chưa tải được danh mục" : "The catalogue could not load"}</h3><p>{vi ? "Vui lòng thử lại để xem các dòng trà hiện có." : "Please try again to see the current tea range."}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>{vi ? "Thử lại" : "Retry"}</button></div>}
         {status === "ready" && !teas.length && <div className={styles.state}><h3>{vi ? "Danh mục đang được cập nhật" : "The catalogue is being updated"}</h3><p>{vi ? "Bạn vẫn có thể gửi nhu cầu về trà và kế hoạch cung ứng." : "You can still send your tea requirements and supply plans."}</p><Link href={tradeEnquiryHref(null, "quote", enquirySearch, locale)}>{vi ? "Trao đổi nhu cầu" : "Discuss your brief"}<ArrowRight size={17} aria-hidden="true"/></Link></div>}
         {status === "ready" && !!teas.length && !filtered.length && <div className={styles.state}><h3>{vi ? "Chưa tìm thấy dòng trà phù hợp" : "No teas match your search"}</h3><p>{vi ? "Thử tên trà hoặc hương vị khác, hoặc xem lại toàn bộ danh mục." : "Try another tea name or tasting note, or explore the full catalogue."}</p><button type="button" onClick={resetFilters}>{vi ? "Xem tất cả dòng trà" : "View all teas"}</button></div>}
