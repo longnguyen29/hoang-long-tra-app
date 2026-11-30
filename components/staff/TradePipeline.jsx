@@ -524,6 +524,7 @@ export default function TradePipeline({ supabase, email, role }) {
     flash(`Đã tạo đơn ${orderId}`);
   };
 
+  const [quoteStyle, setQuoteStyle] = useState("corporate");
   const [quoteFormat, setQuoteFormat] = useState("prices");
   const [includePhotos, setIncludePhotos] = useState(true);
   const [exportingQuote, setExportingQuote] = useState(null);
@@ -531,7 +532,7 @@ export default function TradePipeline({ supabase, email, role }) {
     setExportingQuote(quote.id);
     try {
       const { downloadTradeQuote } = await import("@/lib/trade-quote-pdf.mjs");
-      await downloadTradeQuote(quote, includePhotos ? quote.lines.map(line => line.photoUrl || products.find(p => p.id === line.productId)?.photoUrl) : [], quoteFormat);
+      await downloadTradeQuote(quote, includePhotos ? quote.lines.map(line => line.photoUrl || products.find(p => p.id === line.productId)?.photoUrl) : [], quoteFormat, quoteStyle);
     } catch {
       setError("Chưa tải được PDF báo giá. Bạn thử lại nhé.");
     } finally {
@@ -629,6 +630,9 @@ export default function TradePipeline({ supabase, email, role }) {
       <section className={styles.quoteBook} id="customer-quotes"><header><div><p>Quote book</p><h3>Báo giá</h3></div><button disabled={selected.prospect_suppressed} onClick={() => setQuoteDraft(newQuote(selected, activeAgreement))}><Plus/>Tạo báo giá</button></header>{selectedQuotes.length > 0 && <div className={styles.quoteExportOptions}>
         <label>Kiểu báo giá<select value={quoteFormat} onChange={event => setQuoteFormat(event.target.value)}>
           <option value="prices">Bảng đơn giá</option><option value="quantity">Báo giá theo số lượng</option>
+        </select></label>
+        <label>Mẫu PDF<select value={quoteStyle} onChange={event => setQuoteStyle(event.target.value)}>
+          <option value="corporate">Doanh nghiệp</option><option value="classic">Cổ điển</option>
         </select></label>
         <label className={styles.pdfPhotos}><input type="checkbox" checked={includePhotos} onChange={event => setIncludePhotos(event.target.checked)}/> Kèm ảnh sản phẩm trong PDF</label></div>}{selectedQuotes.length ? selectedQuotes.map((quote) => <article id={`quote-${quote.id}`} key={quote.id}><header><span><b>{quote.id}</b><small>{shortDate(quote.created_at)} · {quote.valid_until ? `hiệu lực ${shortDate(quote.valid_until)}` : "vô thời hạn"}</small></span><i data-status={quote.status}>{QUOTE_STATUS[quote.status]}</i></header><div>{quote.lines.map((line, index) => <span key={index}>{line.name?.vi || line.name?.en} · {quoteQuantityLabel(line)}{line.priceMinimum && ` · ${priceMinimumLabel(line)}`}</span>)}</div><footer><b>{money(quote.total)}</b><div>{quote.status === "draft" && <button disabled={selected.prospect_suppressed} onClick={() => editQuote(quote)}><Pencil/>Sửa bản nháp</button>}<button disabled={Boolean(exportingQuote)} onClick={() => exportQuote(quote)}><Download/>{exportingQuote === quote.id ? "Đang tạo PDF…" : "Tải báo giá PDF"}</button><button disabled={selected.prospect_suppressed} onClick={() => copyQuote(quote)}><Clipboard/>Sao chép</button>{quote.status === "draft" && <button disabled={selected.prospect_suppressed} onClick={() => setQuoteStatus(quote, "sent")}><Send/>Đã gửi</button>}{quote.status === "sent" && <button onClick={() => setQuoteStatus(quote, "accepted")}><Check/>Đồng ý</button>}{quote.status === "accepted" && <button className={styles.convert} onClick={() => convertQuote(quote)} disabled={saving}>Tạo đơn<ArrowRight/></button>}{quote.converted_order_id && <Link href={customerOrderHref(quote.converted_order_id)}>{quote.converted_order_id}<ArrowRight/></Link>}</div></footer></article>) : <div className={styles.emptyQuote}><FileText/><p>Chưa có báo giá. Tạo bản đầu tiên từ danh mục đang bán.</p></div>}</section>
       </div>
