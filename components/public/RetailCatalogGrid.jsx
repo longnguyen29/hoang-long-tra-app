@@ -61,7 +61,7 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index,
   const canAdd = active?.orderable && itemQty < RETAIL_CART_MAX && (active.stock === null || itemQty < active.stock);
   const stockBadge = lowest ? retailStockBadge(product, multiple && !isGoods ? null : active, locale) : null;
   const hasPrice = isGoods ? active?.price != null : options.some(option => option.price !== null);
-  const itemStatus = hasPrice ? t.soldOut : t.request;
+  const itemStatus = campaign ? (active?.price != null ? t.soldOut : t.request) : hasPrice ? t.soldOut : t.request;
   const vendor = isGoods && vendors.find(entry => entry.id === product.vendorId);
   const summary = <>
     <figure className={styles.photo}>
@@ -82,7 +82,7 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index,
       </p>
     </div>
   </>;
-  const orderable = isGoods ? Boolean(active?.orderable) : Boolean(lowest);
+  const orderable = isGoods || campaign ? Boolean(active?.orderable) : Boolean(lowest);
   const quickAdd = Boolean(quantity && orderable && (!multiple || isGoods || campaign));
   const inlineAction = (isGoods || campaign) && (active || multiple);
 
