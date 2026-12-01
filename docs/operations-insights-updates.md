@@ -121,3 +121,7 @@ Remaining manual behavior checks:
   Ô số liệu đếm toàn bộ đơn đang bị chặn. Danh sách ưu tiên hiển thị tối đa tám việc.
 - Khi giai đoạn hoặc trạng thái đã hoàn tất, đơn rời cảnh báo giao hàng. Lịch sử
   và nhắc thanh toán tiếp tục theo quy tắc riêng.
+
+- Hôm nay và Gần đây mở đúng báo giá trong hồ sơ khách. Việc kiểm tra bản nháp,
+  theo dõi báo giá đã gửi và xử lý báo giá đã chấp nhận đều mở để xem trước.
+  Nhân viên chủ động xác nhận gửi hoặc tạo đơn trong hồ sơ.

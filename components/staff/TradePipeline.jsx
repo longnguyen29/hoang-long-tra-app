@@ -132,7 +132,7 @@ export default function TradePipeline({ supabase, email, role }) {
   const [products, setProducts] = useState([]);
   const [profilePage, setProfilePage] = useState("care");
   const [followupCustomer, setFollowupCustomer] = useState(null);
-  const quoteAnchor = useRef("");
+  const [quoteAnchor, setQuoteAnchor] = useState("");
   const [selected, setSelectedRaw] = useState(null);
   const setSelected = (value) => setSelectedRaw(previous => value && ({...value, prospect_suppressed: value.prospect_suppressed ?? (previous?.id===value.id ? previous.prospect_suppressed : Boolean(value.discovery_prospect_id))}));
   const [editing, setEditing] = useState(null);
@@ -164,9 +164,11 @@ export default function TradePipeline({ supabase, email, role }) {
     const url = new URL(window.location.href);
     if (url.searchParams.has("opportunity")) {
       url.searchParams.delete("opportunity");
+      url.searchParams.delete("quote");
+      if (url.hash === "#customer-quotes") url.hash = "";
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     }
-    setSelected(null); setProfilePage("care"); quoteAnchor.current = "";
+    setSelected(null); setProfilePage("care"); setQuoteAnchor("");
   }, []);
 
   useDialogFocus(dialogRef, Boolean(selected) && !editing && !quoteDraft && !priceDraft && !followupCustomer, closeSelected);
@@ -273,16 +275,16 @@ export default function TradePipeline({ supabase, email, role }) {
       const opportunity = opportunities.find((item) => item.id === opportunityId);
       if (opportunity) {
         const quote = new URLSearchParams(window.location.search).get("quote");
-        if (quote) { quoteAnchor.current = `quote-${quote}`; setProfilePage("trade"); }
+        if (quote) { setQuoteAnchor(quote); setProfilePage("trade"); }
         setSelected(opportunity); setEditing(null); setQuoteDraft(null); setPriceDraft(null); }
     }
   }, [opportunities, selected]);
   useEffect(() => {
-    if (selected && profilePage === "trade" && quoteAnchor.current) {
-      document.getElementById(quoteAnchor.current)?.scrollIntoView({ block: "center" });
-      quoteAnchor.current = "";
-    }
-  }, [selected, profilePage]);
+    if (!selected || profilePage !== "trade" || !quoteAnchor) return;
+    const target = document.getElementById(`quote-${quoteAnchor}`) || document.getElementById("linked-quote-unavailable");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
+  }, [selected?.id, profilePage, quoteAnchor]);
   const flash = (message) => { setNotice(message); setTimeout(() => setNotice(""), 2200); };
   const today = dateInput();
   const searchable = useMemo(() => opportunities.filter(item => searchCustomer(item, query, orders, directoryLinks)), [opportunities, query, orders, directoryLinks]);
@@ -479,7 +481,7 @@ export default function TradePipeline({ supabase, email, role }) {
     const { data: opportunity } = await supabase.from("trade_opportunities").update({ stage: "quoted", next_action: "Gửi báo giá và xác nhận khách đã nhận", next_action_at: new Date(`${today}T09:00:00+07:00`).toISOString(), updated_at: new Date().toISOString() }).eq("id", selected.id).select().single();
     setSaving(false); setQuotes((current) => [data, ...current]); setQuoteDraft(null);
     if (opportunity) { setSelected(opportunity); setOpportunities((current) => current.map((item) => item.id === opportunity.id ? opportunity : item)); }
-    quoteAnchor.current = `quote-${data.id}`; setProfilePage("trade");
+    setQuoteAnchor(data.id); setProfilePage("trade");
     flash("Đã tạo bản nháp báo giá");
   };
 
@@ -558,7 +560,7 @@ export default function TradePipeline({ supabase, email, role }) {
   const runJourneyCommand = (action) => {
     if (action.command === "edit-rhythm") setEditing({ ...selected, next_action_at: selected.next_action_at?.slice(0, 10) || "" });
     if (action.command === "create-quote") setQuoteDraft(newQuote(selected, activeAgreement));
-    if (action.command === "open-quote") { quoteAnchor.current = `quote-${action.sourceId}`; setProfilePage("trade"); }
+    if (action.command === "open-quote") { setQuoteAnchor(action.sourceId); setProfilePage("trade"); }
     if (action.command === "convert-quote") {
       const quote = selectedQuotes.find((item) => item.id === action.sourceId);
       if (quote) convertQuote(quote);
@@ -612,7 +614,7 @@ export default function TradePipeline({ supabase, email, role }) {
       <header><div><p>{stageLabel(selected.stage)}</p><h2>{selected.business_name}</h2><span>{selected.preferred_contact || selected.contact}</span></div><button type="button" onClick={closeSelected} aria-label="Đóng"><X/></button></header>
       <nav className={styles.profileNav} aria-label="Nội dung hồ sơ khách hàng">
         {[["care","Chăm sóc"],["trade","Mẫu, giá & đơn"],["tasting","Thử trà"],["details","Thông tin"]].map(([id,label]) =>
-          <button key={id} type="button" aria-pressed={profilePage === id} aria-controls={`customer-panel-${id}`} onClick={() => { setProfilePage(id); dialogRef.current?.scrollTo({ top: 0 }); }}>{label}</button>)}
+          <button key={id} type="button" aria-pressed={profilePage === id} aria-controls={`customer-panel-${id}`} onClick={() => { setQuoteAnchor(""); setProfilePage(id); dialogRef.current?.scrollTo({ top: 0 }); }}>{label}</button>)}
       </nav>
       {profilePage === "tasting" && <div id="customer-panel-tasting"><CustomerTastingSheets key={selected.id} customer={selected}/></div>}
       {canManageB2B && profilePage === "care" && <CustomerB2BWorkflow key={selected.id} customerId={selected.id}
@@ -642,14 +644,14 @@ export default function TradePipeline({ supabase, email, role }) {
           {selectedAgreements.length > 1 && <details className={styles.priceHistory}><summary><History/>Xem {selectedAgreements.length - 1} phiên bản trước</summary>{selectedAgreements.filter((agreement) => agreement.status !== "active").map((agreement) => <div key={agreement.id}><span><b>Phiên bản {agreement.version}</b><small>{shortDate(agreement.effective_from)} – {agreement.valid_until ? shortDate(agreement.valid_until) : "vô thời hạn"}</small></span><small>{agreement.created_by || "Nhân viên"}</small></div>)}</details>}
         </> : <div className={styles.emptyPrice}><BadgeDollarSign/><p><b>Chưa có giá thỏa thuận.</b><span>Lưu giá riêng để các báo giá sau tự điền đúng mức đã chốt với đối tác này.</span></p></div>}
       </section>
-      <section className={styles.quoteBook} id="customer-quotes"><header><div><p>Quote book</p><h3>Báo giá</h3></div><button disabled={selected.prospect_suppressed} onClick={() => setQuoteDraft(newQuote(selected, activeAgreement))}><Plus/>Tạo báo giá</button></header>{selectedQuotes.length > 0 && <div className={styles.quoteExportOptions}>
+      <section className={styles.quoteBook} id="customer-quotes"><header><div><p>Quote book</p><h3>Báo giá</h3></div><button disabled={selected.prospect_suppressed} onClick={() => setQuoteDraft(newQuote(selected, activeAgreement))}><Plus/>Tạo báo giá</button></header>{quoteAnchor && !selectedQuotes.some(quote => quote.id === quoteAnchor) && <p id="linked-quote-unavailable" role="status" tabIndex={-1}>Không tìm thấy báo giá được chọn trong hồ sơ này.</p>}{selectedQuotes.length > 0 && <div className={styles.quoteExportOptions}>
         <label>Kiểu báo giá<select value={quoteFormat} onChange={event => setQuoteFormat(event.target.value)}>
           <option value="prices">Bảng đơn giá</option><option value="quantity">Báo giá theo số lượng</option>
         </select></label>
         <label>Mẫu PDF<select value={quoteStyle} onChange={event => setQuoteStyle(event.target.value)}>
           <option value="corporate">Doanh nghiệp</option><option value="trade">Thương mại</option><option value="classic">Cổ điển</option>
         </select></label>
-        <label className={styles.pdfPhotos}><input type="checkbox" checked={includePhotos} onChange={event => setIncludePhotos(event.target.checked)}/> Kèm ảnh sản phẩm trong PDF</label></div>}{selectedQuotes.length ? selectedQuotes.map((quote) => <article id={`quote-${quote.id}`} key={quote.id}><header><span><b>{quote.id}</b><small>{shortDate(quote.created_at)} · {quote.valid_until ? `hiệu lực ${shortDate(quote.valid_until)}` : "vô thời hạn"}</small></span><i data-status={quote.status}>{QUOTE_STATUS[quote.status]}</i></header><div>{quote.lines.map((line, index) => <span key={index}>{line.name?.vi || line.name?.en} · {quoteQuantityLabel(line)}{line.priceMinimum && ` · ${priceMinimumLabel(line)}`}</span>)}</div><footer><b>{money(quote.total)}</b><div>{quote.status === "draft" && <button disabled={selected.prospect_suppressed} onClick={() => editQuote(quote)}><Pencil/>Sửa bản nháp</button>}<button disabled={Boolean(exportingQuote)} onClick={() => exportQuote(quote)}><Download/>{exportingQuote === quote.id ? "Đang tạo PDF…" : "Tải báo giá PDF"}</button><button disabled={selected.prospect_suppressed} onClick={() => copyQuote(quote)}><Clipboard/>Sao chép</button>{quote.status === "draft" && <button disabled={selected.prospect_suppressed} onClick={() => setQuoteStatus(quote, "sent")}><Send/>Đã gửi</button>}{quote.status === "sent" && <button onClick={() => setQuoteStatus(quote, "accepted")}><Check/>Đồng ý</button>}{quote.status === "accepted" && <button className={styles.convert} onClick={() => convertQuote(quote)} disabled={saving}>Tạo đơn<ArrowRight/></button>}{quote.converted_order_id && <Link href={customerOrderHref(quote.converted_order_id)}>{quote.converted_order_id}<ArrowRight/></Link>}</div></footer></article>) : <div className={styles.emptyQuote}><FileText/><p>Chưa có báo giá. Tạo bản đầu tiên từ danh mục đang bán.</p></div>}</section>
+        <label className={styles.pdfPhotos}><input type="checkbox" checked={includePhotos} onChange={event => setIncludePhotos(event.target.checked)}/> Kèm ảnh sản phẩm trong PDF</label></div>}{selectedQuotes.length ? selectedQuotes.map((quote) => <article id={`quote-${quote.id}`} tabIndex={-1} data-linked={quoteAnchor === quote.id || undefined} key={quote.id}><header><span><b>{quote.id}</b><small>{shortDate(quote.created_at)} · {quote.valid_until ? `hiệu lực ${shortDate(quote.valid_until)}` : "vô thời hạn"}</small></span><i data-status={quote.status}>{QUOTE_STATUS[quote.status]}</i></header><div>{quote.lines.map((line, index) => <span key={index}>{line.name?.vi || line.name?.en} · {quoteQuantityLabel(line)}{line.priceMinimum && ` · ${priceMinimumLabel(line)}`}</span>)}</div><footer><b>{money(quote.total)}</b><div>{quote.status === "draft" && <button disabled={selected.prospect_suppressed} onClick={() => editQuote(quote)}><Pencil/>Sửa bản nháp</button>}<button disabled={Boolean(exportingQuote)} onClick={() => exportQuote(quote)}><Download/>{exportingQuote === quote.id ? "Đang tạo PDF…" : "Tải báo giá PDF"}</button><button disabled={selected.prospect_suppressed} onClick={() => copyQuote(quote)}><Clipboard/>Sao chép</button>{quote.status === "draft" && <button disabled={selected.prospect_suppressed} onClick={() => setQuoteStatus(quote, "sent")}><Send/>Đã gửi</button>}{quote.status === "sent" && <button onClick={() => setQuoteStatus(quote, "accepted")}><Check/>Đồng ý</button>}{quote.status === "accepted" && <button className={styles.convert} onClick={() => convertQuote(quote)} disabled={saving}>Tạo đơn<ArrowRight/></button>}{quote.converted_order_id && <Link href={customerOrderHref(quote.converted_order_id)}>{quote.converted_order_id}<ArrowRight/></Link>}</div></footer></article>) : <div className={styles.emptyQuote}><FileText/><p>Chưa có báo giá. Tạo bản đầu tiên từ danh mục đang bán.</p></div>}</section>
       </div>
       <div id="customer-panel-details" hidden={profilePage !== "details"}>
       <section className={styles.categoryEditor} aria-label="Thông tin liên hệ"><div className={styles.contactHeading}><strong>Thông tin khách hàng</strong><button type="button" onClick={() => setEditing({...selected, next_action_at:selected.next_action_at?.slice(0,10) || ""})}>Sửa hồ sơ</button></div><label>Liên hệ ưu tiên<select value={contactCandidates(selected, orders, directoryLinks).find(value => normalizeContact(value) === normalizeContact(selected.preferred_contact || selected.contact || "")) || ""} disabled={contactSaving} onChange={e => saveContacts({preferred_contact:e.target.value})}>{contactCandidates(selected, orders, directoryLinks).map(value => <option key={value} value={value}>{value}{normalizeContact(value) === normalizeContact(selected.contact) ? " · liên hệ gốc" : ""}</option>)}</select></label><div className={styles.contactAdd}><input value={contactDraft} onChange={e => setContactDraft(e.target.value)} placeholder="Thêm số điện thoại hoặc email" aria-label="Liên hệ bổ sung" maxLength={120}/><button type="button" disabled={contactSaving} onClick={addContact}>Thêm liên hệ</button></div><small>Liên hệ gốc được giữ để đối chiếu đơn cũ. Số ưu tiên hiển thị trong hồ sơ và dùng cho báo giá mới; hãy kiểm tra trước khi gửi.</small>{contactFeedback && <p role="status">{contactFeedback}</p>}</section>

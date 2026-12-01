@@ -167,3 +167,5 @@
 .quoteExportOptions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:.6rem .9rem}.quoteExportOptions>label:not(.pdfPhotos){display:flex;align-items:center;gap:.5rem;font-weight:600}.quoteExportOptions select{padding:.5rem;max-width:100%;font:inherit;color:inherit}.quoteExportOptions .pdfPhotos{padding:0}
 
 .purchases a.repeatOrder { display:inline-flex; align-items:center; gap:.4rem; font-weight:650; min-height:44px; color:var(--color-ink); text-decoration:underline; text-underline-offset:.2em }
+
+.quoteBook article[data-linked] { box-shadow: inset 3px 0 var(--color-accent); outline: 1px solid var(--color-rule) }
