@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -26,6 +26,9 @@ import {
   WalletCards,
   X,
 } from "lucide-react";
+import { useStaffFeatures } from "./StaffFeatures";
+import { readBlockedOrders } from "@/lib/blocked-orders";
+import { customerOrderHref } from "@/lib/customer-journey";
 import LoadFailure from "./LoadFailure";
 import styles from "./OperationsControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
@@ -80,6 +83,9 @@ const emptyBatch = () => ({
 });
 
 export default function OperationsControl({ supabase, email, role, onLogout }) {
+  const router = useRouter();
+  const { allowedModules } = useStaffFeatures();
+  const canOpenOrders = allowedModules === null || allowedModules.includes("orders");
   const [tab, setTab] = useState("owner"),
     [snapshot, setSnapshot] = useState(null),
     [orders, setOrders] = useState([]),
@@ -117,7 +123,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     setLoading(true);
     setError("");
     try {
-    const [s, o, r, p, b, a, i, c, v] = await Promise.all([
+    const [s, o, r, p, b, a, i, c, v, blocked] = await Promise.all([
       supabase.rpc("operations_control_snapshot"),
       supabase.from("orders").select("*").order("ts", { ascending: false }),
       supabase
@@ -145,15 +151,12 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
         .select("id,name,stock_ha_giang,stock_soc_son,available,kind")
         .order("name"),
       supabase.from("catalog_variants").select("product_id,weight").order("weight"),
+      canOpenOrders ? readBlockedOrders(supabase, 1) : { data: [], count: null },
     ]);
-    const failed = [s, o, r, p, b, a, i, c, v].some(result => result.error);
+    const failed = [s, o, r, p, b, a, i, c, v, blocked].some(result => result.error);
     setDataFailure(failed);
     if(failed) return;
-    if ([s, o, r, p, b, a, i, c, v].some((result) => result.error))
-      setError(
-        "Chưa tải được toàn bộ dữ liệu vận hành. Kiểm tra migration 0035.",
-      );
-    if (!s.error) setSnapshot(s.data);
+    setSnapshot({ ...s.data, blockedCount: blocked.count, firstBlocked: blocked.data?.[0]?.id });
     if (!o.error) setOrders(o.data || []);
     if (!r.error) setReceivables(r.data || []);
     if (!p.error) setPayments(p.data || []);
@@ -165,7 +168,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     setLoading(false);
 
     } catch { setDataFailure(true); } finally { setLoading(false); }
-  }, [supabase]);
+  }, [supabase, canOpenOrders]);
   useEffect(() => {
     load();
   }, [load]);
@@ -470,8 +473,8 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                 ],
                 [
                   "Đơn đang bị chặn",
-                  actions.orders_blocked || 0,
-                  "owner",
+                  snapshot?.blockedCount ?? "—",
+                  "blocked",
                   PackageCheck,
                 ],
                 [
@@ -480,8 +483,10 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                   "owner",
                   CalendarClock,
                 ],
-              ].map(([label, value, target, Icon]) => (
-                <button key={label} onClick={() => openTab(target)}>
+              ].filter(([, , target]) => target !== "blocked" || canOpenOrders).map(([label, value, target, Icon]) => (
+                <button key={label} disabled={target === "blocked" && !value} title={target === "blocked" && value ? "Mở đơn bị vướng lâu nhất" : undefined} onClick={() => target === "blocked"
+                  ? router.push(customerOrderHref(snapshot.firstBlocked))
+                  : openTab(target)}>
                   <Icon />
                   <span>{label}</span>
                   <b>{value}</b>

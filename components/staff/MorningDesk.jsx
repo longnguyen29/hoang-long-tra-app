@@ -23,7 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { buildJourneyQueue, relativeDueLabel } from "@/lib/customer-journey";
+import { buildJourneyQueue, customerOrderHref, relativeDueLabel } from "@/lib/customer-journey";
+import { readBlockedOrders } from "@/lib/blocked-orders";
 import { houseDateKey } from "@/lib/dashboard-calendar";
 import { dashboardTextError, FOCUS_TITLE_LIMIT } from "@/lib/dashboard-task-input";
 import { STAFF_APPS as APPS, STAFF_APP_LIST as APP_LIST } from "./staff-navigation";
@@ -118,16 +119,18 @@ function buildExceptions(snapshot, mode) {
     level: "critical",
     rank: mode === "owner" ? 1 : 3,
   });
-  add(Number(actions.orders_blocked) > 0, {
-    id: "blocked-orders",
-    title: `${actions.orders_blocked} đơn đang bị chặn`,
-    detail: "Mở hồ sơ đơn để gỡ nguyên nhân trước khi hứa ngày giao.",
+  const blocked = snapshot?.blocked_orders || [];
+  for (const order of blocked) items.push({
+    id: `blocked-order-${order.id}`,
+    title: `Gỡ vướng · ${order.customer_name || order.id}`,
+    detail: order.health_note?.trim() || `Mở đơn ${order.id} để kiểm tra nguyên nhân.`,
     appKey: "orders",
-    href: "/admin/orders",
+    href: customerOrderHref(order.id),
     level: "critical",
     rank: mode === "operations" ? 1 : 2,
   });
-  journeyQueue.slice(0, 4).forEach((action) => items.push({
+  const blockedIds = new Set(blocked.map(order => order.id));
+  journeyQueue.filter(action => action.kind !== "order-risk" || (snapshot.blocked_count != null && !blockedIds.has(action.sourceId))).slice(0, 4).forEach((action) => items.push({
     id: `journey-${action.key}-${action.opportunity.id}`,
     title: `${action.opportunity.business_name}: ${action.title}`,
     detail: [action.detail || "Cần xử lý bước tiếp theo", relativeDueLabel(action.dueAt)].filter((value, index, values) => values.indexOf(value) === index).join(" · "),
@@ -252,7 +255,7 @@ function buildMetrics(snapshot, mode) {
   if (mode === "operations") {
     return [
       ["Đơn đang mở", queue.orders_open || 0, "đơn"],
-      ["Đơn bị chặn", actions.orders_blocked || 0, "đơn"],
+      ["Đơn bị chặn", snapshot?.blocked_count ?? "—", "đơn"],
       ["Công nợ quá hạn", actions.overdue_invoices || 0, "khoản"],
       ["Ngân sách khả dụng", money(Math.max(0, Number(budget.allocated || 0) - Number(budget.committed || 0))), "đã duyệt, chưa cam kết"],
     ];
@@ -291,7 +294,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
     setLoading(true);
     setError("");
     try {
-    const [deskResult, budgetResult, radarResult, opportunitiesResult, samplesResult, recipesResult, versionsResult, quotesResult, ordersResult, receivablesResult, partnersResult, carryResult, linksResult] = await Promise.all([
+    const [deskResult, budgetResult, radarResult, opportunitiesResult, samplesResult, recipesResult, versionsResult, quotesResult, ordersResult, receivablesResult, partnersResult, carryResult, linksResult, blockedResult] = await Promise.all([
       supabase.rpc("morning_desk_snapshot"),
       supabase.rpc("budget_morning_snapshot"),
       supabase.from("recipe_radar_concepts").select("id,name,score_total").eq("stage", "candidate").order("score_total", { ascending: false }).limit(3),
@@ -305,12 +308,15 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
       supabase.from("wholesale_accounts").select("id,opportunity_id,contact,business_name,reorder_cadence_days,created_at"),
       supabase.from("morning_focus_items").select("id,title,app_key,href,status,work_date").eq("status", "planned").lt("work_date", houseDateKey()).order("work_date", { ascending: true }),
       supabase.from("customer_directory_order_links").select("order_id,opportunity_id"),
+      allowedModules === null || allowedModules.includes("orders")
+        ? readBlockedOrders(supabase)
+        : { data: [], count: null },
     ]);
     setActivity({
       opportunities: (opportunitiesResult.data || []).filter(row => row.stage !== "lost"), quotes: quotesResult.data || [],
       recipes: recipesResult.data || [], recipeVersions: versionsResult.data || [], orders: ordersResult.data || [],
     });
-    const incomplete = [deskResult, budgetResult, radarResult, opportunitiesResult, samplesResult, recipesResult, versionsResult, quotesResult, ordersResult, receivablesResult, partnersResult, carryResult, linksResult].some(result => result.error);
+    const incomplete = [deskResult, budgetResult, radarResult, opportunitiesResult, samplesResult, recipesResult, versionsResult, quotesResult, ordersResult, receivablesResult, partnersResult, carryResult, linksResult, blockedResult].some(result => result.error);
     setDataIncomplete(incomplete);
     if (incomplete) {
       setError("Chưa tải đủ dữ liệu hôm nay. Làm mới để kiểm tra công việc và số liệu.");
@@ -331,7 +337,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
         partners: partnersResult.data || [],
         directoryLinks: linksResult.data || [],
       });
-      setSnapshot({ ...deskResult.data, budget: budgetResult.data || {}, radar: radarResult.data || [], journey_queue: journeyQueue, carry_over: (carryResult.data || []).filter((item) => item.work_date < deskResult.data.today) });
+      setSnapshot({ ...deskResult.data, blocked_orders: blockedResult.data, blocked_count: blockedResult.count, budget: budgetResult.data || {}, radar: radarResult.data || [], journey_queue: journeyQueue, carry_over: (carryResult.data || []).filter((item) => item.work_date < deskResult.data.today) });
       if (budgetResult.error)
         setError("Bảng điều khiển đã tải, nhưng chưa đọc được ngân sách từ migration 0037.");
     }
@@ -339,7 +345,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
       setDataIncomplete(true);
       setError("Chưa tải được dữ liệu hôm nay. Kiểm tra kết nối rồi thử lại.");
     } finally { setLoading(false); }
-  }, [supabase]);
+  }, [supabase, allowedModules]);
 
   const loadActivityExtras = useCallback(async () => {
     setActivityExtras(previous => ({ ...previous, loading: true }));
