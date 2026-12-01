@@ -57,6 +57,7 @@ try {
     const dialog=page.getByRole("region",{name:"ĐẶT HÀNG NGAY"});
     await dialog.waitFor();
     await dialog.getByLabel("Họ tên người nhận").fill("QA Test");
+    if(width<768) await card.getByRole("button",{name:/^Mua ngay/}).waitFor({state:"hidden"});
     await dialog.getByLabel("Số điện thoại hoặc email").fill("invalid");
     await dialog.getByLabel("Tỉnh / Thành phố").selectOption("Hà Nội");
     await dialog.getByLabel("Xã / Phường / Đặc khu").fill("Xã kiểm thử");
@@ -69,6 +70,7 @@ try {
     await dialog.getByRole("alert").filter({hasText:"Nhập số điện thoại hoặc email hợp lệ"}).waitFor({state:"hidden"});
     await dialog.getByRole("button",{name:"Nhập địa chỉ cũ hoặc tự nhập"}).click();
     assert.equal(await dialog.getByLabel("Địa chỉ đầy đủ").inputValue(),"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
+    if(width<768) await card.getByRole("button",{name:/^Mua ngay/}).waitFor({state:"hidden"});
     await dialog.screenshot({path:"qa-screenshots/checkout-"+width+".png"});
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"inline form overflow "+width);
     await dialog.getByRole("button",{name:"Đặt hàng",exact:true}).click();
