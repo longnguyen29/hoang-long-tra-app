@@ -38,6 +38,12 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("tea"),"qa-tea");
     const card=page.locator("article").filter({has:page.getByRole("heading",{name:"Trà kiểm thử",exact:true})});
     await card.getByRole("button",{name:/^Mua ngay/}).waitFor();
+    await card.getByRole("button",{name:"Hương vị",exact:true}).click();
+    await card.getByRole("heading",{name:"Hương vị của dòng trà"}).waitFor();
+    await card.getByRole("button",{name:"Cách pha",exact:true}).click();
+    await card.getByRole("heading",{name:"Pha trà theo gu"}).waitFor();
+    await page.screenshot({path:"qa-screenshots/gallery-"+width+".png"});
+    await card.getByRole("button",{name:"Ảnh trà",exact:true}).click();
     await card.getByRole("button",{name:/^500g/}).click();
     await card.getByRole("button",{name:/Thêm.*vào giỏ/}).click();
     await page.getByRole("button",{name:/Mở giỏ hàng có/}).click();
@@ -48,9 +54,11 @@ try {
     assert.ok(await cartDialog.getByRole("button",{name:"Mua hàng (1)",exact:true}).isEnabled());
     await cartDialog.getByRole("button",{name:"Đóng giỏ hàng"}).click();
     await card.getByRole("button",{name:/^1kg/}).click();
+    await card.getByText(/Tiết kiệm.*so với gói nhỏ/).waitFor();
     await card.getByRole("button",{name:/Combo 3 gói/}).click();
     await card.getByLabel("Gói 2",{exact:true}).selectOption("qa-tea-other__1kg");
     await card.getByLabel("Gói 3",{exact:true}).selectOption("qa-tea__500g");
+    assert.equal(await card.getByRole("progressbar",{name:"Tiến độ miễn phí giao hàng"}).getAttribute("aria-valuenow"),"2.5");
     await page.screenshot({path:"qa-screenshots/landing-"+width+".png",fullPage:true});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"landing horizontal overflow "+width);
     await card.getByRole("button",{name:/^Mua ngay/}).click();
