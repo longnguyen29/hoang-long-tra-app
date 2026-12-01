@@ -9,10 +9,11 @@ import { orderStageMeta, reconcileOrderStage } from "@/lib/order-flow";
 import { shortDate } from "@/lib/trade-pipeline";
 import styles from "./TradePipeline.module.css";
 
-export default function CustomerOrders({ orders }) {
+export default function CustomerOrders({ orders, canReorder }) {
   const [limit, setLimit] = useState(4);
   return <section className={styles.purchases}>
     <h3>Đơn của khách <span>{orders.length}</span></h3>
+    {canReorder && orders[0]?.lines?.length > 0 && <Link className={styles.repeatOrder} href={`/admin/orders?reorder=${encodeURIComponent(orders[0].id)}`}>Đặt lại đơn gần nhất <ChevronRight size={16}/></Link>}
     {orders.length ? <ul>{orders.slice(0, limit).map(order => {
       const lines = Array.isArray(order.lines) ? order.lines : [];
       const products = lines.map(line => typeof line?.name === "string" ? line.name : line?.name?.vi || line?.name?.en).filter(Boolean);

@@ -624,7 +624,7 @@ export default function TradePipeline({ supabase, email, role }) {
       <section className={styles.progress}><header><h3>Chuyển giai đoạn</h3><span>{Number(selected.monthly_potential_kg)>0?`${formatMassKg(selected.monthly_potential_kg)}/tháng`:'Chưa xác minh sản lượng'}</span></header><div>{TRADE_STAGES.map((stage) => <button key={stage.id} data-active={selected.stage === stage.id} disabled={selected.prospect_suppressed&&["sample_requested","sample_sent","feedback","quoted"].includes(stage.id)} onClick={() => moveStage(stage.id)}>{stage.short}</button>)}<button data-lost onClick={() => moveStage("lost")}>Tạm dừng</button></div></section>
       </div>
       <div id="customer-panel-trade" hidden={profilePage !== "trade"}>
-      <CustomerOrders key={selected.id} orders={orderIndex.byCustomer.get(selected.id) || []}/>
+      <CustomerOrders canReorder={!selected.prospect_suppressed && selected.stage !== "lost" && (allowedModules === null || allowedModules.includes("orders"))} key={selected.id} orders={orderIndex.byCustomer.get(selected.id) || []}/>
       <PipelineSample canDispatch={allowedModules === null || allowedModules.includes("orders")} key={selected.id} opportunity={selected} supabase={supabase} samples={samples} onCreated={async () => {
         const refreshed = await load();
         const customer = refreshed?.find(item => item.id === selected.id);
