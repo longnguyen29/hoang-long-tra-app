@@ -24,7 +24,7 @@ create policy supplier_evidence_insert_boundary on storage.objects as restrictiv
  with check(bucket_id<>'supplier-evidence' or (storage.foldername(name))[1]=auth.uid()::text);
 create policy supplier_evidence_no_update on storage.objects as restrictive for update to public
  using(bucket_id<>'supplier-evidence') with check(bucket_id<>'supplier-evidence');
-create policy supplier_evidence_preserve_linked on storage.objects as restrictive for delete to public
+create policy supplier_evidence_preserve_linked on storage.objects as restrictive for delete to authenticated
  using(bucket_id<>'supplier-evidence' or not exists(
   select 1 from public.supplier_profiles s where storage.objects.name=any(s.library_images)
  ));
