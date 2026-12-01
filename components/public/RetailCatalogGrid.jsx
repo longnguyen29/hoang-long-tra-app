@@ -115,7 +115,7 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index,
           {itemQty === 0 && (active.orderable ? t.add : itemStatus)}
         </button>
       </div>}
-      {campaign && active?.orderable && <button type="button" className={styles.buyNow} disabled={!canAdd || !buyNow} onClick={() => buyNow?.(active)}>{locale === "en" ? "Buy now" : "Mua ngay"}</button>}
+      {campaign && active?.orderable && <button type="button" className={styles.buyNow} disabled={!active.orderable || !buyNow} onClick={() => buyNow?.(active)}>{locale === "en" ? "Buy now" : "Mua ngay"}</button>}
     </div>}
   </article>;
 }
