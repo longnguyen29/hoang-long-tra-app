@@ -130,3 +130,5 @@ Remaining manual behavior checks:
   Từ cảnh báo công nợ ở Hôm nay hoặc Vận hành, danh sách mở sẵn ở bộ lọc
   Quá hạn. Hạn tính theo ngày Việt Nam. Khoản đã thu và yêu cầu đã hủy có
   thể tra trong Tất cả. Đổi bộ lọc chỉ thay đổi góc xem.
+
+- Vật tư trong đơn mở được đối chiếu theo sản phẩm và quy cách. Khi thiếu định mức hoặc dùng vật tư đã ngừng, danh sách mua chỉ là ước tính một phần. Quản lý có thể mở đúng định mức ngay từ cảnh báo. Đơn đã giao sang vận chuyển được loại khỏi nhu cầu.
