@@ -44,6 +44,12 @@ try {
     await card.getByRole("heading",{name:"Pha trà theo gu"}).waitFor();
     await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
     await page.screenshot({path:"qa-screenshots/gallery-"+width+".png"});
+    await card.getByRole("button",{name:"Ảnh tiếp theo",exact:true}).click();
+    await card.getByRole("button",{name:"Phóng to ảnh",exact:true}).click();
+    const photoDialog=page.getByRole("dialog",{name:"Ảnh phóng to"});
+    await photoDialog.waitFor();
+    await photoDialog.getByRole("button",{name:"Đóng ảnh",exact:true}).click();
+    await photoDialog.waitFor({state:"hidden"});
     await card.getByRole("button",{name:"Ảnh trà",exact:true}).click();
     await card.getByRole("button",{name:/^500g/}).click();
     await card.getByRole("button",{name:/Thêm.*vào giỏ/}).click();
@@ -57,6 +63,8 @@ try {
     await card.getByRole("button",{name:/^1kg/}).click();
     await card.getByText(/Tiết kiệm.*so với gói nhỏ/).waitFor();
     await card.getByRole("button",{name:/Combo 3 gói/}).click();
+    assert.equal(await card.getByLabel("Gói 1",{exact:true}).inputValue(),"qa-tea__1kg");
+    assert.equal(await card.getByLabel("Gói 2",{exact:true}).inputValue(),"qa-tea-other__1kg");
     await card.getByLabel("Gói 2",{exact:true}).selectOption("qa-tea-other__1kg");
     await card.getByLabel("Gói 3",{exact:true}).selectOption("qa-tea__500g");
     assert.equal(await card.getByRole("progressbar",{name:"Tiến độ miễn phí giao hàng"}).getAttribute("aria-valuenow"),"2.5");
@@ -79,6 +87,11 @@ try {
     await dialog.getByRole("alert").filter({hasText:"Nhập số điện thoại hoặc email hợp lệ"}).waitFor({state:"hidden"});
     await dialog.getByRole("button",{name:"Nhập địa chỉ cũ hoặc tự nhập"}).click();
     assert.equal(await dialog.getByLabel("Địa chỉ đầy đủ").inputValue(),"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
+    await card.getByLabel("Gói 3",{exact:true}).selectOption("qa-tea__1kg");
+    assert.equal(await dialog.getByLabel("Họ tên người nhận").inputValue(),"QA Test");
+    assert.equal(await dialog.getByLabel("Địa chỉ đầy đủ").inputValue(),"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
+    await card.getByLabel("Gói 3",{exact:true}).selectOption("qa-tea__500g");
+    await dialog.getByRole("radio",{name:/Tiền mặt.*Thu hộ/}).check();
     if(width<768) await card.getByRole("button",{name:/^Mua ngay/}).waitFor({state:"hidden"});
     await dialog.screenshot({path:"qa-screenshots/checkout-"+width+".png"});
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"inline form overflow "+width);
@@ -90,6 +103,8 @@ try {
     assert.equal(payload.expectedTotal,480000);
     assert.equal(payload.customer.address,"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
     assert.equal(payload.customer.consent,true);
+    assert.equal(payload.customer.payment,"cash");
+    await page.getByRole("heading",{name:"Tiếp theo là gì?"}).waitFor();
     assert.deepEqual(errors,[]);
     await page.screenshot({path:"qa-screenshots/receipt-"+width+".png"});
     await page.goto(base+"/shop/qa-tea?lang=vi");
