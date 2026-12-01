@@ -27,6 +27,8 @@ import {
   X,
 } from "lucide-react";
 import { useStaffFeatures } from "./StaffFeatures";
+import { houseDateKey } from "@/lib/dashboard-calendar";
+import { outstandingAmount, isOverdueReceivable, readReceivables, receivableWorklist } from "@/lib/receivable-worklist";
 import { readBlockedOrders } from "@/lib/blocked-orders";
 import { customerOrderHref } from "@/lib/customer-journey";
 import LoadFailure from "./LoadFailure";
@@ -41,10 +43,10 @@ const shortDate = (value) =>
 const inputDate = (days = 0) => {
   const value = new Date();
   value.setDate(value.getDate() + days);
-  return value.toISOString().slice(0, 10);
+  return houseDateKey(value);
 };
 const paymentRequestNumber = (order) => {
-  const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const day = houseDateKey().replaceAll("-", "");
   return `PAY-${day}-${String(order?.id || "ORDER").slice(-6).toUpperCase()}`;
 };
 const slug = (value) =>
@@ -106,7 +108,16 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     [allocation, setAllocation] = useState(null);
   const [dataFailure, setDataFailure] = useState(false);
   const [qualityBatchId, setQualityBatchId] = useState("");
-  const requestedTab = useSearchParams().get("tab");
+  const params = useSearchParams();
+  const requestedTab = params.get("tab");
+  const filter = ["all", "overdue"].includes(params.get("dues")) ? params.get("dues") : "open";
+  function showReceivables(nextFilter) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "finance");
+    url.searchParams.set("dues", nextFilter);
+    window.history.replaceState(null, "", url);
+    setTab("finance");
+  }
   useEffect(() => {
     setTab(["finance", "batches", "planning", "materials"].includes(requestedTab) ? requestedTab : "owner");
   }, [requestedTab]);
@@ -126,10 +137,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     const [s, o, r, p, b, a, i, c, v, blocked] = await Promise.all([
       supabase.rpc("operations_control_snapshot"),
       supabase.from("orders").select("*").order("ts", { ascending: false }),
-      supabase
-        .from("receivables")
-        .select("*")
-        .order("issued_at", { ascending: false }),
+      readReceivables(supabase),
       supabase
         .from("receivable_payments")
         .select("*")
@@ -193,9 +201,10 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
       !receivables.some((item) => item.order_id === order.id && item.status !== "void") &&
       order.estimated_total > 0,
   );
-  const openReceivables = receivables.filter((item) =>
-    ["open", "partial"].includes(item.status),
-  );
+  const today = houseDateKey();
+  const openReceivables = receivableWorklist(receivables, "open", today);
+  const overdueReceivables = openReceivables.filter(row => isOverdueReceivable(row, today));
+  const visibleReceivables = filter === "all" ? receivables : filter === "overdue" ? overdueReceivables : openReceivables;
   const saveInvoice = async (event) => {
     event.preventDefault();
     const order = orderMap[invoice.order_id];
@@ -461,8 +470,8 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
               {[
                 [
                   "Công nợ quá hạn",
-                  actions.overdue_invoices || 0,
-                  "finance",
+                  overdueReceivables.length,
+                  "overdue",
                   AlertTriangle,
                 ],
                 [
@@ -486,7 +495,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
               ].filter(([, , target]) => target !== "blocked" || canOpenOrders).map(([label, value, target, Icon]) => (
                 <button key={label} disabled={target === "blocked" && !value} title={target === "blocked" && value ? "Mở đơn bị vướng lâu nhất" : undefined} onClick={() => target === "blocked"
                   ? router.push(customerOrderHref(snapshot.firstBlocked))
-                  : openTab(target)}>
+                  : target === "overdue" ? showReceivables("overdue") : openTab(target)}>
                   <Icon />
                   <span>{label}</span>
                   <b>{value}</b>
@@ -562,8 +571,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
               <span>Quá hạn</span>
               <b>
                 {money(
-                  openReceivables
-                    .filter((item) => item.due_at && item.due_at < inputDate())
+                  overdueReceivables
                     .reduce(
                       (sum, item) => sum + Number(item.total - item.paid),
                       0,
@@ -577,13 +585,14 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
             </article>
           </div>
           {!uninvoiced.length && <p className={styles.emptyHint}>Không có đơn đủ điều kiện: đơn cần có tổng tiền lớn hơn 0 và chưa có yêu cầu thanh toán.</p>}
+          <div className={styles.duesFilters} role="group" aria-label="Lọc khoản phải thu">
+            {[["open","Còn phải thu",openReceivables.length],["overdue","Quá hạn",overdueReceivables.length],["all","Tất cả",receivables.length]].map(([key,label,count]) =>
+              <button type="button" key={key} aria-pressed={key === filter} onClick={() => showReceivables(key)}>{label} · {count}</button>)}
+          </div>
+          {!visibleReceivables.length && <p className={styles.emptyHint} role="status">{filter === "overdue" ? "Không có khoản phải thu quá hạn." : filter === "open" ? "Không còn khoản phải thu đang mở." : "Chưa có yêu cầu thanh toán."}</p>}
           <div className={styles.rows}>
-            {receivables.map((item) => {
-              const remaining = Number(item.total) - Number(item.paid),
-                overdue =
-                  ["open", "partial"].includes(item.status) &&
-                  item.due_at &&
-                  item.due_at < inputDate();
+            {visibleReceivables.map((item) => {
+              const remaining = outstandingAmount(item), overdue = isOverdueReceivable(item, today);
               return (
                 <article key={item.id} data-alert={overdue}>
                   <span>
@@ -598,7 +607,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                     <small> / {money(item.total)}</small>
                   </strong>
                   <i>
-                    {item.status === "paid"
+                    {item.status === "draft" ? "Bản nháp" : item.status === "void" ? "Đã hủy" : item.status === "paid"
                       ? "Đã thu"
                       : overdue
                         ? "Quá hạn"

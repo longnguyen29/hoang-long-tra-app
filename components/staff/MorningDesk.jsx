@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { buildJourneyQueue, customerOrderHref, journeyWorkHref, relativeDueLabel } from "@/lib/customer-journey";
+import { readReceivables, isOverdueReceivable } from "@/lib/receivable-worklist";
 import { readBlockedOrders } from "@/lib/blocked-orders";
 import { houseDateKey } from "@/lib/dashboard-calendar";
 import { dashboardTextError, FOCUS_TITLE_LIMIT } from "@/lib/dashboard-task-input";
@@ -110,12 +111,12 @@ function buildExceptions(snapshot, mode) {
     rank: mode === "owner" ? 2 : 4,
   });
 
-  add(Number(actions.overdue_invoices) > 0, {
+  add(snapshot?.overdue_count > 0, {
     id: "overdue-invoices",
-    title: `${actions.overdue_invoices} công nợ đã quá hạn`,
+    title: `${snapshot?.overdue_count} khoản phải thu đã quá hạn`,
     detail: "Ưu tiên xác nhận tình trạng thanh toán và ngày thu dự kiến.",
     appKey: "operations",
-    href: "/admin/operations?tab=finance",
+    href: "/admin/operations?tab=finance&dues=overdue",
     level: "critical",
     rank: mode === "owner" ? 1 : 3,
   });
@@ -240,7 +241,6 @@ function buildMetrics(snapshot, mode) {
   const queue = snapshot?.queue || {};
   const budget = snapshot?.budget || {};
   const kpis = snapshot?.operations?.kpis || {};
-  const actions = snapshot?.operations?.today_actions || {};
   const reorders = snapshot?.operations?.reorders || [];
   const reorderDue = reorders.filter((item) => Number(item.days_due) >= 0).length;
 
@@ -256,7 +256,7 @@ function buildMetrics(snapshot, mode) {
     return [
       ["Đơn đang mở", queue.orders_open || 0, "đơn"],
       ["Đơn bị chặn", snapshot?.blocked_count ?? "—", "đơn"],
-      ["Công nợ quá hạn", actions.overdue_invoices || 0, "khoản"],
+      ["Công nợ quá hạn", snapshot?.overdue_count ?? "—", "khoản"],
       ["Ngân sách khả dụng", money(Math.max(0, Number(budget.allocated || 0) - Number(budget.committed || 0))), "đã duyệt, chưa cam kết"],
     ];
   }
@@ -270,6 +270,7 @@ function buildMetrics(snapshot, mode) {
 
 export default function MorningDesk({ supabase, email, role, onLogout }) {
   const { partnerNetworkEnabled, allowedModules } = useStaffFeatures();
+  const canOpenOperations = allowedModules === null || allowedModules.includes("operations");
   const canOpenPipeline = allowedModules === null || allowedModules.includes("pipeline");
   const [cycleRevision,setCycleRevision]=useState(0);
   const router = useRouter();
@@ -305,7 +306,8 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
       supabase.from("recipe_versions").select("*").order("created_at", { ascending: false }),
       supabase.from("trade_quotes").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*").order("ts", { ascending: false }),
-      supabase.from("receivables").select("*").order("created_at", { ascending: false }),
+      canOpenOperations || canOpenPipeline
+        ? readReceivables(supabase, "id,order_id,total,paid,status,due_at,issued_at,created_at,updated_at") : { data: [] },
       supabase.from("wholesale_accounts").select("id,opportunity_id,contact,business_name,reorder_cadence_days,created_at"),
       supabase.from("morning_focus_items").select("id,title,app_key,href,status,work_date").eq("status", "planned").lt("work_date", houseDateKey()).order("work_date", { ascending: true }),
       supabase.from("customer_directory_order_links").select("order_id,opportunity_id"),
@@ -338,7 +340,8 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
         partners: partnersResult.data || [],
         directoryLinks: linksResult.data || [],
       });
-      setSnapshot({ ...deskResult.data, can_open_pipeline: canOpenPipeline, blocked_orders: blockedResult.data, blocked_count: blockedResult.count, budget: budgetResult.data || {}, radar: radarResult.data || [], journey_queue: canOpenPipeline ? journeyQueue : [], carry_over: (carryResult.data || []).filter((item) => item.work_date < deskResult.data.today) });
+      const today = houseDateKey();
+      setSnapshot({ ...deskResult.data, overdue_count: canOpenOperations ? receivablesResult.data.filter(row => isOverdueReceivable(row, today)).length : null, can_open_pipeline: canOpenPipeline, blocked_orders: blockedResult.data, blocked_count: blockedResult.count, budget: budgetResult.data || {}, radar: radarResult.data || [], journey_queue: canOpenPipeline ? journeyQueue : [], carry_over: (carryResult.data || []).filter((item) => item.work_date < deskResult.data.today) });
       if (budgetResult.error)
         setError("Bảng điều khiển đã tải, nhưng chưa đọc được ngân sách từ migration 0037.");
     }
@@ -346,7 +349,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
       setDataIncomplete(true);
       setError("Chưa tải được dữ liệu hôm nay. Kiểm tra kết nối rồi thử lại.");
     } finally { setLoading(false); }
-  }, [supabase, allowedModules, canOpenPipeline]);
+  }, [supabase, allowedModules, canOpenPipeline, canOpenOperations]);
 
   const loadActivityExtras = useCallback(async () => {
     setActivityExtras(previous => ({ ...previous, loading: true }));
