@@ -39,6 +39,7 @@ import LoadFailure from "./LoadFailure";
 import BusinessMetrics from "./BusinessMetrics";
 import BusinessRankings from "./BusinessRankings";
 import BusinessGrowthPlan from "./BusinessGrowthPlan";
+import StrategicIssues from "./StrategicIssues";
 import AppUpdates from "./AppUpdates";
 import styles from "./BusinessControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
@@ -150,7 +151,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
   }, [load]);
   const requestedTab = useSearchParams().get("tab");
   useEffect(() => {
-    setTab(["reports", "plan", "metrics", "rankings", "updates", "partners", "offers", "reviews", "payment", "connections", "bin"].includes(requestedTab) ? requestedTab : "reports");
+    setTab(["reports", "plan", "issues", "metrics", "rankings", "updates", "partners", "offers", "reviews", "payment", "connections", "bin"].includes(requestedTab) ? requestedTab : "reports");
   }, [requestedTab]);
   function openTab(id) {
     if (window.location.pathname === "/admin/control") {
@@ -383,6 +384,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
   };
   const tabs = [
     ["plan", "Kế hoạch tăng trưởng", BarChart3],
+    ...(["admin","manager"].includes(role) ? [["issues", "Vấn đề chiến lược", AlertTriangle]] : []),
     ["reports", "Báo cáo", Activity],
     ["metrics", "Chỉ số kinh doanh", Calculator],
     ["rankings", "Xếp hạng", Trophy],
@@ -394,7 +396,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
     ["connections", "Kết nối", Activity],
     ["bin", "Khôi phục", RotateCcw],
   ];
-  if(dataFailure && !["plan", "metrics", "updates"].includes(tab)) return <LoadFailure onRetry={load} loading={loading}/>;
+  if(dataFailure && !["plan", "issues", "metrics", "updates"].includes(tab)) return <LoadFailure onRetry={load} loading={loading}/>;
 
   return (
     <main className={styles.page}>
@@ -444,6 +446,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
         </p>
       )}
       {tab === "plan" && <BusinessGrowthPlan supabase={supabase} role={role}/>}
+      {tab === "issues" && <StrategicIssues supabase={supabase} role={role}/>}
       {tab === "metrics" && <BusinessMetrics supabase={supabase} orders={orders} role={role} email={email} ordersLoading={loading} ordersError={dataFailure}/> }
       {tab === "rankings" && <BusinessRankings orders={orders} loading={loading}/>}
       {tab === "updates" && <AppUpdates/>}
