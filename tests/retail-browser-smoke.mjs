@@ -42,6 +42,7 @@ try {
     await card.getByRole("heading",{name:"Hương vị của dòng trà"}).waitFor();
     await card.getByRole("button",{name:"Cách pha",exact:true}).click();
     await card.getByRole("heading",{name:"Pha trà theo gu"}).waitFor();
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
     await page.screenshot({path:"qa-screenshots/gallery-"+width+".png"});
     await card.getByRole("button",{name:"Ảnh trà",exact:true}).click();
     await card.getByRole("button",{name:/^500g/}).click();
