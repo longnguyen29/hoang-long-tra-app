@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, MessageCircle, Minus, Plus, ShoppingBag, Truck, ChevronRight, ShieldCheck, Leaf, Coffee, Clock3, Image as ImageIcon, BookOpen } from "lucide-react";
 import { EVENT_CONTACT } from "@/lib/event-contact";
 import { retailOptions, retailProductFacts, retailProductHref, retailStockBadge } from "@/lib/retail-catalog";
 import { retailTeaCharacteristics } from "@/lib/retail-tea-characteristics";
 import { campaignPhotoSources, campaignPackValue, campaignShippingProgress } from "@/lib/retail-campaign-media";
+import { trackRetailCampaignAction } from "@/lib/meta-pixel";
 import { campaignSelection } from "@/lib/retail-campaign-selection";
 import { retailVolumeBenefits, RETAIL_VOLUME_POLICY } from "@/lib/retail-volume-policy";
 import RetailCheckoutDrawer from "./RetailCheckoutDrawer";
@@ -68,6 +69,7 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
   const [feedback,setFeedback]=useState("");
   const [filter,setFilter]=useState("all");
   const [orderVisible,setOrderVisible]=useState(false);
+  const trackedCheckout=useRef("");
   const [offer,setOffer]=useState("single");
   const [mixKeys,setMixKeys]=useState([]);
   const sellable=products.filter(p=>retailOptions(p).some(o=>o.orderable));
@@ -95,6 +97,7 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
     const url=new URL(window.location.href);
     url.searchParams.set("tea",id);
     window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
+    window.dispatchEvent(new Event("hl-meta-location-change"));
   }
   if(catalogStatus!=="ready")return <section className={styles.wait} role="status">{catalogStatus==="error"?<><p>{vi?"Chưa tải được sản phẩm.":"Could not load teas."}</p><button onClick={()=>window.location.reload()}>{vi?"Tải lại":"Reload"}</button></>:vi?"Đang tải trà…":"Loading tea…"}</section>;
   if(!selected)return <section className={styles.wait}>{vi?"Chưa có trà mở bán.":"No teas currently available."}</section>;
@@ -124,8 +127,9 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
   const visible=filter==="all"?ordered:ordered.filter(p=>retailProductFacts(p,locale).groupId===filter);
   function purchase(direct){
     if(direct&&!canBuy||!direct&&!canAdd)return;
-    if(direct){const order=document.getElementById("campaign-order");order?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return;}
+    if(direct){const signature=JSON.stringify(resolved.cart);if(trackedCheckout.current!==signature&&trackRetailCampaignAction("InitiateCheckout",benefits.total,totalPacks))trackedCheckout.current=signature;const order=document.getElementById("campaign-order");order?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return;}
     const ok=addSelection(entries);
+    if(ok)trackRetailCampaignAction("AddToCart",benefits.total,totalPacks);
     setFeedback(ok?(vi?"Đã thêm vào giỏ hàng.":"Added to cart."):vi?"Không thể đặt quy cách này. Kiểm tra lại số lượng.":"This pack is unavailable. Check quantity.");
   }
 
