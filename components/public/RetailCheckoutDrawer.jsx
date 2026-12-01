@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X } from "lucide-react";
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
+import { validRetailContact } from "@/lib/retail-checkout";
 import { sellingUnitLabel } from "@/lib/selling-units";
 import { useRetailCart } from "./RetailCartProvider";
 import RetailVolumeOffer from "./RetailVolumeOffer";
@@ -122,6 +123,10 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
       setError(vi ? "Kiểm tra thông tin giao hàng và các lựa chọn đồng ý rồi thử lại." : "Check the delivery details and consent before placing your order.");
       return;
     }
+    if (!validRetailContact(customer.contact)) {
+      setError(vi ? "Nhập số điện thoại hoặc email hợp lệ để Hoàng Long liên hệ giao hàng." : "Enter a valid phone number or email for delivery.");
+      return;
+    }
     inFlight.current = true;
     setSending(true);
     setError("");
@@ -188,7 +193,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
               </details>
               <h3>{vi ? "Thông tin giao hàng" : "Delivery details"}</h3>
               <label>{vi ? "Họ tên người nhận" : "Recipient name"}<input required maxLength={180} autoComplete="shipping name" value={customer.name} onChange={event => setField("name", event.target.value)} /></label>
-              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
+              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode={customer.contact.includes("@") ? "email" : "text"} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
               <label>{vi ? "Địa chỉ giao hàng" : "Delivery address"}<textarea required rows={2} maxLength={1000} autoComplete="shipping street-address" placeholder={vi ? "Số nhà, đường/thôn, xã/phường, tỉnh/thành phố" : "Street, ward/commune, province/city"} value={customer.address} onChange={event => setField("address", event.target.value)} /></label>
               <details className={styles.optionalFields}>
                 <summary>{vi ? "Thêm ghi chú hoặc mã số thuế" : "Add a note or tax number"}</summary>
