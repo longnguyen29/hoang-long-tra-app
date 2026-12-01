@@ -17,3 +17,5 @@
 @media(max-width:767px){.actions{z-index:30}.landing{padding-bottom:5rem}.orderSection{scroll-margin-top:.5rem;scroll-margin-bottom:5rem}.orderSection input,.orderSection select,.orderSection textarea{scroll-margin-bottom:7rem}.orderSection button{scroll-margin-bottom:7rem}}
 
 .dealStrip{background:#c94325;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:-.1rem 0 .65rem;padding:.6rem .65rem;font-size:.72rem;letter-spacing:.02em}.dealStrip span{font-size:.68rem;font-weight:400;letter-spacing:0}.saving{margin:.15rem 0;color:#c94325;text-align:right;font-size:.78rem;font-weight:600}
+
+@media(max-width:767px){.actions[data-order-visible=true]{visibility:hidden;pointer-events:none}}
