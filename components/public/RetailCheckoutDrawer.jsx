@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X } from "lucide-react";
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
+import { retailOptions } from "@/lib/retail-catalog";
+import { retailVolumeBenefits } from "@/lib/retail-volume-policy";
 import { validRetailContact } from "@/lib/retail-checkout";
 import { VIETNAM_PROVINCES, formatRetailAddress } from "@/lib/retail-address";
 import { sellingUnitLabel } from "@/lib/selling-units";
@@ -17,7 +19,7 @@ const money = value => currency.format(value);
 const emptyAddress = { province: "", ward: "", street: "", legacy: "" };
 const emptyCustomer = { name: "", contact: "", address: "", tax: "", note: "", payment: "qr", consent: false };
 
-function CartLine({ line, locale, changeQuantity }) {
+function CartLine({ line, locale, changeQuantity, selected, toggle }) {
   const vi = locale === "vi";
   const name = line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en;
   const pack = line.displayWeight || line.weight || (line.unit === "kg" ? "" : line.product.packSize) || sellingUnitLabel(line.unit, locale);
@@ -29,6 +31,7 @@ function CartLine({ line, locale, changeQuantity }) {
     setInput(null);
   }
   return <li className={styles.cartLine}>
+    <input className={styles.lineCheckbox} type="checkbox" checked={selected} onChange={toggle} aria-label={vi ? `Chọn ${name} ${pack}` : `Select ${name} ${pack}`} />
     <div className={styles.cartImage} aria-hidden="true">
       {line.product.photoUrl
         ? <img src={line.product.photoUrl} alt="" loading="lazy" style={{objectPosition: line.product.photoPosition || undefined}} />
@@ -62,10 +65,19 @@ function Summary({ benefits, vi }) {
   </dl>;
 }
 
-export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder }) {
+export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder }) {
   const vi = locale === "vi";
-  const { cart, cartOpen, setCartOpen, checkoutRequested, catalogStatus, cartAdjusted, changeQuantity, retailPartner, partnerCandidate, referralStatus, confirmRetailPartner, clearRetailPartner } = useRetailCart();
+  const { cartOpen, setCartOpen, checkoutRequested, directCheckout, products, catalogStatus, cartAdjusted, changeQuantity, retailPartner, partnerCandidate, referralStatus, confirmRetailPartner, clearRetailPartner } = useRetailCart();
   const [view, setView] = useState("cart");
+  const [excluded, setExcluded] = useState([]);
+  const direct = Boolean(directCheckout);
+  const selectedLines = direct ? products.flatMap(retailOptions).filter(option => directCheckout[option.key] && option.orderable).map(option => ({ ...option, qty: directCheckout[option.key] })) : cartLines.filter(line => !excluded.includes(line.key));
+  const lines = selectedLines;
+  const cart = Object.fromEntries(lines.map(line => [line.key, line.qty]));
+  const benefits = retailVolumeBenefits(lines);
+  const allSelected = cartLines.length > 0 && cartLines.every(line => !excluded.includes(line.key));
+  const selectedCount = lines.reduce((sum,line) => sum + line.qty, 0);
+  const toggleLine = key => setExcluded(current => current.includes(key) ? current.filter(item => item !== key) : [...current,key]);
   const [customer, setCustomer] = useState(emptyCustomer);
   const [addressMode, setAddressMode] = useState(vi ? "structured" : "manual");
   const [addressDraft, setAddressDraft] = useState(emptyAddress);
@@ -158,7 +170,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
       setAddressDraft(emptyAddress);
       setAddressMode(vi ? "structured" : "manual");
       setView("cart");
-      onOrder({ id: result.orderId, total: result.total });
+      onOrder({ id: result.orderId, total: result.total }, cart, direct);
     } catch (problem) {
       const changed = ["cart_changed", "out_of_stock", "price_changed"].includes(problem.message);
       if (changed) setError(vi ? "Giá, quy cách hoặc tồn kho đã thay đổi. Tải lại trang rồi kiểm tra giỏ hàng." : "A price, pack or stock level changed. Refresh and review your cart.");
@@ -179,28 +191,20 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
   ];
   const blockedReferral = !retailPartner && !referralReady;
   return <div className={styles.overlay} onClick={event => { if (event.target === event.currentTarget) close(); }}>
-    <aside ref={dialog} tabIndex={-1} className={styles.drawer} role="dialog" aria-modal="true" aria-labelledby={headingId}>
+    <aside ref={dialog} tabIndex={-1} className={styles.drawer} data-checkout={checkingOut} role="dialog" aria-modal="true" aria-labelledby={headingId}>
       <header className={styles.drawerHead}>
-        {checkingOut && <button type="button" disabled={sending} onClick={() => setView("cart")} aria-label={vi ? "Quay lại giỏ hàng" : "Back to cart"}><ArrowLeft size={20} aria-hidden="true" /></button>}
-        <h2 id={headingId} ref={title} tabIndex={-1}>{checkingOut ? (vi ? "Đặt hàng" : "Checkout") : (vi ? "Giỏ hàng" : "Cart")}</h2>
+        {checkingOut && <button type="button" disabled={sending} onClick={() => direct ? close() : setView("cart")} aria-label={vi ? "Quay lại giỏ hàng" : "Back to cart"}><ArrowLeft size={20} aria-hidden="true" /></button>}
+        <h2 id={headingId} ref={title} tabIndex={-1}>{checkingOut ? (vi ? "Thanh toán" : "Checkout") : (vi ? "Giỏ hàng" : "Cart")}</h2>
         <button type="button" disabled={sending} onClick={close} aria-label={vi ? "Đóng giỏ hàng" : "Close cart"}><X size={20} aria-hidden="true" /></button>
       </header>
       <div ref={body} className={styles.drawerBody}>
         {cartAdjusted && <p className={styles.cartNotice} role="status">{vi ? "Giỏ hàng đã cập nhật theo quy cách và tồn kho hiện tại." : "Your cart has been updated to match current packs and stock."}</p>}
         {catalogStatus === "error" ? <div className={styles.empty} role="alert"><p>{vi ? "Chưa kiểm tra được giỏ hàng." : "We couldn’t check your cart."}</p><button type="button" onClick={() => window.location.reload()}>{vi ? "Tải lại trang" : "Reload page"}</button></div>
           : catalogStatus !== "ready" ? <p role="status">{vi ? "Đang kiểm tra giỏ hàng…" : "Checking your cart…"}</p>
-          : !lines.length ? <div className={styles.empty}><ShoppingBag size={28} aria-hidden="true" /><b>{vi ? "Giỏ hàng đang trống" : "Your cart is empty"}</b><button type="button" onClick={close}>{vi ? "Tiếp tục chọn trà" : "Continue shopping"}</button></div>
+          : !(direct ? lines.length : cartLines.length) ? <div className={styles.empty}><ShoppingBag size={28} aria-hidden="true" /><b>{vi ? "Giỏ hàng đang trống" : "Your cart is empty"}</b><button type="button" onClick={close}>{vi ? "Tiếp tục chọn trà" : "Continue shopping"}</button></div>
           : checkingOut ? <form id={formId} className={styles.checkout} onSubmit={submit}>
             <section className={styles.checkoutSection}>
-              <h3>{vi ? "Sản phẩm đặt mua" : "Items in your order"}</h3>
-              <details className={styles.orderReview} open>
-                <summary>{vi ? "Xem sản phẩm trong đơn" : "Review items in your order"}</summary>
-                <ul>{lines.map(line => {
-                  const pack = line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale);
-                  return <li key={line.key}><span>{line.qty} × {line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en} · {pack}</span><b>{money(line.price * line.qty)}</b></li>;
-                })}</ul>
-              </details>
-              <h3>{vi ? "Thông tin giao hàng" : "Delivery details"}</h3>
+              <h3 className={styles.sectionTitle}><span aria-hidden="true">⌖</span>{vi ? "Địa chỉ nhận hàng" : "Delivery address"}</h3>
               <label>{vi ? "Họ tên người nhận" : "Recipient name"}<input required maxLength={180} autoComplete="shipping name" value={customer.name} onChange={event => setField("name", event.target.value)} /></label>
               <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode={customer.contact.includes("@") ? "email" : "text"} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
               <div className={styles.addressMode}>
@@ -229,13 +233,21 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
                 <details className={styles.optionalFields}><summary>{vi ? "Bổ sung địa chỉ cũ (nếu cần)" : "Add former address (optional)"}</summary><label>{vi ? "Địa chỉ cũ" : "Former address"}<input maxLength={180} value={addressDraft.legacy} onChange={event => updateAddress("legacy", event.target.value)} placeholder={vi ? "Tên xã, huyện, tỉnh cũ" : "Former locality"} /></label></details>
               </> : <label>{vi ? "Địa chỉ đầy đủ" : "Full address"}<textarea required rows={3} maxLength={1000} autoComplete="shipping street-address" placeholder={vi ? "Số nhà, đường/thôn, xã/phường, huyện cũ (nếu có), tỉnh/thành" : "Street, locality, province and country"} value={customer.address} onChange={event => setField("address", event.target.value)} /></label>}
               <p className={styles.addressHint}>{vi ? "Hoàng Long sẽ xác nhận địa chỉ, phương thức giao và phí vận chuyển trước khi thanh toán." : "Hoàng Long confirms your address, delivery method and costs before payment."}</p>
+            </section>
+            <section className={styles.checkoutSection}>
+              <h3 className={styles.sectionTitle}><ShoppingBag size={18} aria-hidden="true"/>Trà Hoàng Long</h3>
+              <ul className={styles.checkoutProducts}>{lines.map(line => <li key={line.key}>
+                <div className={styles.cartImage}>{line.product.photoUrl ? <img src={line.product.photoUrl} alt="" /> : <ShoppingBag size={20} aria-hidden="true"/>}</div>
+                <div><b>{line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en}</b><small>{vi ? "Phân loại: " : "Variant: "}{line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale)}</small><span>{money(line.price)}</span></div><small>×{line.qty}</small>
+              </li>)}</ul>
+              <div className={styles.shippingRow}><Truck size={18} aria-hidden="true"/><div><b>{vi ? "Phương thức vận chuyển" : "Delivery method"}</b><small>{benefits.freeShippingEligible ? (vi ? "Miễn phí giao tiêu chuẩn trong nước" : "Free standard domestic delivery") : (vi ? "Xác nhận phí theo địa chỉ" : "Fee confirmed by address")}</small></div></div>
               <details className={styles.optionalFields}>
                 <summary>{vi ? "Thêm ghi chú hoặc mã số thuế" : "Add a note or tax number"}</summary>
                 <label>{vi ? "Ghi chú" : "Order note"}<textarea rows={2} maxLength={3000} value={customer.note} onChange={event => setField("note", event.target.value)} /></label>
                 <label>{vi ? "Mã số thuế" : "Tax number"}<input maxLength={80} value={customer.tax} onChange={event => setField("tax", event.target.value)} /></label>
               </details>
             </section>
-            <fieldset className={styles.payment}><legend>{vi ? "Thanh toán" : "Payment"}</legend>
+            <fieldset className={styles.payment}><legend>{vi ? "Phương thức thanh toán" : "Payment method"}</legend>
               {paymentChoices.map(([id, label, detail]) => <label key={id} data-selected={customer.payment === id}>
                 <input type="radio" name="payment" checked={customer.payment === id} onChange={() => setField("payment", id)} />
                 <span><b>{label}</b><small>{detail}</small></span>
@@ -267,18 +279,19 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
               {error && <p ref={errorRef} tabIndex={-1} className={styles.error} role="alert">{error}</p>}
             </section>
           </form> : <>
-            <ul className={styles.cartItems}>{lines.map(line => <CartLine key={line.key} line={line} locale={locale} changeQuantity={changeQuantity} />)}</ul>
+            <div className={styles.cartShop}><label><input type="checkbox" checked={allSelected} onChange={() => setExcluded(allSelected ? cartLines.map(line => line.key) : [])} />{vi ? "Tất cả" : "All"}</label><b>Trà Hoàng Long</b></div>
+            <ul className={styles.cartItems}>{cartLines.map(line => <CartLine key={line.key} line={line} locale={locale} changeQuantity={changeQuantity} selected={!excluded.includes(line.key)} toggle={() => toggleLine(line.key)} />)}</ul>
             <Summary benefits={benefits} vi={vi} />
             <RetailVolumeOffer benefits={benefits} locale={locale} />
             <p className={styles.deliveryNote}>{benefits.freeShippingEligible ? <Check size={16} aria-hidden="true" /> : <Truck size={16} aria-hidden="true" />}
               {vi ? "Hoàng Long xác nhận phí giao và tổng tiền trước khi bạn thanh toán." : "Hoàng Long confirms delivery costs and the final total before you pay."}</p>
           </>}
       </div>
-      {canCheckout && <footer className={styles.drawerFooter}>
+      {(direct ? canCheckout : catalogStatus === "ready" && cartLines.length > 0) && <footer className={styles.drawerFooter}>
         <div className={styles.total} aria-live="polite"><span>{vi ? "Tạm tính" : "Estimated total"}</span><b>{money(benefits.total)}</b></div>
         {checkingOut
           ? <button key="submit" className={styles.submit} type="submit" form={formId} disabled={sending}>{sending ? (vi ? "Đang gửi đơn…" : "Placing order…") : (vi ? "Đặt hàng" : "Place order")}<ArrowRight size={17} aria-hidden="true" /></button>
-          : <button key="continue" className={styles.submit} type="button" onClick={event => { event.preventDefault(); setView("delivery"); }}>{vi ? "Tiếp tục đặt hàng" : "Continue to checkout"}<ArrowRight size={17} aria-hidden="true" /></button>}
+          : <button key="continue" className={styles.submit} type="button" disabled={!canCheckout} onClick={event => { event.preventDefault(); setView("delivery"); }}>{vi ? `Mua hàng (${selectedCount})` : `Buy (${selectedCount})`}<ArrowRight size={17} aria-hidden="true" /></button>}
       </footer>}
     </aside>
   </div>;
