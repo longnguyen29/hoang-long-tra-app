@@ -178,10 +178,18 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
           : !lines.length ? <div className={styles.empty}><ShoppingBag size={28} aria-hidden="true" /><b>{vi ? "Giỏ hàng đang trống" : "Your cart is empty"}</b><button type="button" onClick={close}>{vi ? "Tiếp tục chọn trà" : "Continue shopping"}</button></div>
           : checkingOut ? <form id={formId} className={styles.checkout} onSubmit={submit}>
             <section className={styles.checkoutSection}>
+              <h3>{vi ? "Sản phẩm đặt mua" : "Items in your order"}</h3>
+              <details className={styles.orderReview} open>
+                <summary>{vi ? "Xem sản phẩm trong đơn" : "Review items in your order"}</summary>
+                <ul>{lines.map(line => {
+                  const pack = line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale);
+                  return <li key={line.key}><span>{line.qty} × {line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en} · {pack}</span><b>{money(line.price * line.qty)}</b></li>;
+                })}</ul>
+              </details>
               <h3>{vi ? "Thông tin giao hàng" : "Delivery details"}</h3>
               <label>{vi ? "Họ tên người nhận" : "Recipient name"}<input required maxLength={180} autoComplete="shipping name" value={customer.name} onChange={event => setField("name", event.target.value)} /></label>
-              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} autoComplete="section-delivery tel" autoCapitalize="none" value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
-              <label>{vi ? "Địa chỉ giao hàng" : "Delivery address"}<textarea required rows={2} maxLength={1000} autoComplete="shipping street-address" value={customer.address} onChange={event => setField("address", event.target.value)} /></label>
+              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
+              <label>{vi ? "Địa chỉ giao hàng" : "Delivery address"}<textarea required rows={2} maxLength={1000} autoComplete="shipping street-address" placeholder={vi ? "Số nhà, đường/thôn, xã/phường, tỉnh/thành phố" : "Street, ward/commune, province/city"} value={customer.address} onChange={event => setField("address", event.target.value)} /></label>
               <details className={styles.optionalFields}>
                 <summary>{vi ? "Thêm ghi chú hoặc mã số thuế" : "Add a note or tax number"}</summary>
                 <label>{vi ? "Ghi chú" : "Order note"}<textarea rows={2} maxLength={3000} value={customer.note} onChange={event => setField("note", event.target.value)} /></label>
@@ -196,13 +204,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
             </fieldset>
             <section className={styles.checkoutSection}>
               <h3>{vi ? "Tóm tắt đơn" : "Order summary"}</h3>
-              <details className={styles.orderReview} open={checkoutRequested || undefined}>
-                <summary>{vi ? "Xem sản phẩm trong đơn" : "Review items in your order"}</summary>
-                <ul>{lines.map(line => {
-                  const pack = line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale);
-                  return <li key={line.key}><span>{line.qty} × {line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en} · {pack}</span><b>{money(line.price * line.qty)}</b></li>;
-                })}</ul>
-              </details>
+
               <Summary benefits={benefits} vi={vi} />
               <label className={styles.consent}><input type="checkbox" required checked={customer.consent} onChange={event => setField("consent", event.target.checked)} /><span>{vi ? "Tôi đồng ý cho Hoàng Long dùng thông tin trên để xử lý và giao đơn hàng." : "I agree that Hoàng Long may use these details to fulfil my order."}</span></label>
               {retailPartner && <div className={styles.partnerConsent}>
