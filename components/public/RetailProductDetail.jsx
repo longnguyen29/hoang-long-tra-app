@@ -83,7 +83,7 @@ function ProductPhoto({ product, name, text, small = false }) {
 export default function RetailProductDetail({ product, curatedSelection = null }) {
   const { locale } = useLocale();
   const t = COPY[locale === "en" ? "en" : "vi"];
-  const { cart, addOption, openCart, openCheckout, catalogStatus, products } = useRetailCart();
+  const { cart, addOption, openCart, buyNow: purchaseNow, catalogStatus, products } = useRetailCart();
   const liveProduct = products.find(item => item.id === product.id);
   const currentProduct = liveProduct || product;
   const facts = retailProductFacts(currentProduct, locale);
@@ -110,10 +110,12 @@ export default function RetailProductDetail({ product, curatedSelection = null }
   const soldOut = trackedStock && stock <= 0;
   const inCart = selected ? Number(cart[selected.key] || 0) : 0;
   const remaining = trackedStock ? Math.max(0, Math.floor(stock) - inCart) : null;
-  const maxQuantity = Math.max(0, Math.min(RETAIL_CART_MAX - inCart, remaining ?? RETAIL_CART_MAX));
+  const maxQuantity = Math.max(0, Math.min(RETAIL_CART_MAX, trackedStock ? Math.floor(stock) : RETAIL_CART_MAX));
+  const maxAddQuantity = Math.max(0, Math.min(RETAIL_CART_MAX - inCart, remaining ?? RETAIL_CART_MAX));
   const quantityNumber = Number(quantity);
   const validQuantity = Number.isInteger(quantityNumber) && quantityNumber >= 1 && quantityNumber <= maxQuantity;
-  const canAdd = catalogStatus === "ready" && liveProduct && selected?.orderable && hasPrice && !soldOut && maxQuantity > 0 && validQuantity;
+  const canBuy = catalogStatus === "ready" && liveProduct && selected?.orderable && hasPrice && !soldOut && maxQuantity > 0 && validQuantity;
+  const canAdd = canBuy && quantityNumber <= maxAddQuantity;
   const unit = sellingUnitLabel(selected?.unit, locale);
   const priceUnit = locale === "en" ? PRICE_UNITS_EN[selected?.unit] || unit : unit;
   const packName = option => option?.displayWeight || (option?.unit === "kg" ? "1 kg" : facts.packing || sellingUnitLabel(option?.unit, locale) || t.defaultPack);
@@ -157,6 +159,10 @@ export default function RetailProductDetail({ product, curatedSelection = null }
 
   function addToCart(event, buyNow = false) {
     event.preventDefault();
+    if (buyNow) {
+      if (!canBuy || !purchaseNow(selected, quantityNumber)) setMessage(t.unavailable);
+      return;
+    }
     if (!canAdd) {
       setMessage(validQuantity ? t.unavailable : t.invalidQuantity);
       setAdded(false);
@@ -166,7 +172,6 @@ export default function RetailProductDetail({ product, curatedSelection = null }
     if (accepted === true) setQuantity("1");
     setAdded(accepted === true);
     setMessage(accepted === true ? t.added(quantityNumber, unit) : t.unavailable);
-    if (accepted === true && buyNow) openCheckout();
   }
 
   return <article className={styles.detail} data-no-translate>
@@ -226,12 +231,12 @@ export default function RetailProductDetail({ product, curatedSelection = null }
             <div className={styles.buyActions}>
               {hasPrice || soldOut || catalogUnavailable
                 ? <><button className={`${styles.primary} ${styles.secondaryPurchase}`} type="submit" disabled={!canAdd} aria-describedby={`${groupName}-availability`}>{addLabel}</button>
-                  <button className={styles.primary} type="button" disabled={!canAdd} onClick={event => addToCart(event, true)} aria-describedby={`${groupName}-availability`}>{locale === "en" ? "Buy now" : "Mua ngay"}</button></>
+                  <button className={styles.primary} type="button" disabled={!canBuy} onClick={event => addToCart(event, true)} aria-describedby={`${groupName}-availability`}>{locale === "en" ? "Buy now" : "Mua ngay"}</button></>
                 : <a className={styles.primary} href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">{t.requestPrice}</a>}
               {cartCount > 0 && <button type="button" className={styles.dockCart} onClick={openCart} aria-label={t.openCart(cartCount)}><ShoppingBag size={18} aria-hidden="true"/><b aria-hidden="true">{cartCount}</b></button>}
             </div>
           </div>
-          {cartCount > 0 && <p className={styles.purchaseNote}>{locale === "en" ? "Buy now opens checkout with all items in your cart. Review before placing the order." : "Mua ngay mở bước đặt hàng cùng các sản phẩm đang có trong giỏ. Bạn có thể kiểm tra trước khi gửi đơn."}</p>}
+          {cartCount > 0 && <p className={styles.purchaseNote}>{locale === "en" ? "Buy now orders only this selected pack and quantity; the cart stays unchanged." : "Mua ngay chỉ đặt quy cách và số lượng đã chọn; giỏ hàng được giữ nguyên."}</p>}
           {message && <div className={`${styles.feedback}${added ? "" : ` ${styles.feedbackError}`}`} role={added ? "status" : "alert"}>
             {added && <Check size={17} aria-hidden="true"/>}<p>{message}</p>{added && <button type="button" onClick={openCart}>{t.viewCart}<ArrowRight size={16} aria-hidden="true"/></button>}
           </div>}
