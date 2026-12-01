@@ -28,7 +28,16 @@ export default function RetailCartProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [catalogStatus, setCatalogStatus] = useState('loading');
-  const [cartOpen, setCartOpen] = useState(false);
+  const [cartOpen, setCartOpenState] = useState(false);
+  const [checkoutRequested, setCheckoutRequested] = useState(false);
+  const setCartOpen = useCallback(open => {
+    setCheckoutRequested(false);
+    setCartOpenState(open);
+  }, []);
+  const openCheckout = useCallback(() => {
+    setCheckoutRequested(true);
+    setCartOpenState(true);
+  }, []);
   const [cartAdjusted, setCartAdjusted] = useState(false);
   const [retailPartner, setRetailPartner] = useState(null);
   const [partnerCandidate, setPartnerCandidate] = useState(null);
@@ -138,7 +147,7 @@ export default function RetailCartProvider({ children }) {
     return { ok: true, reason: null };
   }, [catalogStatus, hydrated, products, setCart]);
 
-  const value = { retailPartner, partnerCandidate, referralStatus, clearRetailPartner, confirmRetailPartner, cart, products, vendors, catalogStatus, cartOpen, setCartOpen, cartAdjusted,
+  const value = { retailPartner, partnerCandidate, referralStatus, clearRetailPartner, confirmRetailPartner, cart, products, vendors, catalogStatus, cartOpen, setCartOpen, checkoutRequested, openCheckout, cartAdjusted,
     clearCart: () => { setCart({}); setCartAdjusted(false); }, openCart: () => setCartOpen(true), changeQuantity, addOption, addBundle };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
