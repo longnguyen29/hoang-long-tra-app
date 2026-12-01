@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Copy, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, Copy, ShoppingBag, Phone, MessageCircle } from "lucide-react";
+import { EVENT_CONTACT } from "@/lib/event-contact";
 import PolicyLinks from "@/components/PolicyLinks";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { retailOptions } from "@/lib/retail-catalog";
@@ -32,7 +33,7 @@ function ShopFooter({ vi }) {
   </footer>;
 }
 
-function OrderReceived({ order, isGoods, locale, onContinue }) {
+function OrderReceived({ order, isGoods, locale, onContinue, campaign }) {
   const vi = locale === "vi";
   const heading = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -54,10 +55,11 @@ function OrderReceived({ order, isGoods, locale, onContinue }) {
         <div><dt>{vi ? "Mã đơn" : "Order number"}</dt><dd><code>{order.id}</code><button type="button" onClick={copyOrder} aria-label={vi ? "Sao chép mã đơn" : "Copy order number"}><Copy size={16} aria-hidden="true" /></button></dd></div>
         <div><dt>{vi ? "Tạm tính" : "Estimated total"}</dt><dd><b>{money.format(order.total)}</b></dd></div>
       </dl>
+      <section className={styles.receiptNext}><h2>{vi?"Tiếp theo là gì?":"What happens next?"}</h2><ol><li>{vi?"Hoàng Long kiểm tra đơn và liên hệ xác nhận hàng, phí giao.":"We review availability and confirm delivery costs with you."}</li><li>{vi?"Bạn xác nhận tổng tiền và phương thức thanh toán.":"You confirm the total and payment method."}</li><li>{vi?"Sau khi thống nhất, đơn hàng được chuẩn bị và bàn giao vận chuyển.":"After confirmation, we prepare and dispatch the order."}</li></ol><div><a href={"tel:"+EVENT_CONTACT.phone}><Phone size={16}/>{EVENT_CONTACT.phoneLabel}</a><a href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/>{vi?"Trao đổi qua Zalo":"Chat on Zalo"}</a></div></section>
       {copied && <small role="status">{vi ? "Đã sao chép mã đơn" : "Order number copied"}</small>}
-      <Link className={styles.continue} href={isGoods ? "/goods" : "/shop"} onClick={event => {
+      <Link className={styles.continue} href={campaign ? "/shop/uu-dai" : isGoods ? "/goods" : "/shop"} onClick={event => {
         // The listing can be the same route as the receipt.
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.location.pathname === (isGoods ? "/goods" : "/shop")) {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.location.pathname === (campaign ? "/shop/uu-dai" : isGoods ? "/goods" : "/shop")) {
           event.preventDefault();
           onContinue();
         }
@@ -88,7 +90,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
     fetch("/api/notify-order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId: order.id }) }).catch(() => {});
   }
 
-  if (complete) return <OrderReceived order={complete} isGoods={isGoods} locale={locale} onContinue={() => setComplete(null)} />;
+  if (complete) return <OrderReceived order={complete} isGoods={isGoods} campaign={campaign} locale={locale} onContinue={() => setComplete(null)} />;
 
   if (campaign) return <main className={styles.page} data-no-translate>
     <RetailPartnerBanner locale={locale}/>
