@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, MessageCircle, Minus, PackageCheck, Plus, ReceiptText, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, MessageCircle, Minus, PackageCheck, Plus, ReceiptText, ShoppingBag, ChevronRight, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { EVENT_CONTACT } from "@/lib/event-contact";
 import { retailOptions, retailProductFacts, retailProductHref, retailStockBadge } from "@/lib/retail-catalog";
@@ -83,7 +84,7 @@ function ProductPhoto({ product, name, text, small = false }) {
 export default function RetailProductDetail({ product, curatedSelection = null }) {
   const { locale } = useLocale();
   const t = COPY[locale === "en" ? "en" : "vi"];
-  const { cart, addOption, openCart, catalogStatus, products } = useRetailCart();
+  const { cart, addOption, openCart, buyNow: purchaseNow, catalogStatus, products } = useRetailCart();
   const liveProduct = products.find(item => item.id === product.id);
   const currentProduct = liveProduct || product;
   const facts = retailProductFacts(currentProduct, locale);
@@ -100,6 +101,17 @@ export default function RetailProductDetail({ product, curatedSelection = null }
   const [quantity, setQuantity] = useState("1");
   const [message, setMessage] = useState("");
   const [added, setAdded] = useState(false);
+  const [sheetMode, setSheetMode] = useState(null);
+  const sheetRef = useRef(null);
+  const closeSheet = () => setSheetMode(null);
+  useDialogFocus(sheetRef, Boolean(sheetMode), closeSheet);
+  useEffect(() => {
+    if (!sheetMode) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = previous; };
+  }, [sheetMode]);
   const [brewMethod, setBrewMethod] = useState("tasting");
   const groupName = useId();
   const selected = options.find(option => option.key === selectedKey) || options.find(option => option.orderable) || options[0];
@@ -110,10 +122,12 @@ export default function RetailProductDetail({ product, curatedSelection = null }
   const soldOut = trackedStock && stock <= 0;
   const inCart = selected ? Number(cart[selected.key] || 0) : 0;
   const remaining = trackedStock ? Math.max(0, Math.floor(stock) - inCart) : null;
-  const maxQuantity = Math.max(0, Math.min(RETAIL_CART_MAX - inCart, remaining ?? RETAIL_CART_MAX));
+  const maxQuantity = Math.max(0, Math.min(RETAIL_CART_MAX, trackedStock ? Math.floor(stock) : RETAIL_CART_MAX));
+  const maxAddQuantity = Math.max(0, Math.min(RETAIL_CART_MAX - inCart, remaining ?? RETAIL_CART_MAX));
   const quantityNumber = Number(quantity);
   const validQuantity = Number.isInteger(quantityNumber) && quantityNumber >= 1 && quantityNumber <= maxQuantity;
-  const canAdd = catalogStatus === "ready" && liveProduct && selected?.orderable && hasPrice && !soldOut && maxQuantity > 0 && validQuantity;
+  const canBuy = catalogStatus === "ready" && liveProduct && selected?.orderable && hasPrice && !soldOut && maxQuantity > 0 && validQuantity;
+  const canAdd = canBuy && quantityNumber <= maxAddQuantity;
   const unit = sellingUnitLabel(selected?.unit, locale);
   const priceUnit = locale === "en" ? PRICE_UNITS_EN[selected?.unit] || unit : unit;
   const packName = option => option?.displayWeight || (option?.unit === "kg" ? "1 kg" : facts.packing || sellingUnitLabel(option?.unit, locale) || t.defaultPack);
@@ -155,15 +169,21 @@ export default function RetailProductDetail({ product, curatedSelection = null }
     setAdded(false);
   }
 
-  function addToCart(event) {
+  function addToCart(event, buyNow = false) {
     event.preventDefault();
+    if (buyNow) {
+      if (!canBuy) { setMessage(t.unavailable); return; }
+      closeSheet();
+      if (!purchaseNow(selected, quantityNumber)) setMessage(t.unavailable);
+      return;
+    }
     if (!canAdd) {
       setMessage(validQuantity ? t.unavailable : t.invalidQuantity);
       setAdded(false);
       return;
     }
     const accepted = addOption(selected, quantityNumber);
-    if (accepted === true) setQuantity("1");
+    if (accepted === true) { setQuantity("1"); closeSheet(); }
     setAdded(accepted === true);
     setMessage(accepted === true ? t.added(quantityNumber, unit) : t.unavailable);
   }
@@ -186,15 +206,26 @@ export default function RetailProductDetail({ product, curatedSelection = null }
           {stockBadge && <span className={styles.stockBadge} data-kind={stockBadge.kind}>{stockBadge.label}</span>}
         </div>
 
-        <form className={styles.purchase} onSubmit={addToCart}>
+        <form className={styles.purchase} onSubmit={event => { event.preventDefault(); if (sheetMode && sheetMode !== "choose") addToCart(event, sheetMode === "buy"); }}>
+          <button type="button" className={styles.variantRow} onClick={() => { setMessage(""); setSheetMode("choose"); }} disabled={!options.length}>
+            <span>{locale === "en" ? "Select variation" : "Chọn phân loại"}</span><strong>{selectedPackName}{options.length > 1 ? (locale === "en" ? ` · ${options.length} options` : ` · ${options.length} phân loại`) : ""}</strong><ChevronRight size={17} aria-hidden="true"/>
+          </button>
+          {sheetMode && <div className={styles.sheetBackdrop} onClick={event => { if (event.target === event.currentTarget) closeSheet(); }}>
+            <section className={styles.variantSheet} ref={sheetRef} role="dialog" aria-modal="true" aria-label={locale === "en" ? "Select variation" : "Chọn phân loại"} tabIndex={-1}>
+              <div className={styles.sheetTop}>
+                <ProductPhoto key={currentProduct.photoUrl || currentProduct.id} product={currentProduct} name={facts.name} text={t}/>
+                <div><strong>{hasPrice ? money.format(price) : t.requestPrice}</strong><small>{trackedStock ? (locale === "en" ? `Stock: ${stock}` : `Kho: ${stock}`) : (locale === "en" ? "Stock confirmed when ordering" : "Xác nhận tồn kho khi đặt")}</small><span>{selectedPackName}</span></div>
+                <button type="button" className={styles.sheetClose} aria-label={locale === "en" ? "Close" : "Đóng phân loại"} onClick={closeSheet}><X size={21}/></button>
+              </div>
+              <div className={styles.sheetBody}>
           {options.length > 1 ? <fieldset className={styles.packages}>
             <legend>{t.packing}</legend>
             <div className={styles.packGrid}>
             {options.map(option => {
               const unavailableStock = typeof option.stock === "number" && Number.isFinite(option.stock) && option.stock <= 0;
               const optionHasPrice = Number.isFinite(Number(option.price)) && Number(option.price) > 0;
-              return <label key={option.key} className={`${styles.package}${selected?.key === option.key ? ` ${styles.selectedPackage}` : ""}`} data-unavailable={unavailableStock}>
-                <input type="radio" name={groupName} value={option.key} checked={selected?.key === option.key} onChange={() => selectOption(option.key)}/>
+              return <label key={option.key} className={`${styles.package}${selected?.key === option.key ? ` ${styles.selectedPackage}` : ""}`} data-unavailable={!option.orderable}>
+                <input type="radio" name={groupName} value={option.key} checked={selected?.key === option.key} disabled={!option.orderable} onChange={() => selectOption(option.key)}/>
                 <span><strong>{packName(option)}</strong><small>{unavailableStock ? t.soldOut : optionHasPrice ? money.format(option.price) : t.requestPrice}</small></span>
               </label>;
             })}
@@ -217,18 +248,27 @@ export default function RetailProductDetail({ product, curatedSelection = null }
           {stockBadge?.detail && <p className={styles.stockDetail}>{stockBadge.detail}</p>}
 
           {!hasPrice && catalogStatus === "ready" && liveProduct && selected && !soldOut && <p className={styles.contactNote}>{t.noPrice}</p>}
+              </div>
+              <div className={styles.sheetFooter}>
+                {sheetMode === "choose" ? <button type="button" className={styles.primary} onClick={closeSheet}>{locale === "en" ? "Confirm" : "Xác nhận"}</button> : <button type="button" className={styles.primary} disabled={sheetMode === "buy" ? !canBuy : !canAdd} onClick={event => addToCart(event,sheetMode === "buy")}>{sheetMode === "buy" ? (locale === "en" ? "Buy now" : "Mua ngay") : t.add}</button>}
+              </div>
+            </section>
+          </div>}
           <div className={styles.buyBar}>
             <div className={styles.buySummary}>
               <small>{added ? t.addedToCart : (selected ? (quantityNumber > 1 ? `${quantityNumber} × ${selectedPackName}` : selectedPackName) : t.packing)}</small>
               {hasPrice && <strong>{subtotal}</strong>}
             </div>
             <div className={styles.buyActions}>
+              <a className={styles.chatDock} href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} aria-hidden="true"/><span>{locale === "en" ? "Chat" : "Chat"}</span></a>
               {hasPrice || soldOut || catalogUnavailable
-                ? <button className={styles.primary} type="submit" disabled={!canAdd} aria-describedby={`${groupName}-availability`}>{addLabel}</button>
+                ? <><button className={`${styles.primary} ${styles.secondaryPurchase}`} type="button" disabled={!selected?.orderable || catalogStatus !== "ready"} onClick={() => { setMessage(""); setSheetMode("add"); }}>{addLabel}</button>
+                  <button className={styles.primary} type="button" disabled={!selected?.orderable || catalogStatus !== "ready"} onClick={() => { setMessage(""); setSheetMode("buy"); }}>{locale === "en" ? "Buy now" : "Mua ngay"}</button></>
                 : <a className={styles.primary} href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">{t.requestPrice}</a>}
               {cartCount > 0 && <button type="button" className={styles.dockCart} onClick={openCart} aria-label={t.openCart(cartCount)}><ShoppingBag size={18} aria-hidden="true"/><b aria-hidden="true">{cartCount}</b></button>}
             </div>
           </div>
+          {cartCount > 0 && <p className={styles.purchaseNote}>{locale === "en" ? "Buy now orders only this selected pack and quantity; the cart stays unchanged." : "Mua ngay chỉ đặt quy cách và số lượng đã chọn; giỏ hàng được giữ nguyên."}</p>}
           {message && <div className={`${styles.feedback}${added ? "" : ` ${styles.feedbackError}`}`} role={added ? "status" : "alert"}>
             {added && <Check size={17} aria-hidden="true"/>}<p>{message}</p>{added && <button type="button" onClick={openCart}>{t.viewCart}<ArrowRight size={16} aria-hidden="true"/></button>}
           </div>}

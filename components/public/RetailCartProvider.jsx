@@ -28,7 +28,18 @@ export default function RetailCartProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [catalogStatus, setCatalogStatus] = useState('loading');
-  const [cartOpen, setCartOpen] = useState(false);
+  const [cartOpen, setCartOpenState] = useState(false);
+  const [checkoutRequested, setCheckoutRequested] = useState(false);
+  const [directCheckout, setDirectCheckout] = useState(null);
+  const setCartOpen = useCallback(open => {
+    setCheckoutRequested(false);
+    setDirectCheckout(null);
+    setCartOpenState(open);
+  }, []);
+  const openCheckout = useCallback(() => {
+    setCheckoutRequested(true);
+    setCartOpenState(true);
+  }, []);
   const [cartAdjusted, setCartAdjusted] = useState(false);
   const [retailPartner, setRetailPartner] = useState(null);
   const [partnerCandidate, setPartnerCandidate] = useState(null);
@@ -128,6 +139,14 @@ export default function RetailCartProvider({ children }) {
     return true;
   }, [options, catalogStatus, changeQuantity]);
 
+  const buyNow = useCallback((option, quantity = 1) => {
+    const current = options.find(item => item.key === option?.key);
+    if (catalogStatus !== 'ready' || !current?.orderable || !Number.isInteger(quantity) || quantity < 1 || quantity > RETAIL_CART_MAX || (current.stock != null && quantity > current.stock)) return false;
+    setDirectCheckout({ [current.key]: quantity });
+    openCheckout();
+    return true;
+  }, [options, catalogStatus, openCheckout]);
+
   const addBundle = useCallback(bundleId => {
     const bundle = RETAIL_BUNDLES.find(item => item.id === bundleId);
     if (catalogStatus !== 'ready' || !hydrated || !bundle) return { ok: false, reason: 'unavailable' };
@@ -138,7 +157,7 @@ export default function RetailCartProvider({ children }) {
     return { ok: true, reason: null };
   }, [catalogStatus, hydrated, products, setCart]);
 
-  const value = { retailPartner, partnerCandidate, referralStatus, clearRetailPartner, confirmRetailPartner, cart, products, vendors, catalogStatus, cartOpen, setCartOpen, cartAdjusted,
+  const value = { retailPartner, partnerCandidate, referralStatus, clearRetailPartner, confirmRetailPartner, cart, products, vendors, catalogStatus, cartOpen, setCartOpen, checkoutRequested, openCheckout, directCheckout, buyNow, cartAdjusted,
     clearCart: () => { setCart({}); setCartAdjusted(false); }, openCart: () => setCartOpen(true), changeQuantity, addOption, addBundle };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

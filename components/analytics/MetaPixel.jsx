@@ -103,7 +103,7 @@ export default function MetaPixel() {
   }
   return (
     <section className={styles.notice} aria-label={vi ? "Tuỳ chọn cookie quảng cáo" : "Advertising cookie preferences"}>
-      <p>{vi ? "Cho phép cookie Meta để đo hiệu quả quảng cáo qua lượt xem trang và yêu cầu tư vấn? Bạn vẫn dùng được toàn bộ website khi từ chối." : "Allow Meta cookies to measure ads through page views and enquiries? You can use the whole website if you decline."} <a href="/privacy">{vi ? "Quyền riêng tư" : "Privacy"}</a></p>
+      <p>{vi ? "Cho phép cookie Meta để đo hiệu quả quảng cáo qua lượt xem trang, yêu cầu tư vấn và đơn hàng đã gửi? Bạn vẫn dùng được toàn bộ website khi từ chối." : "Allow Meta cookies to measure ads through page views, enquiries and submitted orders? You can use the whole website if you decline."} <a href="/privacy">{vi ? "Quyền riêng tư" : "Privacy"}</a></p>
       <div><button onClick={() => choose("denied")}>{vi ? "Từ chối" : "Decline"}</button><button onClick={() => choose("granted")}>{vi ? "Cho phép" : "Allow"}</button></div>
     </section>
   );

@@ -410,3 +410,9 @@
     background: var(--color-ink-2);
   }
 }
+
+.buyNow{min-height:44px;border:0;border-radius:var(--radius-control);background:var(--color-ink);color:var(--color-paper);font:600 var(--text-sm) var(--font-body);padding:var(--space-2xs) var(--space-xs)}
+.buyNow:disabled{opacity:.45;cursor:not-allowed}
+
+.buyNow{background:#c94325;color:white;border-radius:2px}
+.buyNow:not(:disabled):hover{background:#b4371f}

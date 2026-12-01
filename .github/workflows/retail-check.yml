@@ -1,0 +1,56 @@
+name: Retail checkout checks
+on:
+  pull_request:
+    paths:
+      - "app/shop/**"
+      - "app/api/retail-order/**"
+      - "components/public/Retail*"
+      - "components/public/TeaShop*"
+      - "components/analytics/MetaPixel*"
+      - "lib/retail-*"
+      - "lib/meta-pixel*"
+      - "tests/retail-*"
+      - "package.json"
+      - ".github/workflows/retail-check.yml"
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci --ignore-scripts
+      - run: npm run test:retail
+      - run: npm run test:bundles
+      - name: Install isolated browser test runner
+        run: |
+          npm install --prefix /tmp/hl-retail-qa --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/hl-retail-qa/node_modules/playwright node_modules/playwright
+          ln -s /tmp/hl-retail-qa/node_modules/playwright-core node_modules/playwright-core
+          /tmp/hl-retail-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser checkout smoke test (mocked data only)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3101
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-example-key
+        run: |
+          node tests/retail-browser-fixture.mjs > /tmp/retail-fixture.log 2>&1 &
+          fixture_pid=$!
+          npm run dev -- --hostname 127.0.0.1 --port 3100 > /tmp/retail-next.log 2>&1 &
+          trap 'kill $! "$fixture_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3100/shop/uu-dai >/dev/null; then break; fi
+            sleep 2
+          done
+          node tests/retail-browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retail-qa-screenshots
+          path: qa-screenshots/
+          retention-days: 7
