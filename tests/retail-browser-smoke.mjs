@@ -85,7 +85,7 @@ try {
     await page.getByRole("button",{name:"Mua ngay",exact:true}).click();
     const sheet=page.getByRole("dialog",{name:"Chọn phân loại"});
     await sheet.waitFor();
-    await sheet.locator("label").filter({has:sheet.locator("input[value=\"qa-tea__1kg\"]")}).click();
+    await sheet.locator('label:has(input[value="qa-tea__1kg"])').click();
     await sheet.getByRole("button",{name:"Tăng số lượng"}).click();
     await page.screenshot({path:"qa-screenshots/variant-"+width+".png"});
     await sheet.getByRole("button",{name:"Mua ngay",exact:true}).click();
