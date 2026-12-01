@@ -234,12 +234,12 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
   if (!cartOpen) return null;
   const paymentChoices = [
     ["qr", vi ? "Chuyển khoản QR" : "QR bank transfer", vi ? "Chuyển khoản theo hướng dẫn sau khi xác nhận đơn." : "Transfer using the instructions in your order confirmation."],
-    ["cash", vi ? "Tiền mặt" : "Cash", vi ? "Hoàng Long sẽ xác nhận cách thu tiền theo đơn." : "Hoàng Long will confirm how cash payment will be collected."],
+    ["cash", vi ? "Tiền mặt / Thu hộ khi giao (nếu được xác nhận)" : "Cash / cash on delivery (if confirmed)", vi ? "Hoàng Long xác nhận thu hộ khi giao hoặc nhận tại kho theo từng đơn." : "Hoang Long confirms cash collection on delivery or at the warehouse for each order."],
   ];
   const blockedReferral = !retailPartner && !referralReady;
   const addressFields = <>
               <label>{vi ? "Họ tên người nhận" : "Recipient name"}<input required maxLength={180} autoComplete="shipping name" value={customer.name} onChange={event => setField("name", event.target.value)} /></label>
-              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode="tel" autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
+              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode={customer.contact.includes("@")?"email":"tel"} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Ví dụ: 0912 345 678" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
               <div className={styles.addressMode}>
                 <b>{vi ? "Địa chỉ giao hàng" : "Delivery address"}</b>
                 <button type="button" className={styles.textButton} onClick={() => {
@@ -286,7 +286,7 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
             <section className={styles.checkoutSection}>
               <h3 className={styles.sectionTitle}><span aria-hidden="true">⌖</span>{vi ? "Địa chỉ nhận hàng" : "Delivery address"}</h3>
               {embedded ? addressFields : <button type="button" className={styles.addressSummary} onClick={editAddress}><MapPin size={22} aria-hidden="true"/><span>{addressReady ? <><b>{customer.name} <small>{customer.contact}</small></b><span>{address}</span></> : <><b>{vi ? "Thêm địa chỉ nhận hàng" : "Add delivery address"}</b><small>{vi ? "Họ tên, số điện thoại và địa chỉ" : "Name, contact and address"}</small></>}</span><ChevronRight size={19} aria-hidden="true"/></button>}
-              <p className={styles.addressHint}>{vi ? "Hoàng Long sẽ xác nhận địa chỉ, phương thức giao và phí vận chuyển trước khi thanh toán." : "Hoàng Long confirms your address, delivery method and costs before payment."}</p>
+              <p className={styles.addressHint}>{vi ? "Chưa cần thanh toán lúc gửi đơn. Hoàng Long sẽ xác nhận phí giao và cách thanh toán." : "Hoàng Long confirms your address, delivery method and costs before payment."}</p>
             </section>
             <section className={styles.checkoutSection}>
               <h3 className={styles.sectionTitle}><ShoppingBag size={18} aria-hidden="true"/>Trà Hoàng Long</h3>
