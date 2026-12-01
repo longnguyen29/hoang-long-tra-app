@@ -120,6 +120,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
 
   function setField(key, value) {
     setCustomer(current => ({ ...current, [key]: value }));
+    if (key === "contact" && validRetailContact(value)) setError(current => current === (vi ? "Nhập số điện thoại hoặc email hợp lệ để Hoàng Long liên hệ giao hàng." : "Enter a valid phone number or email for delivery.") ? "" : current);
   }
 
   async function submit(event) {
