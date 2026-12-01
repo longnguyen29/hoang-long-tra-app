@@ -71,7 +71,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
   const vi = locale === "vi";
   const isGoods = mode === "goods";
   const curated = useCuratedTeas(!isGoods);
-  const { products: allProducts, vendors, cart, setCartOpen, catalogStatus, clearCart, changeQuantity, addOption, openCheckout } = useRetailCart();
+  const { products: allProducts, vendors, cart, setCartOpen, catalogStatus, changeQuantity, buyNow } = useRetailCart();
   const [complete, setComplete] = useState(null);
   const products = allProducts.filter(item => isGoods ? item.kind === "goods" : item.kind !== "goods" && item.line !== "sample");
   const lines = allProducts.flatMap(retailOptions).filter(option => cart[option.key] > 0).map(option => ({ ...option, qty: cart[option.key] }));
@@ -79,9 +79,9 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
   const benefits = retailVolumeBenefits(lines);
   const cartLabel = vi ? `Mở giỏ hàng có ${count} sản phẩm` : `Open cart with ${count} items`;
 
-  function receiveOrder(order) {
+  function receiveOrder(order, purchasedCart, direct) {
     trackRetailOrderReceived(order.id);
-    clearCart();
+    if (!direct) for (const [key, quantity] of Object.entries(purchasedCart)) changeQuantity(key, -quantity);
     setCartOpen(false);
     setComplete(order);
     fetch("/api/notify-order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId: order.id }) }).catch(() => {});
@@ -118,7 +118,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
             <p>{vi ? "Chưa tải được danh mục." : "We couldn’t load the catalogue."}</p>
             <button type="button" onClick={() => window.location.reload()}>{vi ? "Tải lại danh mục" : "Reload catalogue"}</button>
           </div>
-          : <RetailCatalogGrid products={products} vendors={vendors} locale={locale} cart={cart} quantity={changeQuantity} mode={mode} campaign={campaign} buyNow={option => { if (addOption(option, 1)) openCheckout(); }} />}
+          : <RetailCatalogGrid products={products} vendors={vendors} locale={locale} cart={cart} quantity={changeQuantity} mode={mode} campaign={campaign} buyNow={option => buyNow(option, 1)} />}
       </div>
       {catalogStatus === "ready" && !isGoods && <>
         <RetailTeaBundles locale={locale} />
