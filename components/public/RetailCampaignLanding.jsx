@@ -54,7 +54,7 @@ function TeaGallery({product,facts,characteristics,notes,locale}) {
       </div>}
       <span className={styles.slideCounter}>{tabs.findIndex(([id])=>id===slide)+1}/{tabs.length}</span>
     </div>
-    <div className={styles.galleryTabs} aria-label={vi?"Thông tin bằng hình ảnh":"Visual information"}>{tabs.map(([id,label,Icon])=><button key={id} type="button" aria-pressed={slide===id} onClick={()=>setSlide(id)}>{id==="photo"?<Photo key={product.id+product.photoUrl} product={product} name={facts.name} thumb/>:<Icon size={21} aria-hidden="true"/>}<span>{label}</span></button>)}</div>
+    <div className={styles.galleryTabs} aria-label={vi?"Thông tin bằng hình ảnh":"Visual information"}>{tabs.map(([id,label,Icon])=><button key={id} type="button" aria-label={label} aria-pressed={slide===id} onClick={()=>setSlide(id)}>{id==="photo"?<Photo key={product.id+product.photoUrl} product={product} name={facts.name} thumb/>:<Icon size={21} aria-hidden="true"/>}<span>{label}</span></button>)}</div>
     <div className={styles.photoCaption}><span>{facts.groupLabel}</span><span>{vi?"Trà Hoàng Long":"Hoang Long Tea"}</span></div>
   </>;
 }
