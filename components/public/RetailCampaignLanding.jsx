@@ -88,13 +88,13 @@ export default function RetailCampaignLanding({products,locale,catalogStatus}) {
         <div className={styles.priceRow}><strong>{money(active.price)}</strong><span>/ {packLabel(active,locale)}</span>{stock&&<small>{stock.label}</small>}</div>
         <h1>{facts.name}</h1>
         {notes.length>0&&<p className={styles.notes}>{notes.slice(0,3).join(" · ")}</p>}
-        <div className={styles.shipping}><Truck size={19}/><span>{vi?"Miễn phí giao tiêu chuẩn từ 5kg trà":"Free standard domestic delivery from 5kg of tea"}</span><Link href="/shipping"><ChevronRight size={16}/></Link></div>
+        <div className={styles.shipping}><Truck size={19}/><span>{vi?"Miễn phí giao tiêu chuẩn từ 5kg trà":"Free standard domestic delivery from 5kg of tea"}</span><Link href="/shipping" aria-label={vi?"Chính sách giao hàng":"Shipping policy"}><ChevronRight size={16} aria-hidden="true"/></Link></div>
         <section className={styles.choose}>
           <h2>{vi?"Chọn dòng trà":"Choose your tea"}</h2>
           <div className={styles.groups}>{[["all",vi?"Tất cả":"All"],...groups].map(([id,label])=><button type="button" key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}</div>
           <div className={styles.teas}>{visible.map(p=>{
             const name=retailProductFacts(p,locale).name;
-            return <button type="button" key={p.id} aria-pressed={p.id===selected.id} onClick={()=>choose(p.id)}><Photo key={p.id+p.photoUrl} product={p} name={name} thumb/><span>{name}</span>{p.id===selected.id&&<Check size={13}/>}</button>;
+            return <button type="button" key={p.id} aria-label={name} aria-pressed={p.id===selected.id} onClick={()=>choose(p.id)}><Photo key={p.id+p.photoUrl} product={p} name={name} thumb/><span>{name}</span>{p.id===selected.id&&<Check size={13}/>}</button>;
           })}</div>
         </section>
         <section className={styles.choose}>
