@@ -133,3 +133,11 @@
 .secondaryPurchase:not(:disabled){background:var(--color-paper);color:var(--color-ink)!important;border:var(--rule-thin) solid var(--color-ink)}
 .purchaseNote{font-size:var(--text-sm);color:var(--color-muted);margin-block:var(--space-2xs)}
 @media(max-width:47.999rem){.buyBar{grid-template-columns:minmax(0,1fr)}.buySummary{display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs)}.buyActions .primary{flex:1;min-width:0}.detail{padding-bottom:9rem}}
+
+/* Mobile purchase dock follows the familiar chat/cart/buy hierarchy. */
+.detail .price strong{color:#c94325}
+.detail .buyActions .primary{background:#c94325;color:white;border-radius:2px}
+.detail .buyActions .secondaryPurchase{background:#08776e;color:white;border-color:#08776e}
+.detail .package{border-radius:2px}
+.detail .package[aria-pressed=true],.detail .package[data-selected=true]{border-color:#c94325;color:#c94325;background:#fff5f1}
+@media(max-width:47.999rem){.detail .buyBar{background:#fff;padding:0 0 max(0px,env(safe-area-inset-bottom));gap:0}.detail .buySummary{padding:.4rem .75rem}.detail .buyActions{gap:0}.detail .buyActions .primary{min-height:3.1rem;border-radius:0}.detail .dockCart{border-radius:0}}
