@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
 const base = "http://127.0.0.1:3100";
-const mock = "https://retail-fixture.supabase.co";
+const mock = "http://127.0.0.1:3101";
 const product = {id:"qa-tea",line:"everyday",available:true,limited:false,name:{vi:"Trà kiểm thử",en:"Test tea"},notes:{vi:"Trà dùng trong kiểm thử"},pack_size:"500g, 1kg",price:200000,kind:"tea",flavors:[]};
 const variants = [{product_id:"qa-tea",weight:"500g",price:120000,stock_soc_son:10},{product_id:"qa-tea",weight:"1kg",price:200000,stock_soc_son:10}];
 const browser = await chromium.launch({headless:true});
@@ -81,6 +81,20 @@ try {
     assert.equal(payload.customer.consent,true);
     assert.deepEqual(errors,[]);
     await page.screenshot({path:"qa-screenshots/receipt-"+width+".png"});
+    await page.goto(base+"/shop/qa-tea?lang=vi");
+    await page.getByRole("button",{name:"Mua ngay",exact:true}).click();
+    const sheet=page.getByRole("dialog",{name:"Chọn phân loại"});
+    await sheet.waitFor();
+    await sheet.locator("label").filter({has:sheet.locator("input[value=\"qa-tea__1kg\"]")}).click();
+    await sheet.getByRole("button",{name:"Tăng số lượng"}).click();
+    await page.screenshot({path:"qa-screenshots/variant-"+width+".png"});
+    await sheet.getByRole("button",{name:"Mua ngay",exact:true}).click();
+    const productCheckout=page.getByRole("dialog",{name:"Thanh toán"});
+    await productCheckout.waitFor();
+    assert.ok(await productCheckout.getByText("×2",{exact:true}).isVisible());
+    await productCheckout.getByRole("button",{name:"Đóng giỏ hàng"}).click();
+    assert.equal(orders,1);
+    assert.deepEqual(errors,[]);
     await ctx.close();
     console.log("PASS "+width+"px: pack, direct checkout, invalid contact, address fallback, one mocked receipt");
   }
