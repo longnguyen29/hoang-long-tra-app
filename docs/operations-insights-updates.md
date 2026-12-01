@@ -125,3 +125,8 @@ Remaining manual behavior checks:
 - Hôm nay và Gần đây mở đúng báo giá trong hồ sơ khách. Việc kiểm tra bản nháp,
   theo dõi báo giá đã gửi và xử lý báo giá đã chấp nhận đều mở để xem trước.
   Nhân viên chủ động xác nhận gửi hoặc tạo đơn trong hồ sơ.
+
+- Vận hành → Tiền phải thu mặc định mở các khoản còn dư, ưu tiên hạn gần nhất.
+  Từ cảnh báo công nợ ở Hôm nay hoặc Vận hành, danh sách mở sẵn ở bộ lọc
+  Quá hạn. Hạn tính theo ngày Việt Nam. Khoản đã thu và yêu cầu đã hủy có
+  thể tra trong Tất cả. Đổi bộ lọc chỉ thay đổi góc xem.
