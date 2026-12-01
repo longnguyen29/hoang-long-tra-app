@@ -32,7 +32,10 @@ function loadPixel() {
 export default function MetaPixel() {
   const pathname = usePathname();
   const { locale } = useLocale();
-  const cartOpen = useRetailCart()?.cartOpen;
+  const retail = useRetailCart();
+  const cartOpen = retail?.cartOpen;
+  const catalogStatus = retail?.catalogStatus;
+  const [locationRevision,setLocationRevision] = useState(0);
   const [choice, setChoice] = useState(null);
   const [ready, setReady] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -55,6 +58,14 @@ export default function MetaPixel() {
   }, []);
 
   useEffect(() => {
+    const changed = () => setLocationRevision(n => n + 1);
+    window.addEventListener("hashchange",changed);
+    window.addEventListener("popstate",changed);
+    window.addEventListener("hl-meta-location-change",changed);
+    return () => { window.removeEventListener("hashchange",changed); window.removeEventListener("popstate",changed); window.removeEventListener("hl-meta-location-change",changed); };
+  }, []);
+
+  useEffect(() => {
     const allowed = canTrackMeta(window.location);
     setEligible(canShowCookiePreferences(window.location));
     if (!ready || !allowed || choice !== "granted") {
@@ -68,7 +79,7 @@ export default function MetaPixel() {
       window.fbq("trackSingle", META_PIXEL_ID, "PageView");
       lastPage.current = pathname;
     }
-  }, [pathname, choice, ready]);
+  }, [pathname, choice, ready, catalogStatus, locationRevision]);
 
   useEffect(() => {
     const retail = pathname === "/goods" || pathname === "/shop" || pathname.startsWith("/shop/");
@@ -103,7 +114,7 @@ export default function MetaPixel() {
   }
   return (
     <section className={styles.notice} aria-label={vi ? "Tuỳ chọn cookie quảng cáo" : "Advertising cookie preferences"}>
-      <p>{vi ? "Cho phép cookie Meta để đo hiệu quả quảng cáo qua lượt xem trang, yêu cầu tư vấn và đơn hàng đã gửi? Bạn vẫn dùng được toàn bộ website khi từ chối." : "Allow Meta cookies to measure ads through page views, enquiries and submitted orders? You can use the whole website if you decline."} <a href="/privacy">{vi ? "Quyền riêng tư" : "Privacy"}</a></p>
+      <p>{vi ? "Cho phép cookie Meta để đo hiệu quả quảng cáo qua lượt xem trang, yêu cầu tư vấn, thêm giỏ hàng, bắt đầu thanh toán và đơn hàng đã gửi? Bạn vẫn dùng được toàn bộ website khi từ chối." : "Allow Meta cookies to measure ads through page views, enquiries, cart additions, checkout starts and submitted orders? You can use the whole website if you decline."} <a href="/privacy">{vi ? "Quyền riêng tư" : "Privacy"}</a></p>
       <div><button onClick={() => choose("denied")}>{vi ? "Từ chối" : "Decline"}</button><button onClick={() => choose("granted")}>{vi ? "Cho phép" : "Allow"}</button></div>
     </section>
   );

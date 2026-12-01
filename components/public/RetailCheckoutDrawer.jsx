@@ -1,5 +1,6 @@
 "use client";
 
+import { trackRetailCampaignAction } from "@/lib/meta-pixel";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X, MapPin, ChevronRight } from "lucide-react";
@@ -346,7 +347,7 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
         <div className={styles.total} aria-live="polite"><span>{vi ? "Tạm tính" : "Estimated total"}</span><b>{money(benefits.total)}</b></div>
         {checkingOut
           ? <button key="submit" className={styles.submit} type={embedded || addressReady ? "submit" : "button"} form={formId} onClick={embedded || addressReady ? undefined : editAddress} disabled={sending}>{sending ? (vi ? "Đang gửi đơn…" : "Placing order…") : (vi ? "Đặt hàng" : "Place order")}<ArrowRight size={17} aria-hidden="true" /></button>
-          : <button key="continue" className={styles.submit} type="button" disabled={!canCheckout} onClick={event => { event.preventDefault(); setView("delivery"); }}>{vi ? `Mua hàng (${selectedCount})` : `Buy (${selectedCount})`}<ArrowRight size={17} aria-hidden="true" /></button>}
+          : <button key="continue" className={styles.submit} type="button" disabled={!canCheckout} onClick={event => { event.preventDefault(); trackRetailCampaignAction("InitiateCheckout",benefits.total,selectedCount); setView("delivery"); }}>{vi ? `Mua hàng (${selectedCount})` : `Buy (${selectedCount})`}<ArrowRight size={17} aria-hidden="true" /></button>}
         </>}
       </footer>}
     </aside>

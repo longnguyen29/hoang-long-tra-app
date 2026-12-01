@@ -58,3 +58,5 @@
 .brewGuide{border-left:3px solid #08776e;padding:.6rem .8rem;margin:.85rem 0;background:#f5f8f5}
 .brewGuide h3{font-size:.85rem}.brewGuide p{margin:.4rem 0}
 @media(min-width:768px){.tasteGuide{grid-template-columns:repeat(3,minmax(0,1fr))}.galleryStage .editorialSlide{padding:2rem}}
+
+.purchaseAssurance{display:grid;gap:0;border-bottom:1px solid var(--line);margin:.35rem 0}.purchaseAssurance a{display:flex;align-items:center;gap:.55rem;padding:.55rem .1rem;border-bottom:1px solid #f1f1f1;color:#314733;text-decoration:none}.purchaseAssurance a:last-child{border-bottom:0}.purchaseAssurance a>span{flex:1;display:grid;gap:2px}.purchaseAssurance a b{font-size:.76rem}.purchaseAssurance a small{font-size:.66rem;color:#666;line-height:1.4}.purchaseAssurance svg{flex:none}.purchaseAssurance a:focus-visible{outline:2px solid #08776e;outline-offset:2px}

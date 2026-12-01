@@ -79,3 +79,7 @@ Run `node --test lib/meta-insights.test.mjs`; after configuration, verify the
 production panel with an authorized manager and compare each ad's figures and date
 range against Ads Manager. Do not log tokens or include customer information in
 test evidence.
+
+### Retail campaign tracking
+
+`/shop/uu-dai` supports a `tea` query value only when that exact ID is present in the published tea catalogue. Public campaign navigation anchors (details, benefits, order) are permitted; private referral tokens and unrecognized parameters remain blocked. With Meta consent, an explicit successful add-to-cart records `AddToCart`, and the buy button or cart continuation records `InitiateCheckout`, with VND value and quantity only. The saved order still records `RetailOrderReceived`, not `Purchase`. No form values or receipt IDs are sent. Declining cookies leaves checkout fully available.
