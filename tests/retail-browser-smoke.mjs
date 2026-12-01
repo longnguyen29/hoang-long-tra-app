@@ -50,6 +50,7 @@ try {
     await dialog.getByRole("alert").filter({hasText:"Nhập số điện thoại hoặc email hợp lệ"}).waitFor();
     assert.equal(orders,0);
     await dialog.getByLabel("Số điện thoại hoặc email").fill("0912345678");
+    await dialog.getByRole("alert").filter({hasText:"Nhập số điện thoại hoặc email hợp lệ"}).waitFor({state:"hidden"});
     await dialog.getByRole("button",{name:"Nhập địa chỉ cũ hoặc tự nhập"}).click();
     assert.equal(await dialog.getByLabel("Địa chỉ đầy đủ").inputValue(),"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
     await page.screenshot({path:"qa-screenshots/checkout-"+width+".png"});
