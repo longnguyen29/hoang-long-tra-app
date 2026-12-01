@@ -1,0 +1,30 @@
+name: Retail checkout checks
+on:
+  pull_request:
+    paths:
+      - "app/shop/**"
+      - "app/api/retail-order/**"
+      - "components/public/Retail*"
+      - "components/public/TeaShop*"
+      - "components/analytics/MetaPixel*"
+      - "lib/retail-*"
+      - "lib/meta-pixel*"
+      - "tests/retail-*"
+      - "package.json"
+      - ".github/workflows/retail-check.yml"
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci --ignore-scripts
+      - run: npm run test:retail
+      - run: npm run test:bundles
