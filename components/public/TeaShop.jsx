@@ -12,6 +12,8 @@ import RetailCatalogGrid, { RetailCatalogSkeleton } from "./RetailCatalogGrid";
 import RetailCheckoutDrawer from "./RetailCheckoutDrawer";
 import RetailProductDetail from "./RetailProductDetail";
 import RetailVolumeOffer from "./RetailVolumeOffer";
+import RetailCampaignIntro from "./RetailCampaignIntro";
+import { trackRetailOrderReceived } from "@/lib/meta-pixel";
 import RetailPartnerBanner from "./RetailPartnerBanner";
 import RetailTeaBundles from "./RetailTeaBundles";
 import CuratedTeaSelection from "./CuratedTeaSelection";
@@ -69,7 +71,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
   const vi = locale === "vi";
   const isGoods = mode === "goods";
   const curated = useCuratedTeas(!isGoods);
-  const { products: allProducts, vendors, cart, setCartOpen, catalogStatus, clearCart, changeQuantity } = useRetailCart();
+  const { products: allProducts, vendors, cart, setCartOpen, catalogStatus, clearCart, changeQuantity, addOption, openCheckout } = useRetailCart();
   const [complete, setComplete] = useState(null);
   const products = allProducts.filter(item => isGoods ? item.kind === "goods" : item.kind !== "goods" && item.line !== "sample");
   const lines = allProducts.flatMap(retailOptions).filter(option => cart[option.key] > 0).map(option => ({ ...option, qty: cart[option.key] }));
@@ -78,6 +80,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
   const cartLabel = vi ? `Mở giỏ hàng có ${count} sản phẩm` : `Open cart with ${count} items`;
 
   function receiveOrder(order) {
+    trackRetailOrderReceived(order.id);
     clearCart();
     setCartOpen(false);
     setComplete(order);
@@ -107,6 +110,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
           <a href="#partner-teas">{vi ? "Trà tuyển chọn" : "Selected partner teas"} <ArrowRight size={14} aria-hidden="true" /></a>
         </nav>}
       </section>
+      {campaign && <RetailCampaignIntro products={products} locale={locale} />}
       {campaign && <div className={styles.shopExtras}><RetailVolumeOffer locale={locale} benefits={count > 0 ? benefits : undefined} /></div>}
       <div id={isGoods ? undefined : "tea-selection"}>
         {catalogStatus === "loading" ? <RetailCatalogSkeleton label={vi ? "Đang tải danh mục…" : "Loading catalogue…"} />
@@ -114,7 +118,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
             <p>{vi ? "Chưa tải được danh mục." : "We couldn’t load the catalogue."}</p>
             <button type="button" onClick={() => window.location.reload()}>{vi ? "Tải lại danh mục" : "Reload catalogue"}</button>
           </div>
-          : <RetailCatalogGrid products={products} vendors={vendors} locale={locale} cart={cart} quantity={changeQuantity} mode={mode} />}
+          : <RetailCatalogGrid products={products} vendors={vendors} locale={locale} cart={cart} quantity={changeQuantity} mode={mode} campaign={campaign} buyNow={option => { if (addOption(option, 1)) openCheckout(); }} />}
       </div>
       {catalogStatus === "ready" && !isGoods && <>
         <RetailTeaBundles locale={locale} />
