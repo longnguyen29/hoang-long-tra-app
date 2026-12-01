@@ -118,6 +118,10 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
   }
   function saveAddress(event) {
     event.preventDefault();
+    if (!validRetailContact(customer.contact)) {
+      setError(vi ? "Nhập số điện thoại hoặc email hợp lệ để Hoàng Long liên hệ giao hàng." : "Enter a valid phone number or email for delivery.");
+      return;
+    }
     if (!addressReady) {
       setError(vi ? "Kiểm tra họ tên, số điện thoại hoặc email và địa chỉ nhận hàng." : "Check the recipient name, contact and delivery address.");
       return;
@@ -130,12 +134,14 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
 
   function close() {
     if (!inFlight.current) {
+      if (addressSnapshot) { setCustomer(addressSnapshot.customer); setAddressDraft(addressSnapshot.addressDraft); setAddressMode(addressSnapshot.addressMode); setAddressSnapshot(null); }
       titleView.current = "cart";
       setCartOpen(false);
       setView("cart");
     }
   }
   function goBack() {
+    if (inFlight.current) return;
     if (view === "province") setView("address");
     else if (view === "address") cancelAddress();
     else if (checkingOut && !direct) setView("cart");
@@ -329,7 +335,7 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
         {view === "address" ? <button className={`${styles.submit} ${styles.fullAction}`} type="submit" form={formId}>{vi ? "Hoàn thành" : "Save address"}</button> : view === "province" ? <button type="button" className={`${styles.submit} ${styles.fullAction}`} onClick={() => setView("address")}>{vi ? "Quay lại địa chỉ" : "Back to address"}</button> : <>
         <div className={styles.total} aria-live="polite"><span>{vi ? "Tạm tính" : "Estimated total"}</span><b>{money(benefits.total)}</b></div>
         {checkingOut
-          ? <button key="submit" className={styles.submit} type="submit" form={formId} disabled={sending}>{sending ? (vi ? "Đang gửi đơn…" : "Placing order…") : (vi ? "Đặt hàng" : "Place order")}<ArrowRight size={17} aria-hidden="true" /></button>
+          ? <button key="submit" className={styles.submit} type={addressReady ? "submit" : "button"} form={formId} onClick={addressReady ? undefined : editAddress} disabled={sending}>{sending ? (vi ? "Đang gửi đơn…" : "Placing order…") : (vi ? "Đặt hàng" : "Place order")}<ArrowRight size={17} aria-hidden="true" /></button>
           : <button key="continue" className={styles.submit} type="button" disabled={!canCheckout} onClick={event => { event.preventDefault(); setView("delivery"); }}>{vi ? `Mua hàng (${selectedCount})` : `Buy (${selectedCount})`}<ArrowRight size={17} aria-hidden="true" /></button>}
         </>}
       </footer>}
