@@ -38,7 +38,7 @@ const COPY = {
 const packLabel = (option, locale) => option.displayWeight || `1 ${sellingUnitLabel(option.unit, locale)}`;
 const browseKey = "hlRetailBrowse";
 
-function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index }) {
+function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index, campaign, buyNow }) {
   const t = COPY[locale];
   const facts = retailProductFacts(product, locale);
   const characteristics = retailTeaCharacteristics(product, locale);
@@ -54,9 +54,9 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index 
   // Tea with multiple packs is priced from the cheapest available pack. Goods
   // have no detail page, so their price follows the inline selection.
   const multiple = options.length > 1;
-  const choosePack = !isGoods && multiple && Boolean(lowest);
-  const shown = isGoods ? active : lowest;
-  const from = !isGoods && purchasable.some(option => option.price !== lowest?.price);
+  const choosePack = !campaign && !isGoods && multiple && Boolean(lowest);
+  const shown = isGoods || campaign ? active : lowest;
+  const from = !campaign && !isGoods && purchasable.some(option => option.price !== lowest?.price);
   const itemQty = active ? Number(cart[active.key] || 0) : 0;
   const canAdd = active?.orderable && itemQty < RETAIL_CART_MAX && (active.stock === null || itemQty < active.stock);
   const stockBadge = lowest ? retailStockBadge(product, multiple && !isGoods ? null : active, locale) : null;
@@ -83,8 +83,8 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index 
     </div>
   </>;
   const orderable = isGoods ? Boolean(active?.orderable) : Boolean(lowest);
-  const quickAdd = Boolean(quantity && orderable && (!multiple || isGoods));
-  const inlineAction = isGoods && (active || multiple);
+  const quickAdd = Boolean(quantity && orderable && (!multiple || isGoods || campaign));
+  const inlineAction = (isGoods || campaign) && (active || multiple);
 
   return <article className={styles.card}>
     {isGoods ? <div className={styles.productSummary}>{summary}</div>
@@ -93,7 +93,7 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index 
           {!quickAdd && <span className={styles.choose}>{choosePack ? t.choose : t.view}<ChevronRight size={15} aria-hidden="true"/></span>}
         </Link>}
     {(quickAdd || inlineAction) && <div className={styles.buy}>
-      {isGoods && multiple && <label className={styles.packLabel}>{t.pack}
+      {(isGoods || campaign) && multiple && <label className={styles.packLabel}>{t.pack}
         <select value={active?.key || ""} onChange={event => setSelectedKey(event.target.value)}>
           {options.map(option => <option key={option.key} value={option.key}>
             {[packLabel(option, locale), option.price == null ? t.request : money.format(option.price), !option.orderable && option.price != null ? t.soldOut : null].filter(Boolean).join(" · ")}
@@ -115,6 +115,7 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index 
           {itemQty === 0 && (active.orderable ? t.add : itemStatus)}
         </button>
       </div>}
+      {campaign && active?.orderable && <button type="button" className={styles.buyNow} disabled={!canAdd || !buyNow} onClick={() => buyNow?.(active)}>{locale === "en" ? "Buy now" : "Mua ngay"}</button>}
     </div>}
   </article>;
 }
@@ -132,7 +133,7 @@ export function RetailCatalogSkeleton({ label }) {
   </section>;
 }
 
-export default function RetailCatalogGrid({ products = [], locale = "vi", cart = {}, quantity, vendors = [], mode = "tea" }) {
+export default function RetailCatalogGrid({ products = [], locale = "vi", cart = {}, quantity, vendors = [], mode = "tea", campaign = false, buyNow }) {
   const language = locale === "en" ? "en" : "vi";
   const t = COPY[language];
   const isGoods = mode === "goods";
@@ -195,7 +196,7 @@ export default function RetailCatalogGrid({ products = [], locale = "vi", cart =
       <p className={styles.resultCount} aria-live="polite">{t.results(visible.length, isGoods)}</p>
     </div>
     {visible.length > 0 ? <div className={styles.grid} data-goods={isGoods}>{visible.map((product, index) =>
-      <ProductCard key={product.id} product={product} locale={language} cart={cart} quantity={quantity} vendors={vendors} isGoods={isGoods} index={index}/>)}</div>
+      <ProductCard key={product.id} product={product} locale={language} cart={cart} quantity={quantity} vendors={vendors} isGoods={isGoods} index={index} campaign={campaign} buyNow={buyNow}/>)}</div>
       : <div className={styles.empty}><h2>{products.length ? t.noResults : t.empty}</h2>
         {products.length > 0 && <><p>{t.resetHint}</p><button type="button"
           onClick={() => { updateFilters("", "all"); searchInput.current?.focus(); }}>{t.reset}</button></>}
