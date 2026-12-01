@@ -12,7 +12,7 @@ import RetailCatalogGrid, { RetailCatalogSkeleton } from "./RetailCatalogGrid";
 import RetailCheckoutDrawer from "./RetailCheckoutDrawer";
 import RetailProductDetail from "./RetailProductDetail";
 import RetailVolumeOffer from "./RetailVolumeOffer";
-import RetailCampaignIntro from "./RetailCampaignIntro";
+import RetailCampaignIntro, { RetailCampaignFAQ } from "./RetailCampaignIntro";
 import { trackRetailOrderReceived } from "@/lib/meta-pixel";
 import RetailPartnerBanner from "./RetailPartnerBanner";
 import RetailTeaBundles from "./RetailTeaBundles";
@@ -123,6 +123,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
       {catalogStatus === "ready" && !isGoods && <>
         <RetailTeaBundles locale={locale} />
         <CuratedTeaSelection products={products} state={curated} locale={locale} />
+        {campaign && <RetailCampaignFAQ locale={locale} />}
         <div className={styles.shopExtras}>
           {!campaign && <RetailVolumeOffer locale={locale} />}
           <Link href="/catalog">{vi ? "Mua trà cho quán và doanh nghiệp" : "Wholesale tea for cafés and businesses"} <ArrowRight size={15} aria-hidden="true" /></Link>
