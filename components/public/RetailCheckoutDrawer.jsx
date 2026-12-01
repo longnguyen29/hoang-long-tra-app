@@ -7,6 +7,7 @@ import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { sellingUnitLabel } from "@/lib/selling-units";
 import { useRetailCart } from "./RetailCartProvider";
+import RetailVolumeOffer from "./RetailVolumeOffer";
 import styles from "./TeaShop.module.css";
 
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
@@ -60,7 +61,7 @@ function Summary({ benefits, vi }) {
 
 export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder }) {
   const vi = locale === "vi";
-  const { cart, cartOpen, setCartOpen, catalogStatus, cartAdjusted, changeQuantity, retailPartner, partnerCandidate, referralStatus, confirmRetailPartner, clearRetailPartner } = useRetailCart();
+  const { cart, cartOpen, setCartOpen, checkoutRequested, catalogStatus, cartAdjusted, changeQuantity, retailPartner, partnerCandidate, referralStatus, confirmRetailPartner, clearRetailPartner } = useRetailCart();
   const [view, setView] = useState("cart");
   const [customer, setCustomer] = useState(emptyCustomer);
   const [partnerConsent, setPartnerConsent] = useState(false);
@@ -102,6 +103,10 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
     body.current?.scrollTo({ top: 0 });
     title.current?.focus({ preventScroll: true });
   }, [cartOpen, view]);
+
+  useEffect(() => {
+    if (cartOpen && checkoutRequested) setView("delivery");
+  }, [cartOpen, checkoutRequested]);
 
   useEffect(() => setPartnerConsent(false), [retailPartner?.slug, retailPartner?.revision]);
   useEffect(() => { if (error && cartOpen && checkingOut) errorRef.current?.focus(); }, [error, cartOpen, checkingOut]);
@@ -191,7 +196,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
             </fieldset>
             <section className={styles.checkoutSection}>
               <h3>{vi ? "Tóm tắt đơn" : "Order summary"}</h3>
-              <details className={styles.orderReview}>
+              <details className={styles.orderReview} open={checkoutRequested || undefined}>
                 <summary>{vi ? "Xem sản phẩm trong đơn" : "Review items in your order"}</summary>
                 <ul>{lines.map(line => {
                   const pack = line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale);
@@ -223,6 +228,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
           </form> : <>
             <ul className={styles.cartItems}>{lines.map(line => <CartLine key={line.key} line={line} locale={locale} changeQuantity={changeQuantity} />)}</ul>
             <Summary benefits={benefits} vi={vi} />
+            <RetailVolumeOffer benefits={benefits} locale={locale} />
             <p className={styles.deliveryNote}>{benefits.freeShippingEligible ? <Check size={16} aria-hidden="true" /> : <Truck size={16} aria-hidden="true" />}
               {vi ? "Hoàng Long xác nhận phí giao và tổng tiền trước khi bạn thanh toán." : "Hoàng Long confirms delivery costs and the final total before you pay."}</p>
           </>}
