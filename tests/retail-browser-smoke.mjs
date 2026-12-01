@@ -34,11 +34,13 @@ try {
     await page.goto(base+"/shop/uu-dai?lang=vi");
     const card=page.locator("article").filter({has:page.getByRole("heading",{name:"Trà kiểm thử",exact:true})});
     await card.getByRole("button",{name:"Mua ngay",exact:true}).waitFor();
+    await card.locator("select").selectOption("qa-tea__500g");
+    await card.getByRole("button",{name:/Thêm.*vào giỏ/}).click();
     await card.locator("select").selectOption("qa-tea__1kg");
     await page.screenshot({path:"qa-screenshots/landing-"+width+".png",fullPage:true});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"landing horizontal overflow "+width);
     await card.getByRole("button",{name:"Mua ngay",exact:true}).click();
-    const dialog=page.getByRole("dialog",{name:"Đặt hàng"});
+    const dialog=page.getByRole("dialog",{name:"Thanh toán"});
     await dialog.waitFor();
     await dialog.getByLabel("Họ tên người nhận").fill("QA Test");
     await dialog.getByLabel("Số điện thoại hoặc email").fill("invalid");
@@ -58,7 +60,8 @@ try {
     await dialog.getByRole("button",{name:"Đặt hàng",exact:true}).click();
     await page.getByRole("heading",{name:"Hoàng Long đã nhận đơn"}).waitFor();
     assert.equal(orders,1);
-    assert.equal(payload.cart["qa-tea__1kg"],1);
+    assert.deepEqual(payload.cart,{"qa-tea__1kg":1});
+    assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem("hl-retail-cart-v2")))["qa-tea__500g"],1);
     assert.equal(payload.expectedTotal,200000);
     assert.equal(payload.customer.address,"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
     assert.equal(payload.customer.consent,true);
