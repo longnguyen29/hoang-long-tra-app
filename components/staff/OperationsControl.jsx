@@ -34,6 +34,7 @@ import { customerOrderHref } from "@/lib/customer-journey";
 import LoadFailure from "./LoadFailure";
 import styles from "./OperationsControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
+import { remainingBatchKg, canReserveBatch, newBatchAllocation } from "@/lib/batch-allocation";
 import MaterialPlanningPanel from "./MaterialPlanningPanel";
 import BatchQualityReviews from "./BatchQualityReviews";
 
@@ -314,8 +315,12 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     flash("Đã lưu hồ sơ lô trà");
     load();
   };
+  const selectedBatch = allocation && batches.find((item) => item.id === allocation.batch_id);
+  const canAllocate = allocation?.order_id && canReserveBatch(selectedBatch)
+    && Number(allocation.quantity_kg) > 0 && Number(allocation.quantity_kg) <= remainingBatchKg(selectedBatch);
   const allocate = async (event) => {
     event.preventDefault();
+    if (!canAllocate || saving) return;
     setSaving(true);
     const { error: saveError } = await supabase.rpc("allocate_batch_to_order", {
       p_order_id: allocation.order_id,
@@ -646,21 +651,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
             </div>
             <div>
               <button
-                onClick={() =>
-                  setAllocation({
-                    order_id:
-                      orders.find(
-                        (item) =>
-                          item.type === "wholesale" &&
-                          item.status !== "completed",
-                      )?.id || "",
-                    batch_id:
-                      batches.find((item) => item.status === "released")?.id ||
-                      "",
-                    product_id: "",
-                    quantity_kg: "",
-                  })
-                }
+                onClick={() => setAllocation(newBatchAllocation())}
               >
                 <ClipboardCheck />
                 Gắn vào đơn
@@ -688,7 +679,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                 </p>
                 <div>
                   <b>
-                    {Number(item.available_kg) - Number(item.reserved_kg)} kg
+                    {remainingBatchKg(item)} kg
                   </b>
                   <small>khả dụng / {item.available_kg} kg</small>
                 </div>
@@ -699,6 +690,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                   >
                     Xem passport
                   </Link>
+                  {canReserveBatch(item) && <button onClick={() => setAllocation(newBatchAllocation(item))}>Gắn vào đơn</button>}
                   <button onClick={() => editBatch(item)}>Sửa</button>
                   <button onClick={() => { setQualityBatchId(item.id); requestAnimationFrame(() => document.getElementById("batch-quality-reviews")?.scrollIntoView({ block: "start", behavior: "smooth" })); }} aria-pressed={(qualityBatchId || batches[0]?.id) === item.id}>Đánh giá lô</button>
                 </footer>
@@ -1200,6 +1192,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                   setAllocation({ ...allocation, order_id: event.target.value })
                 }
               >
+                <option value="">Chọn đơn hàng</option>
                 {orders
                   .filter((item) => item.type === "wholesale")
                   .map((item) => (
@@ -1214,16 +1207,17 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
               <select
                 value={allocation.batch_id}
                 onChange={(event) =>
-                  setAllocation({ ...allocation, batch_id: event.target.value })
+                  setAllocation({ ...allocation, batch_id: event.target.value, product_id: batches.find((item) => item.id === event.target.value)?.product_id || "", quantity_kg: "" })
                 }
               >
+                <option value="">Chọn lô trà</option>
                 {batches
-                  .filter((item) => ["released", "held"].includes(item.status))
+                  .filter(canReserveBatch)
                   .map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.code} ·{" "}
-                      {Number(item.available_kg) - Number(item.reserved_kg)} kg
-                      còn lại
+                      {remainingBatchKg(item)} kg
+                      còn lại{item.status === "held" ? " · Tạm giữ" : ""}
                     </option>
                   ))}
               </select>
@@ -1264,7 +1258,8 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                 }
               />
             </label>
-            <button className={styles.primary} disabled={saving}>
+            {selectedBatch && <small role="status">{remainingBatchKg(selectedBatch)} kg còn có thể phân bổ{Number(allocation.quantity_kg) > remainingBatchKg(selectedBatch) ? " · Số kg đã nhập vượt lượng còn lại." : "."}</small>}
+            <button className={styles.primary} disabled={saving || !canAllocate}>
               <Save />
               Gắn lô
             </button>
