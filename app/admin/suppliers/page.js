@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import ProductDevelopmentDesk from "@/components/staff/ProductDevelopmentDesk";
+import SupplierLibrary from "@/components/staff/SupplierLibrary";
 
 export default function SuppliersPage() {
   const router = useRouter();
@@ -55,5 +55,5 @@ export default function SuppliersPage() {
   if (access.status === "checking") return <main className="hl-admin-state" aria-live="polite"><span className="hl-admin-state__pulse"/><p>Đang mở sổ nhà cung cấp…</p></main>;
   if (access.status === "error") return <main className="hl-admin-state" role="alert"><p>Chưa kiểm tra được quyền truy cập. Hãy tải lại trang.</p><button onClick={() => window.location.reload()}>Tải lại</button></main>;
   if (access.status === "denied") return <main className="hl-admin-state hl-admin-state--denied"><section><span className="hl-auth__seal">皇龍</span><h1>Cần quyền quản lý hoặc admin để mở sổ nhà cung cấp.</h1></section></main>;
-  return <ProductDevelopmentDesk key={access.userId} supabase={supabase} email={access.email} role={access.role} initialView="suppliers"/>;
+  return <SupplierLibrary key={access.userId} supabase={supabase} userId={access.userId}/>;
 }
