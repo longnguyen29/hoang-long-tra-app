@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { mkdir } from "node:fs/promises";
+
+const base = "http://127.0.0.1:3100";
+const mock = "https://retail-fixture.supabase.co";
+const product = {id:"qa-tea",line:"everyday",available:true,limited:false,name:{vi:"Trà kiểm thử",en:"Test tea"},notes:{vi:"Trà dùng trong kiểm thử"},pack_size:"500g, 1kg",price:200000,kind:"tea",flavors:[]};
+const variants = [{product_id:"qa-tea",weight:"500g",price:120000,stock_soc_son:10},{product_id:"qa-tea",weight:"1kg",price:200000,stock_soc_son:10}];
+const browser = await chromium.launch({headless:true});
+await mkdir("qa-screenshots",{recursive:true});
+try {
+  for (const width of [390,1280]) {
+    const ctx = await browser.newContext({viewport:{width,height:900},locale:"vi-VN"});
+    let orders=0, notifications=0, payload;
+    const errors=[];
+    await ctx.route("**/*", async route => {
+      const u=new URL(route.request().url());
+      if (u.origin===mock) {
+        const data=u.pathname.endsWith("/catalog_products")?[product]:u.pathname.endsWith("/catalog_variants")?variants:[];
+        return route.fulfill({json:data,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
+      }
+      // Block every external service and every local mutation except explicit mocks.
+      if (u.origin!==base) return route.abort();
+      if (u.pathname==="/api/retail-order") {
+        orders++; payload=route.request().postDataJSON();
+        return route.fulfill({json:{orderId:"qa-order-001",total:200000}});
+      }
+      if (u.pathname==="/api/notify-order") {notifications++;return route.fulfill({json:{ok:true}});}
+      if (!["GET","HEAD"].includes(route.request().method())) return route.abort();
+      return route.continue();
+    });
+    const page=await ctx.newPage();
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(base+"/shop/uu-dai?lang=vi");
+    const card=page.locator("article").filter({has:page.getByRole("heading",{name:"Trà kiểm thử",exact:true})});
+    await card.getByRole("button",{name:"Mua ngay",exact:true}).waitFor();
+    await card.locator("select").selectOption("qa-tea__1kg");
+    await page.screenshot({path:"qa-screenshots/landing-"+width+".png",fullPage:true});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"landing horizontal overflow "+width);
+    await card.getByRole("button",{name:"Mua ngay",exact:true}).click();
+    const dialog=page.getByRole("dialog",{name:"Đặt hàng"});
+    await dialog.waitFor();
+    await dialog.getByLabel("Họ tên người nhận").fill("QA Test");
+    await dialog.getByLabel("Số điện thoại hoặc email").fill("invalid");
+    await dialog.getByLabel("Tỉnh / Thành phố").selectOption("Hà Nội");
+    await dialog.getByLabel("Xã / Phường / Đặc khu").fill("Xã kiểm thử");
+    await dialog.getByLabel("Số nhà, đường, thôn/xóm").fill("12 đường kiểm thử");
+    await dialog.getByRole("checkbox",{name:/Tôi đồng ý/}).check();
+    await dialog.getByRole("button",{name:"Đặt hàng",exact:true}).click();
+    await dialog.getByRole("alert").filter({hasText:"Nhập số điện thoại hoặc email hợp lệ"}).waitFor();
+    assert.equal(orders,0);
+    await dialog.getByLabel("Số điện thoại hoặc email").fill("0912345678");
+    await dialog.getByRole("button",{name:"Nhập địa chỉ cũ hoặc tự nhập"}).click();
+    assert.equal(await dialog.getByLabel("Địa chỉ đầy đủ").inputValue(),"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
+    await page.screenshot({path:"qa-screenshots/checkout-"+width+".png"});
+    assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"drawer horizontal overflow "+width);
+    await dialog.getByRole("button",{name:"Đặt hàng",exact:true}).click();
+    await page.getByRole("heading",{name:"Hoàng Long đã nhận đơn"}).waitFor();
+    assert.equal(orders,1);
+    assert.equal(payload.cart["qa-tea__1kg"],1);
+    assert.equal(payload.expectedTotal,200000);
+    assert.equal(payload.customer.address,"12 đường kiểm thử, Xã kiểm thử, Hà Nội");
+    assert.equal(payload.customer.consent,true);
+    assert.deepEqual(errors,[]);
+    await page.screenshot({path:"qa-screenshots/receipt-"+width+".png"});
+    await ctx.close();
+    console.log("PASS "+width+"px: pack, direct checkout, invalid contact, address fallback, one mocked receipt");
+  }
+} finally { await browser.close(); }
