@@ -1,5 +1,6 @@
 "use client";
 
+import { setPublicCampaignTeaIds } from "@/lib/meta-pixel";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -110,7 +111,9 @@ export default function RetailCartProvider({ children }) {
       if (!live) return;
       if (catalogResult.error || variantResult.error) { setCatalogStatus('error'); return; }
       const variants = variantResult.data || [];
-      setProducts((catalogResult.data || []).map(row => ({ ...fromCatalogRow(row), variants: variants.filter(v => v.product_id === row.id).map(fromVariantRow) })));
+      const published = (catalogResult.data || []).map(row => ({ ...fromCatalogRow(row), variants: variants.filter(v => v.product_id === row.id).map(fromVariantRow) }));
+      setPublicCampaignTeaIds(published);
+      setProducts(published);
       setVendors(vendorResult.error ? [] : vendorResult.data || []);
       setCatalogStatus('ready');
     }).catch(() => { if (live) setCatalogStatus('error'); });
