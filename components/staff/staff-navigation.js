@@ -101,6 +101,7 @@ export const STAFF_WORK_AREAS = [
     { module: "operations", label: "Chi phí", href: "/admin/operations/expenses" },
     { module: "operations", label: "Ngân sách", href: "/admin/operations/budget" },
     { module: "control", label: "Báo cáo kinh doanh", href: "/admin/control?tab=reports" },
+    { module: "control", label: "Vấn đề chiến lược", href: "/admin/control?tab=issues" },
     { module: "control", label: "Thanh toán", href: "/admin/control?tab=payment" },
   ] },
   { id: "system", label: "Quản trị hệ thống", icon: Settings2, links: [
