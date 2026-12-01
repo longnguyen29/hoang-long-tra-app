@@ -36,6 +36,13 @@ try {
     await card.getByRole("button",{name:"Mua ngay",exact:true}).waitFor();
     await card.locator("select").selectOption("qa-tea__500g");
     await card.getByRole("button",{name:/Thêm.*vào giỏ/}).click();
+    await page.getByRole("button",{name:/Mở giỏ hàng có/}).click();
+    const cartDialog=page.getByRole("dialog",{name:"Giỏ hàng"});
+    await cartDialog.getByRole("checkbox",{name:"Tất cả",exact:true}).uncheck();
+    assert.ok(await cartDialog.getByRole("button",{name:"Mua hàng (0)",exact:true}).isDisabled());
+    await cartDialog.getByRole("checkbox",{name:/Chọn Trà kiểm thử/}).check();
+    assert.ok(await cartDialog.getByRole("button",{name:"Mua hàng (1)",exact:true}).isEnabled());
+    await cartDialog.getByRole("button",{name:"Đóng giỏ hàng"}).click();
     await card.locator("select").selectOption("qa-tea__1kg");
     await page.screenshot({path:"qa-screenshots/landing-"+width+".png",fullPage:true});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"landing horizontal overflow "+width);
