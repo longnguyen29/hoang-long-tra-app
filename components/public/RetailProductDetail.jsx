@@ -83,7 +83,7 @@ function ProductPhoto({ product, name, text, small = false }) {
 export default function RetailProductDetail({ product, curatedSelection = null }) {
   const { locale } = useLocale();
   const t = COPY[locale === "en" ? "en" : "vi"];
-  const { cart, addOption, openCart, catalogStatus, products } = useRetailCart();
+  const { cart, addOption, openCart, openCheckout, catalogStatus, products } = useRetailCart();
   const liveProduct = products.find(item => item.id === product.id);
   const currentProduct = liveProduct || product;
   const facts = retailProductFacts(currentProduct, locale);
@@ -155,7 +155,7 @@ export default function RetailProductDetail({ product, curatedSelection = null }
     setAdded(false);
   }
 
-  function addToCart(event) {
+  function addToCart(event, buyNow = false) {
     event.preventDefault();
     if (!canAdd) {
       setMessage(validQuantity ? t.unavailable : t.invalidQuantity);
@@ -166,6 +166,7 @@ export default function RetailProductDetail({ product, curatedSelection = null }
     if (accepted === true) setQuantity("1");
     setAdded(accepted === true);
     setMessage(accepted === true ? t.added(quantityNumber, unit) : t.unavailable);
+    if (accepted === true && buyNow) openCheckout();
   }
 
   return <article className={styles.detail} data-no-translate>
@@ -186,7 +187,7 @@ export default function RetailProductDetail({ product, curatedSelection = null }
           {stockBadge && <span className={styles.stockBadge} data-kind={stockBadge.kind}>{stockBadge.label}</span>}
         </div>
 
-        <form className={styles.purchase} onSubmit={addToCart}>
+        <form className={styles.purchase} onSubmit={event => addToCart(event, false)}>
           {options.length > 1 ? <fieldset className={styles.packages}>
             <legend>{t.packing}</legend>
             <div className={styles.packGrid}>
@@ -224,11 +225,13 @@ export default function RetailProductDetail({ product, curatedSelection = null }
             </div>
             <div className={styles.buyActions}>
               {hasPrice || soldOut || catalogUnavailable
-                ? <button className={styles.primary} type="submit" disabled={!canAdd} aria-describedby={`${groupName}-availability`}>{addLabel}</button>
+                ? <><button className={`${styles.primary} ${styles.secondaryPurchase}`} type="submit" disabled={!canAdd} aria-describedby={`${groupName}-availability`}>{addLabel}</button>
+                  <button className={styles.primary} type="button" disabled={!canAdd} onClick={event => addToCart(event, true)} aria-describedby={`${groupName}-availability`}>{locale === "en" ? "Buy now" : "Mua ngay"}</button></>
                 : <a className={styles.primary} href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">{t.requestPrice}</a>}
               {cartCount > 0 && <button type="button" className={styles.dockCart} onClick={openCart} aria-label={t.openCart(cartCount)}><ShoppingBag size={18} aria-hidden="true"/><b aria-hidden="true">{cartCount}</b></button>}
             </div>
           </div>
+          {cartCount > 0 && <p className={styles.purchaseNote}>{locale === "en" ? "Buy now opens checkout with all items in your cart. Review before placing the order." : "Mua ngay mở bước đặt hàng cùng các sản phẩm đang có trong giỏ. Bạn có thể kiểm tra trước khi gửi đơn."}</p>}
           {message && <div className={`${styles.feedback}${added ? "" : ` ${styles.feedbackError}`}`} role={added ? "status" : "alert"}>
             {added && <Check size={17} aria-hidden="true"/>}<p>{message}</p>{added && <button type="button" onClick={openCart}>{t.viewCart}<ArrowRight size={16} aria-hidden="true"/></button>}
           </div>}
