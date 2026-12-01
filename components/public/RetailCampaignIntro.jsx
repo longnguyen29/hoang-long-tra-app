@@ -27,7 +27,7 @@ export default function RetailCampaignIntro({ products, locale }) {
       <Link href="/shipping"><PackageCheck size={18} aria-hidden="true"/>{vi ? "Xác nhận phí giao trước khi trả tiền" : "Delivery cost confirmed before payment"}</Link>
       <Link href="/returns"><MessageCircle size={18} aria-hidden="true"/>{vi ? "Hỗ trợ khi hàng có vấn đề" : "Help with order issues"}</Link>
     </div>
-    <p className={styles.note}>{vi ? "Mua ngay mở bước đặt hàng với các sản phẩm trong giỏ. Kiểm tra tổng tiền và thông tin nhận hàng trước khi gửi đơn." : "Buy now opens checkout with the items in your cart. Review the total and delivery details before submitting."}</p>
+    <p className={styles.note}>{vi ? "Mua ngay chỉ đặt sản phẩm đã chọn; giỏ hàng vẫn được giữ nguyên." : "Buy now checks out only the selected product; existing cart items stay saved."}</p>
   </section>;
 }
 
