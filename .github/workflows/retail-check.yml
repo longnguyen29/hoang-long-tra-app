@@ -36,11 +36,13 @@ jobs:
           /tmp/hl-retail-qa/node_modules/.bin/playwright install --with-deps chromium
       - name: Browser checkout smoke test (mocked data only)
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://retail-fixture.supabase.co
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3101
           NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-example-key
         run: |
+          node tests/retail-browser-fixture.mjs > /tmp/retail-fixture.log 2>&1 &
+          fixture_pid=$!
           npm run dev -- --hostname 127.0.0.1 --port 3100 > /tmp/retail-next.log 2>&1 &
-          trap 'kill $! 2>/dev/null || true' EXIT
+          trap 'kill $! "$fixture_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:3100/shop/uu-dai >/dev/null; then break; fi
             sleep 2
