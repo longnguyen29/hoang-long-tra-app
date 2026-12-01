@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X } from
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { validRetailContact } from "@/lib/retail-checkout";
+import { VIETNAM_PROVINCES, formatRetailAddress } from "@/lib/retail-address";
 import { sellingUnitLabel } from "@/lib/selling-units";
 import { useRetailCart } from "./RetailCartProvider";
 import RetailVolumeOffer from "./RetailVolumeOffer";
@@ -13,6 +14,7 @@ import styles from "./TeaShop.module.css";
 
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 const money = value => currency.format(value);
+const emptyAddress = { province: "", ward: "", street: "", legacy: "" };
 const emptyCustomer = { name: "", contact: "", address: "", tax: "", note: "", payment: "qr", consent: false };
 
 function CartLine({ line, locale, changeQuantity }) {
@@ -65,6 +67,10 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
   const { cart, cartOpen, setCartOpen, checkoutRequested, catalogStatus, cartAdjusted, changeQuantity, retailPartner, partnerCandidate, referralStatus, confirmRetailPartner, clearRetailPartner } = useRetailCart();
   const [view, setView] = useState("cart");
   const [customer, setCustomer] = useState(emptyCustomer);
+  const [addressMode, setAddressMode] = useState(vi ? "structured" : "manual");
+  const [addressDraft, setAddressDraft] = useState(emptyAddress);
+  const address = addressMode === "structured" ? formatRetailAddress(addressDraft) : customer.address.trim();
+  const updateAddress = (key, value) => setAddressDraft(current => ({ ...current, [key]: value }));
   const [partnerConsent, setPartnerConsent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -119,7 +125,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
   async function submit(event) {
     event.preventDefault();
     if (inFlight.current || !canCheckout) return;
-    if (!referralReady || !customer.consent || !customer.name.trim() || !customer.contact.trim() || !customer.address.trim()) {
+    if (!referralReady || !customer.consent || !customer.name.trim() || !customer.contact.trim() || !address) {
       setError(vi ? "Kiểm tra thông tin giao hàng và các lựa chọn đồng ý rồi thử lại." : "Check the delivery details and consent before placing your order.");
       return;
     }
@@ -134,7 +140,7 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
       cart,
       expectedTotal: benefits.total,
       expectedLines: lines.map(line => ({ key: line.key, price: line.price, unit: line.unit, weight: line.weight, packing: line.product.packSize || "" })),
-      customer,
+      customer: { ...customer, address },
       partner: retailPartner ? { slug: retailPartner.slug, revision: retailPartner.revision, consent: partnerConsent } : null,
     };
     const signature = JSON.stringify(checkout);
@@ -148,6 +154,8 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
       if (!response.ok || !result.orderId) throw new Error(result.error || "order_failed");
       attempt.current = null;
       setCustomer(emptyCustomer);
+      setAddressDraft(emptyAddress);
+      setAddressMode(vi ? "structured" : "manual");
       setView("cart");
       onOrder({ id: result.orderId, total: result.total });
     } catch (problem) {
@@ -194,7 +202,32 @@ export default function RetailCheckoutDrawer({ locale, lines, benefits, onOrder 
               <h3>{vi ? "Thông tin giao hàng" : "Delivery details"}</h3>
               <label>{vi ? "Họ tên người nhận" : "Recipient name"}<input required maxLength={180} autoComplete="shipping name" value={customer.name} onChange={event => setField("name", event.target.value)} /></label>
               <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode={customer.contact.includes("@") ? "email" : "text"} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
-              <label>{vi ? "Địa chỉ giao hàng" : "Delivery address"}<textarea required rows={2} maxLength={1000} autoComplete="shipping street-address" placeholder={vi ? "Số nhà, đường/thôn, xã/phường, tỉnh/thành phố" : "Street, ward/commune, province/city"} value={customer.address} onChange={event => setField("address", event.target.value)} /></label>
+              <div className={styles.addressMode}>
+                <b>{vi ? "Địa chỉ giao hàng" : "Delivery address"}</b>
+                <button type="button" className={styles.textButton} onClick={() => {
+                  if (addressMode === "structured") {
+                    setField("address", address || [addressDraft.street, addressDraft.ward, addressDraft.province, addressDraft.legacy].filter(Boolean).join(", "));
+                    setAddressMode("manual");
+                  } else {
+                    // Preserve a pasted address by letting the buyer edit it as one field.
+                    // Structured mode can safely be restored only when no manual text exists.
+                    if (customer.address.trim()) return;
+                    setAddressMode("structured");
+                  }
+                }} disabled={addressMode === "manual" && Boolean(customer.address.trim())}>{addressMode === "structured" ? (vi ? "Nhập địa chỉ cũ hoặc tự nhập" : "Enter address manually") : (vi ? "Chọn tỉnh/thành" : "Select a Vietnamese province")}</button>
+              </div>
+              {addressMode === "structured" ? <>
+                <label>{vi ? "Tỉnh / Thành phố" : "Province / city"}
+                  <select required autoComplete="shipping address-level1" value={addressDraft.province} onChange={event => updateAddress("province", event.target.value)}>
+                    <option value="">{vi ? "Chọn tỉnh/thành" : "Choose province"}</option>
+                    {VIETNAM_PROVINCES.map(name => <option key={name} value={name}>{name}</option>)}
+                  </select>
+                </label>
+                <label>{vi ? "Xã / Phường / Đặc khu" : "Ward / commune"}<input required maxLength={180} autoComplete="shipping address-level2" value={addressDraft.ward} onChange={event => updateAddress("ward", event.target.value)} placeholder={vi ? "Tên xã, phường hoặc đặc khu" : "Ward or commune name"} /></label>
+                <label>{vi ? "Số nhà, đường, thôn/xóm" : "Street / house number"}<textarea required rows={2} maxLength={600} autoComplete="shipping street-address" value={addressDraft.street} onChange={event => updateAddress("street", event.target.value)} /></label>
+                <label>{vi ? "Địa chỉ cũ (không bắt buộc)" : "Former address (optional)"}<input maxLength={180} value={addressDraft.legacy} onChange={event => updateAddress("legacy", event.target.value)} placeholder={vi ? "Tên xã, huyện, tỉnh cũ nếu cần" : "Former locality, if useful"} /></label>
+              </> : <label>{vi ? "Địa chỉ đầy đủ" : "Full address"}<textarea required rows={3} maxLength={1000} autoComplete="shipping street-address" placeholder={vi ? "Số nhà, đường/thôn, xã/phường, huyện cũ (nếu có), tỉnh/thành" : "Street, locality, province and country"} value={customer.address} onChange={event => setField("address", event.target.value)} /></label>}
+              <p className={styles.addressHint}>{vi ? "Hoàng Long sẽ xác nhận địa chỉ, phương thức giao và phí vận chuyển trước khi thanh toán." : "Hoàng Long confirms your address, delivery method and costs before payment."}</p>
               <details className={styles.optionalFields}>
                 <summary>{vi ? "Thêm ghi chú hoặc mã số thuế" : "Add a note or tax number"}</summary>
                 <label>{vi ? "Ghi chú" : "Order note"}<textarea rows={2} maxLength={3000} value={customer.note} onChange={event => setField("note", event.target.value)} /></label>
