@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Boxes, CheckCircle2, ClipboardList, PackagePlus, PencilLine, Plus, RefreshCw, Save, X } from "lucide-react";
-import { bomCoverage, buildPurchasePlan } from "@/lib/material-planning";
+import { analyzeMaterialDemand, bomCoverage, buildPurchasePlan } from "@/lib/material-planning";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import styles from "./MaterialPlanningPanel.module.css";
 
@@ -33,6 +33,7 @@ export default function MaterialPlanningPanel({ supabase, orders, products, vari
   const [items, setItems] = useState([]);
   const [bom, setBom] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [material, setMaterial] = useState(null);
@@ -41,18 +42,26 @@ export default function MaterialPlanningPanel({ supabase, orders, products, vari
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
-    const [itemResult, bomResult] = await Promise.all([
+    setLoadFailed(false);
+    try {
+      const [itemResult, bomResult] = await Promise.all([
       supabase.from("supply_items").select("*").order("active", { ascending: false }).order("category").order("name"),
       supabase.from("product_bom_components").select("*").order("product_id").order("variant_weight"),
     ]);
-    if (itemResult.error || bomResult.error) setError("Chưa tải được vật tư và định mức. Cần áp dụng migration 0052.");
-    if (!itemResult.error) setItems(itemResult.data || []);
-    if (!bomResult.error) setBom(bomResult.data || []);
-    setLoading(false);
+      if (itemResult.error || bomResult.error) throw new Error();
+      setItems(itemResult.data || []);
+      setBom(bomResult.data || []);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, [supabase]);
   useEffect(() => { load(); }, [load]);
 
-  const plan = useMemo(() => buildPurchasePlan({ items: items.filter((item) => item.active), bom, orders }), [items, bom, orders]);
+  const activeItems = useMemo(() => items.filter((item) => item.active), [items]);
+  const { demand, gaps } = useMemo(() => analyzeMaterialDemand(orders, bom, new Set(activeItems.map((item) => item.id))), [orders, bom, activeItems]);
+  const plan = useMemo(() => buildPurchasePlan({ items: activeItems, demand }), [activeItems, demand]);
   const coverage = useMemo(() => bomCoverage(products, variants, bom), [products, variants, bom]);
   const itemMap = useMemo(() => Object.fromEntries(items.map((item) => [item.id, item])), [items]);
   const purchaseRows = plan.filter((item) => item.status !== "enough");
@@ -112,6 +121,8 @@ export default function MaterialPlanningPanel({ supabase, orders, products, vari
 
   if (loading) return <section className={styles.loading}><RefreshCw/><p>Đang tính nhu cầu vật tư từ các đơn mở…</p></section>;
 
+  if (loadFailed) return <div className={styles.error} role="alert">Chưa tải được vật tư và định mức. <button onClick={load}>Thử lại</button></div>;
+
   return <section className={styles.workspace}>
     {error && <p className={styles.error} role="alert"><AlertTriangle/>{error}<button onClick={() => setError("")} aria-label="Đóng">×</button></p>}
     <header className={styles.intro}>
@@ -125,6 +136,18 @@ export default function MaterialPlanningPanel({ supabase, orders, products, vari
       <article data-alert={uncovered.length > 0}><ClipboardList/><span>Thiếu định mức</span><b>{uncovered.length}</b><small>quy cách chưa tự tính giá vốn</small></article>
     </section>
 
+    {gaps.length > 0 && <details className={styles.gaps}>
+      <summary>{gaps.reduce((sum, gap) => sum + gap.lines, 0)} dòng hàng đang chờ chưa tính đủ vật tư</summary>
+      <p>Danh sách mua hiện chỉ tính phần đã có định mức với vật tư đang dùng.</p>
+      <ul>{gaps.map((gap) => {
+        const row = coverage.find((sku) => sku.product_id === gap.product_id && sku.variant_weight === gap.variant_weight);
+        const inactive = row?.components.find((c) => !itemMap[c.supply_item_id]?.active);
+        return <li key={gap.key}><span><b>{row?.name?.vi || row?.name?.en || gap.name}</b> · {gap.variant_weight || "Quy cách chính"}<small>{gap.lines} dòng · {gap.inactive ? "Định mức có vật tư đã ngừng" : row ? "Thiếu định mức" : "Cần đối chiếu quy cách trong đơn"}</small></span>
+          {canManage && row && activeItems.length > 0 && <button onClick={() => setComponent(inactive ? { ...inactive, supply_item_id: activeItems[0].id } : bomDraft(row, activeItems[0].id))}>{inactive ? "Thay vật tư" : "Bổ sung định mức"}</button>}
+        </li>;
+      })}</ul>
+    </details>}
+
     <div className={styles.grid}>
       <section className={styles.purchase}>
         <header><div><p>Hàng chờ mua</p><h3>Danh sách cần mua</h3></div><span>{purchaseRows.length} dòng</span></header>
@@ -133,7 +156,7 @@ export default function MaterialPlanningPanel({ supabase, orders, products, vari
           <dl><div><dt>Đơn đang cần</dt><dd>{quantity(item.required)} {UNIT[item.unit]}</dd></div><div><dt>Sau khi giữ</dt><dd>{quantity(item.projected)} {UNIT[item.unit]}</dd></div><div><dt>Đề xuất mua</dt><dd>{quantity(item.suggested)} {UNIT[item.unit]}</dd></div></dl>
           <strong>{money(item.suggestedCost)}</strong>
           {canManage && <button onClick={() => setMaterial(editableMaterial(item))}><PencilLine/>Cập nhật tồn</button>}
-        </article>)}</div> : <div className={styles.clear}><CheckCircle2/><span><b>Chưa cần đặt thêm vật tư.</b><small>Tồn dự kiến vẫn cao hơn ngưỡng đặt lại đã đặt.</small></span></div>}
+        </article>)}</div> : gaps.length || !activeItems.length ? <div className={styles.clear}><AlertTriangle/><span>Chưa đủ dữ liệu để kết luận nhu cầu mua.</span></div> : <div className={styles.clear}><CheckCircle2/><span><b>Chưa cần đặt thêm vật tư.</b><small>Tồn dự kiến vẫn cao hơn ngưỡng đặt lại đã đặt.</small></span></div>}
       </section>
 
       <section className={styles.materials}>
