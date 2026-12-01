@@ -5,7 +5,8 @@ import { mkdir } from "node:fs/promises";
 const base = "http://127.0.0.1:3100";
 const mock = "http://127.0.0.1:3101";
 const product = {id:"qa-tea",line:"everyday",available:true,limited:false,name:{vi:"Trà kiểm thử",en:"Test tea"},notes:{vi:"Trà dùng trong kiểm thử"},pack_size:"500g, 1kg",price:200000,kind:"tea",flavors:[]};
-const variants = [{product_id:"qa-tea",weight:"500g",price:120000,stock_soc_son:10},{product_id:"qa-tea",weight:"1kg",price:200000,stock_soc_son:10}];
+const otherProduct={...product,id:"qa-tea-other",name:{vi:"Trà thứ hai",en:"Second tea"},price:160000,pack_size:"1kg"};
+const variants = [{product_id:"qa-tea",weight:"500g",price:120000,stock_soc_son:10},{product_id:"qa-tea",weight:"1kg",price:200000,stock_soc_son:10},{product_id:"qa-tea-other",weight:"1kg",price:160000,stock_soc_son:10}];
 const browser = await chromium.launch({headless:true});
 await mkdir("qa-screenshots",{recursive:true});
 try {
@@ -16,7 +17,7 @@ try {
     await ctx.route("**/*", async route => {
       const u=new URL(route.request().url());
       if (u.origin===mock) {
-        const data=u.pathname.endsWith("/catalog_products")?[product]:u.pathname.endsWith("/catalog_variants")?variants:[];
+        const data=u.pathname.endsWith("/catalog_products")?[product,otherProduct]:u.pathname.endsWith("/catalog_variants")?variants:[];
         return route.fulfill({json:data,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
       }
       // Block every external service and every local mutation except explicit mocks.
@@ -31,10 +32,13 @@ try {
     });
     const page=await ctx.newPage();
     page.on("pageerror",e=>errors.push(e.message));
-    await page.goto(base+"/shop/uu-dai?lang=vi");
+    await page.goto(base+"/shop/uu-dai?lang=vi&tea=qa-tea-other");
+    await page.getByRole("heading",{name:"Trà thứ hai",exact:true}).first().waitFor();
+    await page.getByRole("button",{name:"Trà kiểm thử",exact:true}).click();
+    assert.equal(new URL(page.url()).searchParams.get("tea"),"qa-tea");
     const card=page.locator("article").filter({has:page.getByRole("heading",{name:"Trà kiểm thử",exact:true})});
-    await card.getByRole("button",{name:"Mua ngay",exact:true}).waitFor();
-    await card.locator("select").selectOption("qa-tea__500g");
+    await card.getByRole("button",{name:/^Mua ngay/}).waitFor();
+    await card.getByRole("button",{name:/^500g/}).click();
     await card.getByRole("button",{name:/Thêm.*vào giỏ/}).click();
     await page.getByRole("button",{name:/Mở giỏ hàng có/}).click();
     const cartDialog=page.getByRole("dialog",{name:"Giỏ hàng"});
@@ -43,10 +47,10 @@ try {
     await cartDialog.getByRole("checkbox",{name:/Chọn Trà kiểm thử/}).check();
     assert.ok(await cartDialog.getByRole("button",{name:"Mua hàng (1)",exact:true}).isEnabled());
     await cartDialog.getByRole("button",{name:"Đóng giỏ hàng"}).click();
-    await card.locator("select").selectOption("qa-tea__1kg");
+    await card.getByRole("button",{name:/^1kg/}).click();
     await page.screenshot({path:"qa-screenshots/landing-"+width+".png",fullPage:true});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"landing horizontal overflow "+width);
-    await card.getByRole("button",{name:"Mua ngay",exact:true}).click();
+    await card.getByRole("button",{name:/^Mua ngay/}).click();
     const dialog=page.getByRole("dialog",{name:"Thanh toán"});
     await dialog.waitFor();
     await dialog.getByRole("button",{name:/Thêm địa chỉ nhận hàng/}).click();

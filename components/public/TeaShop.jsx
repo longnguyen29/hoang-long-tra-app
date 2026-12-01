@@ -13,6 +13,7 @@ import RetailCheckoutDrawer from "./RetailCheckoutDrawer";
 import RetailProductDetail from "./RetailProductDetail";
 import RetailVolumeOffer from "./RetailVolumeOffer";
 import RetailCampaignIntro, { RetailCampaignFAQ } from "./RetailCampaignIntro";
+import RetailCampaignLanding from "./RetailCampaignLanding";
 import { trackRetailOrderReceived } from "@/lib/meta-pixel";
 import RetailPartnerBanner from "./RetailPartnerBanner";
 import RetailTeaBundles from "./RetailTeaBundles";
@@ -88,6 +89,13 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
   }
 
   if (complete) return <OrderReceived order={complete} isGoods={isGoods} locale={locale} onContinue={() => setComplete(null)} />;
+
+  if (campaign) return <main className={styles.page} data-no-translate>
+    <RetailPartnerBanner locale={locale}/>
+    <RetailCampaignLanding products={products} locale={locale} catalogStatus={catalogStatus}/>
+    <ShopFooter vi={vi}/>
+    <RetailCheckoutDrawer locale={locale} lines={lines} benefits={benefits} onOrder={receiveOrder}/>
+  </main>;
 
   return <main className={styles.page} data-no-translate>
     <PublicSiteHeader>
