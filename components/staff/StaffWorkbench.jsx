@@ -91,6 +91,13 @@ const orderEventMessage=(event)=>{
  }catch{return event.message||"Đã xoá một dòng sản phẩm khỏi đơn."}
 };
 
+async function readRepeatOrder(supabase, id, signal) {
+ const query = supabase.from("orders").select("*").eq("id", id);
+ const { data, error } = await (signal ? query.abortSignal(signal) : query).maybeSingle();
+ if (error || !data || data.deleted_at || ["cancelled","canceled","deleted"].includes(data.status) || !data.lines?.length) throw new Error("order_unavailable");
+ return data;
+}
+
 export default function StaffWorkbench({supabase,email,role,onLogout}){
  const { allowedModules } = useStaffFeatures();
  const createOrderButtonRef=useRef(null);
@@ -365,14 +372,41 @@ export default function StaffWorkbench({supabase,email,role,onLogout}){
  const confirmSession=async(session)=>{const {error:updateError}=await supabase.from("tea_sessions").update({status:"confirmed"}).eq("id",session.id);if(updateError){setError("Chưa xác nhận được lịch trà.");return}setSessions(current=>current.map(item=>item.id===session.id?{...item,status:"confirmed"}:item))};
  const sendReply=async(event)=>{event.preventDefault();if(!activeThread||!reply.trim())return;const nextMessages=[...activeThread.messages,{from:"admin",text:reply.trim(),ts:new Date().toISOString()}];const {error:updateError}=await supabase.from("support_threads").update({messages:nextMessages,unread_for_admin:false}).eq("id",activeThread.id);if(updateError){setError("Chưa gửi được phản hồi.");return}const next={...activeThread,messages:nextMessages,unreadForAdmin:false};setThreads(current=>current.map(item=>item.id===next.id?next:item));setActiveThread(next);setReply("")};
  const openCustomer=async(profile)=>{setSelected(null);setTask(null);setActiveThread(null);const {data,error:detailError}=await supabase.rpc("customer_detail",{p_contact:profile.contact});if(detailError){setError("Chưa tải được hồ sơ khách hàng.");return}setCustomer({...profile,detail:data});setCustomerNote(data?.note||"")};
+ const openRepeatDraft = useCallback(order => {
+  setB2bCustomer(null);setAssistantDraft(null);setReorderSource(fromOrderRow(order));
+  setCustomer(null);setSelected(null);setCreatingOrder(true);
+ }, []);
+ useEffect(() => {
+  const url = new URL(window.location.href);
+  const id = url.searchParams.get("reorder");
+  if (!id || url.searchParams.has("customer") || url.searchParams.has("assistantDraft")) return;
+  const controller = new AbortController();
+  async function readSource() {
+   try {
+    const row = await readRepeatOrder(supabase, id, controller.signal);
+    if (!controller.signal.aborted) openRepeatDraft(row);
+   } catch {
+    if (!controller.signal.aborted) setAssistantDraftError("Chưa mở được đơn gốc. Quay lại hồ sơ khách để chọn đơn khác.");
+   } finally {
+    if (!controller.signal.aborted) {
+     const current = new URL(window.location.href);
+     if (current.searchParams.get("reorder") === id) {
+      current.searchParams.delete("reorder");
+      window.history.replaceState(window.history.state, "", current);
+     }
+    }
+   }
+  }
+  readSource();
+  return () => controller.abort();
+ }, [supabase, openRepeatDraft]);
  const startReorder=async(orderId,expectedContact=null)=>{
   if(reorderLoading)return;
   setReorderLoading(true);setError("");
   try{
-   const {data,error:readError}=await supabase.from("orders").select("*").eq("id",orderId).maybeSingle();
-   if(readError||!data)throw new Error("order_missing");
+   const data = await readRepeatOrder(supabase, orderId);
    if(expectedContact&&data.contact?.trim().toLowerCase()!==expectedContact.trim().toLowerCase())throw new Error("customer_mismatch");
-   setAssistantDraft(null);setReorderSource(fromOrderRow(data));setCustomer(null);setSelected(null);setCreatingOrder(true);
+   openRepeatDraft(data);
   }catch{setError("Chưa mở được đơn cũ để đặt lại. Tải lại trang và thử lại.")}
   finally{setReorderLoading(false)}
  };

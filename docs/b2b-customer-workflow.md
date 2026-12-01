@@ -22,3 +22,15 @@ Thuế suất áp dụng theo đơn. Nhập 8% khi giao dịch sử dụng mức
 - Lưu bản nháp, tải lại trang, xuất PDF rồi tải file thử lên. Hóa đơn thiếu số, ngày phát hành hoặc file phải bị từ chối.
 - Đủ bốn bước thì đơn chuyển sang hoàn tất hồ sơ. Đơn mới của cùng khách và pháp nhân dùng lại hợp đồng trong thời hạn. Dùng pháp nhân khác thì cần hợp đồng tương ứng.
 - Kiểm tra tài khoản nhân viên và phiên chưa đăng nhập không đọc được chứng từ.
+
+### Đơn đặt lại từ lịch sử khách
+
+Trong hồ sơ khách, chọn **Mẫu, giá & đơn → Đặt lại đơn gần nhất**, kiểm tra
+người nhận, địa chỉ, sản phẩm, số lượng và giá rồi xác nhận theo luồng tạo đơn.
+Mở hoặc đóng bản nháp chưa ghi đơn, trừ kho hay gửi thông báo. Nhân viên cần
+quyền vào sổ đơn. Khách đã dừng chăm sóc vẫn giữ lịch sử giao dịch.
+
+CRM ưu tiên liên kết do nhân viên xác nhận, sau đó đến báo giá hoặc tài khoản sỉ.
+Đơn đặt lại cùng liên hệ có thể kế thừa hồ sơ đã xác định của đơn gốc qua nhiều
+lần mua. Khi đổi liên hệ, CRM đối chiếu lại. Số dùng chung chưa có căn cứ nối
+vẫn cần nhân viên xử lý. Quy tắc này dùng để hiển thị lịch sử và số liệu CRM.
