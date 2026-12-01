@@ -108,7 +108,6 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
         </nav>}
       </section>
       {campaign && <div className={styles.shopExtras}><RetailVolumeOffer locale={locale} benefits={count > 0 ? benefits : undefined} /></div>}
-      {campaign && catalogStatus === "ready" && !isGoods && <RetailTeaBundles locale={locale} />}
       <div id={isGoods ? undefined : "tea-selection"}>
         {catalogStatus === "loading" ? <RetailCatalogSkeleton label={vi ? "Đang tải danh mục…" : "Loading catalogue…"} />
           : catalogStatus === "error" ? <div className={styles.loadError} role="alert">
@@ -118,7 +117,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
           : <RetailCatalogGrid products={products} vendors={vendors} locale={locale} cart={cart} quantity={changeQuantity} mode={mode} />}
       </div>
       {catalogStatus === "ready" && !isGoods && <>
-        {!campaign && <RetailTeaBundles locale={locale} />}
+        <RetailTeaBundles locale={locale} />
         <CuratedTeaSelection products={products} state={curated} locale={locale} />
         <div className={styles.shopExtras}>
           {!campaign && <RetailVolumeOffer locale={locale} />}
