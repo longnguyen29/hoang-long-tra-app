@@ -19,3 +19,42 @@
 .dealStrip{background:#c94325;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:-.1rem 0 .65rem;padding:.6rem .65rem;font-size:.72rem;letter-spacing:.02em}.dealStrip span{font-size:.68rem;font-weight:400;letter-spacing:0}.saving{margin:.15rem 0;color:#c94325;text-align:right;font-size:.78rem;font-weight:600}
 
 @media(max-width:767px){.actions[data-order-visible=true]{visibility:hidden;pointer-events:none}}
+
+/* Marketplace-style information gallery: real photography and useful product
+   cards, rather than artificial packaging, ratings or provenance imagery. */
+.galleryStage{position:relative;aspect-ratio:1;background:#f7f4ed;overflow:hidden}
+.galleryStage .photo{height:100%;aspect-ratio:auto}
+.galleryStage .photo img{object-fit:contain;background:#f7f4ed}
+.slideCounter{position:absolute;bottom:.6rem;right:.6rem;background:#222b;color:white;font-size:.72rem;padding:.2rem .65rem;border-radius:12px;pointer-events:none}
+.galleryTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:.5rem;background:#fff;border-bottom:1px solid var(--line)}
+.galleryTabs button{display:grid;justify-items:center;align-content:center;gap:.3rem;min-height:62px;padding:.4rem .15rem;border:1px solid #e2e2e2;background:#fafafa;color:#555;font:500 .68rem/1.2 system-ui,sans-serif;text-align:center}
+.galleryTabs button[aria-pressed=true]{border-color:var(--sale);color:var(--sale);background:#fff5f1}
+.galleryTabs .thumb{height:26px;width:26px}
+.editorialSlide{height:100%;display:flex;flex-direction:column;justify-content:center;gap:.6rem;padding:clamp(1rem,4vw,2.4rem);overflow-y:auto;background:#f5f2e9;color:#263c2b}
+.editorialSlide h2{font:700 clamp(1.15rem,3vw,1.9rem)/1.25 system-ui,sans-serif;margin:0}
+.editorialSlide p{font-size:clamp(.78rem,1.7vw,.95rem);white-space:pre-line;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.editorialSlide>strong{color:#36694c}
+.galleryKicker{font-weight:750;font-size:.7rem;letter-spacing:.1em}
+.slideProduct{display:flex;align-items:center;gap:.6rem;font-size:.9rem}
+.slideProduct .thumb{height:48px;width:48px}
+.archiveImage{margin:0;height:100%;position:relative}
+.archiveImage img{width:100%;height:100%;object-fit:cover;display:block}
+.archiveImage figcaption{position:absolute;inset:auto 0 0;background:#182c1fda;color:white;padding:.7rem 3.5rem .7rem .7rem;font-size:.7rem}
+.packValue{display:flex;flex-wrap:wrap;gap:.3rem .6rem;margin:.4rem 0;color:#555;font-size:.77rem}
+.packValue b{font-weight:600;color:#126b61}
+.teaChoice{display:grid;gap:.15rem}
+.teaChoice small{font-size:.67rem;color:var(--sale);font-weight:600}
+.shippingProgress{background:#eaf8f6;color:#126b61;padding:0 .65rem .5rem;margin-top:.65rem}
+.shippingProgress .offerBenefits{padding:.55rem 0 .4rem;margin:0}
+.progressTrack{height:5px;background:#cce5df;border-radius:8px;overflow:hidden}
+.progressTrack span{display:block;background:#08776e;height:100%;border-radius:8px}
+.progressLabels{display:flex;justify-content:space-between;font-size:.67rem;padding-top:.3rem}
+.shippingProgress>small{font-size:.7rem;display:block;padding:.25rem 0}
+.sectionNav{display:flex;justify-content:space-around;gap:.4rem;overflow-x:auto;white-space:nowrap;background:white;margin-top:8px;padding:.65rem .5rem;border-bottom:1px solid #eee}
+.sectionNav a{font-size:.8rem;color:#333;text-decoration:none;border-bottom:2px solid transparent;padding:.25rem}.sectionNav a:hover,.sectionNav a:focus-visible{border-color:var(--sale);color:var(--sale)}
+.tasteGuide{display:grid;gap:.6rem;margin:.85rem 0}
+.tasteGuide>div{display:flex;align-items:flex-start;gap:.6rem;padding:.65rem;background:#f4f5ef;color:#314733}
+.tasteGuide svg{flex:none;margin-top:.1rem}.tasteGuide span{display:grid;gap:.25rem}.tasteGuide b{font-size:.82rem}.tasteGuide small{font-size:.78rem;color:#555}
+.brewGuide{border-left:3px solid #08776e;padding:.6rem .8rem;margin:.85rem 0;background:#f5f8f5}
+.brewGuide h3{font-size:.85rem}.brewGuide p{margin:.4rem 0}
+@media(min-width:768px){.tasteGuide{grid-template-columns:repeat(3,minmax(0,1fr))}.galleryStage .editorialSlide{padding:2rem}}
