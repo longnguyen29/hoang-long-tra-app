@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { buildJourneyQueue, customerOrderHref, relativeDueLabel } from "@/lib/customer-journey";
+import { buildJourneyQueue, customerOrderHref, journeyWorkHref, relativeDueLabel } from "@/lib/customer-journey";
 import { readBlockedOrders } from "@/lib/blocked-orders";
 import { houseDateKey } from "@/lib/dashboard-calendar";
 import { dashboardTextError, FOCUS_TITLE_LIMIT } from "@/lib/dashboard-task-input";
@@ -135,11 +135,11 @@ function buildExceptions(snapshot, mode) {
     title: `${action.opportunity.business_name}: ${action.title}`,
     detail: [action.detail || "Cần xử lý bước tiếp theo", relativeDueLabel(action.dueAt)].filter((value, index, values) => values.indexOf(value) === index).join(" · "),
     appKey: "pipeline",
-    href: `/admin/pipeline?opportunity=${encodeURIComponent(action.opportunity.id)}`,
+    href: journeyWorkHref(action),
     level: action.priority === 1 ? "critical" : action.priority === 2 ? "attention" : "normal",
     rank: mode === "sales" ? .5 + (action.priority / 10) : 3.5 + (action.priority / 10),
   }));
-  add(!journeyQueue.length && Number(queue.pipeline_due) > 0, {
+  add(snapshot?.can_open_pipeline && !journeyQueue.length && Number(queue.pipeline_due) > 0, {
     id: "pipeline-due",
     title: `${queue.pipeline_due} cơ hội đã đến hạn theo đuổi`,
     detail: "Liên hệ hoặc đặt lại hành động tiếp theo để pipeline không đứng yên.",
@@ -148,7 +148,7 @@ function buildExceptions(snapshot, mode) {
     level: "attention",
     rank: mode === "sales" ? 1 : 4,
   });
-  add(Number(actions.quotes_expiring) > 0, {
+  add(snapshot?.can_open_pipeline && Number(actions.quotes_expiring) > 0, {
     id: "quotes-expiring",
     title: `${actions.quotes_expiring} báo giá sắp hết hạn`,
     detail: "Xác nhận phản hồi của khách trước khi báo giá mất hiệu lực.",
@@ -270,6 +270,7 @@ function buildMetrics(snapshot, mode) {
 
 export default function MorningDesk({ supabase, email, role, onLogout }) {
   const { partnerNetworkEnabled, allowedModules } = useStaffFeatures();
+  const canOpenPipeline = allowedModules === null || allowedModules.includes("pipeline");
   const [cycleRevision,setCycleRevision]=useState(0);
   const router = useRouter();
   const { locale } = useLocale();
@@ -337,7 +338,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
         partners: partnersResult.data || [],
         directoryLinks: linksResult.data || [],
       });
-      setSnapshot({ ...deskResult.data, blocked_orders: blockedResult.data, blocked_count: blockedResult.count, budget: budgetResult.data || {}, radar: radarResult.data || [], journey_queue: journeyQueue, carry_over: (carryResult.data || []).filter((item) => item.work_date < deskResult.data.today) });
+      setSnapshot({ ...deskResult.data, can_open_pipeline: canOpenPipeline, blocked_orders: blockedResult.data, blocked_count: blockedResult.count, budget: budgetResult.data || {}, radar: radarResult.data || [], journey_queue: canOpenPipeline ? journeyQueue : [], carry_over: (carryResult.data || []).filter((item) => item.work_date < deskResult.data.today) });
       if (budgetResult.error)
         setError("Bảng điều khiển đã tải, nhưng chưa đọc được ngân sách từ migration 0037.");
     }
@@ -345,7 +346,7 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
       setDataIncomplete(true);
       setError("Chưa tải được dữ liệu hôm nay. Kiểm tra kết nối rồi thử lại.");
     } finally { setLoading(false); }
-  }, [supabase, allowedModules]);
+  }, [supabase, allowedModules, canOpenPipeline]);
 
   const loadActivityExtras = useCallback(async () => {
     setActivityExtras(previous => ({ ...previous, loading: true }));
