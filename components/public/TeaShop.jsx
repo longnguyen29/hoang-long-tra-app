@@ -92,7 +92,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
 
   if (campaign) return <main className={styles.page} data-no-translate>
     <RetailPartnerBanner locale={locale}/>
-    <RetailCampaignLanding products={products} locale={locale} catalogStatus={catalogStatus}/>
+    <RetailCampaignLanding products={products} locale={locale} catalogStatus={catalogStatus} onOrder={receiveOrder}/>
     <ShopFooter vi={vi}/>
     <RetailCheckoutDrawer locale={locale} lines={lines} benefits={benefits} onOrder={receiveOrder}/>
   </main>;

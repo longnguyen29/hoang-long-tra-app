@@ -8,6 +8,7 @@ import { fromCatalogRow, fromVariantRow } from '@/lib/mappers';
 import { RETAIL_PRODUCT_FIELDS, RETAIL_VARIANT_FIELDS, retailOptions } from '@/lib/retail-catalog';
 import { RETAIL_CART_STORAGE_KEY, RETAIL_LEGACY_CART_STORAGE_KEY, RETAIL_CART_MAX, changeRetailQuantity, parseRetailCart, restoreRetailCart, reconcileRetailCart } from '@/lib/retail-cart';
 import { RETAIL_BUNDLES, addRetailBundleToCart } from '@/lib/retail-bundles';
+import { campaignSelection } from '@/lib/retail-campaign-selection';
 
 const Context = createContext(null);
 export function useRetailCart() { return useContext(Context); }
@@ -139,13 +140,26 @@ export default function RetailCartProvider({ children }) {
     return true;
   }, [options, catalogStatus, changeQuantity]);
 
-  const buyNow = useCallback((option, quantity = 1) => {
-    const current = options.find(item => item.key === option?.key);
-    if (catalogStatus !== 'ready' || !current?.orderable || !Number.isInteger(quantity) || quantity < 1 || quantity > RETAIL_CART_MAX || (current.stock != null && quantity > current.stock)) return false;
-    setDirectCheckout({ [current.key]: quantity });
+  const buySelection = useCallback(entries => {
+    if (catalogStatus !== 'ready') return false;
+    const resolved = campaignSelection(entries, options);
+    if (!resolved) return false;
+    setDirectCheckout(resolved.cart);
     openCheckout();
     return true;
   }, [options, catalogStatus, openCheckout]);
+
+  const addSelection = useCallback(entries => {
+    if (catalogStatus !== 'ready' || !hydrated) return false;
+    const resolved = campaignSelection(entries, options, cartRef.current);
+    if (!resolved) return false;
+    const next = {...cartRef.current};
+    for (const [key, qty] of Object.entries(resolved.cart)) next[key] = (next[key] || 0) + qty;
+    setCart(next);
+    return true;
+  }, [options, catalogStatus, hydrated, setCart]);
+
+  const buyNow = useCallback((option, quantity = 1) => buySelection([{key:option?.key,qty:quantity}]), [buySelection]);
 
   const addBundle = useCallback(bundleId => {
     const bundle = RETAIL_BUNDLES.find(item => item.id === bundleId);
@@ -157,7 +171,7 @@ export default function RetailCartProvider({ children }) {
     return { ok: true, reason: null };
   }, [catalogStatus, hydrated, products, setCart]);
 
-  const value = { retailPartner, partnerCandidate, referralStatus, clearRetailPartner, confirmRetailPartner, cart, products, vendors, catalogStatus, cartOpen, setCartOpen, checkoutRequested, openCheckout, directCheckout, buyNow, cartAdjusted,
+  const value = { retailPartner, partnerCandidate, referralStatus, clearRetailPartner, confirmRetailPartner, cart, products, vendors, catalogStatus, cartOpen, setCartOpen, checkoutRequested, openCheckout, directCheckout, buyNow, buySelection, addSelection, cartAdjusted,
     clearCart: () => { setCart({}); setCartAdjusted(false); }, openCart: () => setCartOpen(true), changeQuantity, addOption, addBundle };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
