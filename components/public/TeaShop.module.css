@@ -533,3 +533,17 @@
 .drawer .provinceList button{display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid #eee;background:white;padding:.9rem .5rem;text-align:left;font:inherit;font-size:.9rem}
 .drawer .provinceList button svg{color:var(--purchase-accent)}
 .drawerFooter .fullAction{grid-column:1/-1}
+
+/* Embedded campaign checkout uses the same order validation and controls as
+   the standard drawer, with no modal focus trap or fixed-height scrolling. */
+.inlineCheckout{width:100%;min-width:0}
+.embeddedDrawer{height:auto;width:100%;max-width:none;box-shadow:none;overflow:visible}
+.embeddedDrawer .drawerHead{display:block;padding:1rem;background:#c94325;color:#fff;border:0}
+.embeddedDrawer .drawerHead h2{font:700 1.1rem/1.3 var(--font-body);letter-spacing:.025em}
+.embeddedDrawer .drawerBody{overflow:visible;flex:none}
+.embeddedDrawer .checkoutSection:first-child{border-image:none;border:0}
+.embeddedDrawer .drawerFooter{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,48%);padding:1rem}
+.embeddedDrawer .drawerFooter .submit{min-height:3rem}
+.embeddedDrawer .checkoutSection label:not(.consent){gap:.3rem}
+.embeddedDrawer .checkout input:not([type=radio]):not([type=checkbox]),.embeddedDrawer .checkout select{min-height:44px}
+@media(min-width:768px){.embeddedDrawer .checkout{grid-template-columns:1fr 1fr;align-items:start;gap:8px}.embeddedDrawer .checkoutSection:last-child{grid-column:2;grid-row:2}.embeddedDrawer .payment{grid-column:1;grid-row:2}.embeddedDrawer .drawerFooter{grid-template-columns:1fr 1fr}}
