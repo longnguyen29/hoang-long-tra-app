@@ -83,7 +83,7 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
   const visible=filter==="all"?ordered:ordered.filter(p=>retailProductFacts(p,locale).groupId===filter);
   function purchase(direct){
     if(direct&&!canBuy||!direct&&!canAdd)return;
-    if(direct){document.getElementById("campaign-order")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    if(direct){const order=document.getElementById("campaign-order");order?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return;}
     const ok=addSelection(entries);
     setFeedback(ok?(vi?"Đã thêm vào giỏ hàng.":"Added to cart."):vi?"Không thể đặt quy cách này. Kiểm tra lại số lượng.":"This pack is unavailable. Check quantity.");
   }
@@ -99,6 +99,7 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
         <div className={styles.photoCaption}><span>{facts.groupLabel}</span><span>{vi?"Trà Hoàng Long":"Hoang Long Tea"}</span></div>
       </div>
       <div className={styles.purchase}>
+        <div className={styles.dealStrip}><b>{vi?"ƯU ĐÃI MUA TRÀ TRỰC TIẾP":"DIRECT TEA OFFER"}</b><span>{vi?"Chọn trà theo gu":"Mix your own teas"}</span></div>
         <div className={styles.priceRow}><strong>{money(active.price)}</strong><span>/ {packLabel(active,locale)}</span>{stock&&<small>{stock.label}</small>}</div>
         <h1>{facts.name}</h1>
         {notes.length>0&&<p className={styles.notes}>{notes.slice(0,3).join(" · ")}</p>}
@@ -118,12 +119,14 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
         <section className={styles.offerSection}><h2>{vi?"Chọn gói mua":"Choose your offer"}</h2>
           <button type="button" className={styles.offerCard} aria-pressed={offer==="single"} onClick={()=>{setOffer("single");setFeedback("");}}><span className={styles.radioMark}/><span><b>{vi?"Mua lẻ":"Single tea"}</b><small>{vi?"Chọn số lượng theo nhu cầu":"Choose your quantity"}</small></span><strong>{money(singlePreview.total)}</strong></button>
           <button type="button" className={styles.offerCard} aria-pressed={offer==="mix"} onClick={()=>{setOffer("mix");setFeedback("");}}><span className={styles.radioMark}/><span><b>{vi?"Combo 3 gói · Tự chọn":"Choose any 3 packs"}</b><small>{vi?"Đổi từng loại trà và quy cách":"Mix teas and pack sizes"}</small></span><strong>{mixBenefits?money(mixBenefits.total):"—"}</strong></button>
-          {offer==="mix"&&<div className={styles.mixRows}>{mix.map((key,i)=><label key={i}><span>{(vi?"Gói ":"Pack ")+(i+1)}</span><select value={key} onChange={event=>{setMixKeys(mix.map((k,j)=>i===j?event.target.value:k));setFeedback("");}}>{allOptions.map(o=><option key={o.key} value={o.key}>{retailProductFacts(o.product,locale).name} · {packLabel(o,locale)} · {money(o.price)}</option>)}</select></label>)}</div>}
+          {offer==="mix"&&<div className={styles.mixRows}>{mix.map((key,i)=><label key={i}><span>{(vi?"Gói ":"Pack ")+(i+1)}</span><select aria-label={(vi?"Gói ":"Pack ")+(i+1)} value={key} onChange={event=>{setMixKeys(mix.map((k,j)=>i===j?event.target.value:k));setFeedback("");}}>{allOptions.map(o=><option key={o.key} value={o.key}>{retailProductFacts(o.product,locale).name} · {packLabel(o,locale)} · {money(o.price)}</option>)}</select></label>)}</div>}
           {!canBuy&&<p role="alert">{vi?"Combo vượt tồn kho hiện tại. Hãy đổi quy cách hoặc loại trà.":"Selection exceeds available stock. Choose another pack."}</p>}
         </section>
         {offer==="single"&&<div className={styles.quantity}><b>{vi?"Số lượng":"Quantity"}</b><div><button type="button" aria-label={vi?"Giảm số lượng":"Decrease quantity"} disabled={quantity<=1} onClick={()=>setQty(quantity-1)}><Minus size={16}/></button><output>{quantity}</output><button type="button" aria-label={vi?"Tăng số lượng":"Increase quantity"} disabled={quantity>=max} onClick={()=>setQty(quantity+1)}><Plus size={16}/></button></div></div>}
         {canBuy&&<div className={styles.offerBenefits}><Truck size={18}/><span>{benefits.freeShippingEligible?(vi?"Đủ điều kiện miễn phí giao tiêu chuẩn":"Eligible for free standard delivery"):(vi?"Thêm "+Number(benefits.toFreeShippingKg.toFixed(3))+" kg trà để đạt miễn phí giao tiêu chuẩn":Number(benefits.toFreeShippingKg.toFixed(3))+" kg more for free standard delivery")}</span></div>}
         <div className={styles.total}><span>{vi?"Tổng tiền hàng":"Merchandise subtotal"}</span><strong>{canBuy?money(benefits.total):"—"}</strong></div>
+        {canBuy&&benefits.discount>0&&<p className={styles.saving}>{vi?"Giảm giá theo lượng trà: ":"Volume discount: "}{money(benefits.discount)}</p>}
+        {offer==="mix"&&canBuy&&<p className={styles.saving}>{vi?"Trung bình mỗi gói: ":"Average per pack: "}{money(benefits.total/totalPacks)}</p>}
         <div className={styles.actions}><a href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" aria-label={vi?"Chat tư vấn":"Chat"}><MessageCircle size={21}/><small>Chat</small></a><button type="button" disabled={!canAdd} onClick={()=>purchase(false)}>{vi?"Thêm vào giỏ":"Add to cart"}</button><button type="button" disabled={!canBuy} onClick={()=>purchase(true)}>{vi?"Mua ngay":"Buy now"}<small>{canBuy?money(benefits.total):"—"}</small></button></div>
         {feedback&&<p role="status" className={styles.feedback}>{feedback} <button type="button" onClick={openCart}>{vi?"Xem giỏ":"View cart"}</button></p>}
         <p className={styles.disclaimer}>{vi?"Mua ngay chuyển đến form đặt hàng với các gói đã chọn. Phí giao và phương thức thanh toán được xác nhận trước khi trả tiền.":"Buy now moves to the order form with your selected packs. Delivery charges and payment method are confirmed before payment."}</p>
