@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X, MapPin, ChevronRight } from "lucide-react";
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { retailOptions } from "@/lib/retail-catalog";
@@ -81,6 +81,8 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
   const [customer, setCustomer] = useState(emptyCustomer);
   const [addressMode, setAddressMode] = useState(vi ? "structured" : "manual");
   const [addressDraft, setAddressDraft] = useState(emptyAddress);
+  const [addressSnapshot, setAddressSnapshot] = useState(null);
+  const [provinceQuery, setProvinceQuery] = useState("");
   const address = addressMode === "structured" ? formatRetailAddress(addressDraft) : customer.address.trim();
   const updateAddress = (key, value) => setAddressDraft(current => ({ ...current, [key]: value }));
   const [partnerConsent, setPartnerConsent] = useState(false);
@@ -96,7 +98,34 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
   const errorRef = useRef(null);
   const titleView = useRef("cart");
   const canCheckout = catalogStatus === "ready" && lines.length > 0;
+  const editingAddress = canCheckout && ["address", "province"].includes(view);
   const checkingOut = canCheckout && view === "delivery";
+  const addressReady = Boolean(customer.name.trim() && validRetailContact(customer.contact) && address);
+  function editAddress() {
+    setAddressSnapshot({ customer, addressDraft, addressMode });
+    setView("address");
+    setError("");
+  }
+  function cancelAddress() {
+    if (addressSnapshot) {
+      setCustomer(addressSnapshot.customer);
+      setAddressDraft(addressSnapshot.addressDraft);
+      setAddressMode(addressSnapshot.addressMode);
+    }
+    setAddressSnapshot(null);
+    setView("delivery");
+    setError("");
+  }
+  function saveAddress(event) {
+    event.preventDefault();
+    if (!addressReady) {
+      setError(vi ? "Kiểm tra họ tên, số điện thoại hoặc email và địa chỉ nhận hàng." : "Check the recipient name, contact and delivery address.");
+      return;
+    }
+    setAddressSnapshot(null);
+    setView("delivery");
+    setError("");
+  }
   const referralReady = !partnerCandidate && !["loading", "unavailable", "choice"].includes(referralStatus) && (!retailPartner || partnerConsent);
 
   function close() {
@@ -106,7 +135,13 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
       setView("cart");
     }
   }
-  useDialogFocus(dialog, cartOpen, close);
+  function goBack() {
+    if (view === "province") setView("address");
+    else if (view === "address") cancelAddress();
+    else if (checkingOut && !direct) setView("cart");
+    else close();
+  }
+  useDialogFocus(dialog, cartOpen, goBack);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -138,7 +173,8 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
   async function submit(event) {
     event.preventDefault();
     if (inFlight.current || !canCheckout) return;
-    if (!referralReady || !customer.consent || !customer.name.trim() || !customer.contact.trim() || !address) {
+    if (!addressReady) { editAddress(); return; }
+    if (!referralReady || !customer.consent) {
       setError(vi ? "Kiểm tra thông tin giao hàng và các lựa chọn đồng ý rồi thử lại." : "Check the delivery details and consent before placing your order.");
       return;
     }
@@ -191,10 +227,10 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
   ];
   const blockedReferral = !retailPartner && !referralReady;
   return <div className={styles.overlay} onClick={event => { if (event.target === event.currentTarget) close(); }}>
-    <aside ref={dialog} tabIndex={-1} className={styles.drawer} data-checkout={checkingOut} role="dialog" aria-modal="true" aria-labelledby={headingId}>
+    <aside ref={dialog} tabIndex={-1} className={styles.drawer} data-checkout={checkingOut || editingAddress} role="dialog" aria-modal="true" aria-labelledby={headingId}>
       <header className={styles.drawerHead}>
-        {checkingOut && <button type="button" disabled={sending} onClick={() => direct ? close() : setView("cart")} aria-label={vi ? "Quay lại giỏ hàng" : "Back to cart"}><ArrowLeft size={20} aria-hidden="true" /></button>}
-        <h2 id={headingId} ref={title} tabIndex={-1}>{checkingOut ? (vi ? "Thanh toán" : "Checkout") : (vi ? "Giỏ hàng" : "Cart")}</h2>
+        {(checkingOut || editingAddress) && <button type="button" disabled={sending} onClick={goBack} aria-label={vi ? "Quay lại" : "Back"}><ArrowLeft size={20} aria-hidden="true" /></button>}
+        <h2 id={headingId} ref={title} tabIndex={-1}>{view === "province" ? (vi ? "Chọn tỉnh / thành phố" : "Select province") : view === "address" ? (vi ? "Địa chỉ nhận hàng" : "Delivery address") : checkingOut ? (vi ? "Thanh toán" : "Checkout") : (vi ? "Giỏ hàng" : "Cart")}</h2>
         <button type="button" disabled={sending} onClick={close} aria-label={vi ? "Đóng giỏ hàng" : "Close cart"}><X size={20} aria-hidden="true" /></button>
       </header>
       <div ref={body} className={styles.drawerBody}>
@@ -202,11 +238,12 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
         {catalogStatus === "error" ? <div className={styles.empty} role="alert"><p>{vi ? "Chưa kiểm tra được giỏ hàng." : "We couldn’t check your cart."}</p><button type="button" onClick={() => window.location.reload()}>{vi ? "Tải lại trang" : "Reload page"}</button></div>
           : catalogStatus !== "ready" ? <p role="status">{vi ? "Đang kiểm tra giỏ hàng…" : "Checking your cart…"}</p>
           : !(direct ? lines.length : cartLines.length) ? <div className={styles.empty}><ShoppingBag size={28} aria-hidden="true" /><b>{vi ? "Giỏ hàng đang trống" : "Your cart is empty"}</b><button type="button" onClick={close}>{vi ? "Tiếp tục chọn trà" : "Continue shopping"}</button></div>
-          : checkingOut ? <form id={formId} className={styles.checkout} onSubmit={submit}>
-            <section className={styles.checkoutSection}>
-              <h3 className={styles.sectionTitle}><span aria-hidden="true">⌖</span>{vi ? "Địa chỉ nhận hàng" : "Delivery address"}</h3>
+          : view === "province" ? <section className={styles.provinceList}>
+            <input aria-label={vi ? "Tìm tỉnh / thành phố" : "Search province"} placeholder={vi ? "Tìm kiếm" : "Search"} value={provinceQuery} onChange={event => setProvinceQuery(event.target.value)}/>
+            {VIETNAM_PROVINCES.filter(name => name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase().includes(provinceQuery.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase())).map(name => <button type="button" key={name} onClick={() => { setAddressDraft(current => ({ ...current, province:name, ward:current.province === name ? current.ward : "" })); setView("address"); }}>{name}{addressDraft.province === name && <Check size={18}/>}</button>)}
+          </section> : view === "address" ? <form id={formId} className={styles.checkout} onSubmit={saveAddress}><section className={styles.checkoutSection}>
               <label>{vi ? "Họ tên người nhận" : "Recipient name"}<input required maxLength={180} autoComplete="shipping name" value={customer.name} onChange={event => setField("name", event.target.value)} /></label>
-              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode={customer.contact.includes("@") ? "email" : "text"} autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
+              <label>{vi ? "Số điện thoại hoặc email" : "Phone or email"}<input required maxLength={240} inputMode="tel" autoComplete="section-delivery tel" autoCapitalize="none" placeholder={vi ? "Số điện thoại để giao hàng (ưu tiên)" : "Phone for delivery (preferred)"} value={customer.contact} onChange={event => setField("contact", event.target.value)} /></label>
               <div className={styles.addressMode}>
                 <b>{vi ? "Địa chỉ giao hàng" : "Delivery address"}</b>
                 <button type="button" className={styles.textButton} onClick={() => {
@@ -222,16 +259,17 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
                 }} disabled={addressMode === "manual" && Boolean(customer.address.trim())}>{addressMode === "structured" ? (vi ? "Nhập địa chỉ cũ hoặc tự nhập" : "Enter address manually") : (vi ? "Chọn tỉnh/thành" : "Select a Vietnamese province")}</button>
               </div>
               {addressMode === "structured" ? <>
-                <label>{vi ? "Tỉnh / Thành phố" : "Province / city"}
-                  <select required autoComplete="shipping address-level1" value={addressDraft.province} onChange={event => updateAddress("province", event.target.value)}>
-                    <option value="">{vi ? "Chọn tỉnh/thành" : "Choose province"}</option>
-                    {VIETNAM_PROVINCES.map(name => <option key={name} value={name}>{name}</option>)}
-                  </select>
-                </label>
+                <button type="button" className={styles.addressLink} onClick={() => { setProvinceQuery(""); setView("province"); }}><span>{vi ? "Tỉnh / Thành phố" : "Province / city"}</span><b>{addressDraft.province || (vi ? "Chọn" : "Select")}</b><ChevronRight size={18}/></button>
                 <label>{vi ? "Xã / Phường / Đặc khu" : "Ward / commune"}<input required maxLength={180} autoComplete="shipping address-level2" value={addressDraft.ward} onChange={event => updateAddress("ward", event.target.value)} placeholder={vi ? "Tên xã, phường hoặc đặc khu" : "Ward or commune name"} /></label>
                 <label>{vi ? "Số nhà, đường, thôn/xóm" : "Street / house number"}<textarea required rows={2} maxLength={600} autoComplete="shipping street-address" value={addressDraft.street} onChange={event => updateAddress("street", event.target.value)} /></label>
                 <details className={styles.optionalFields}><summary>{vi ? "Bổ sung địa chỉ cũ (nếu cần)" : "Add former address (optional)"}</summary><label>{vi ? "Địa chỉ cũ" : "Former address"}<input maxLength={180} value={addressDraft.legacy} onChange={event => updateAddress("legacy", event.target.value)} placeholder={vi ? "Tên xã, huyện, tỉnh cũ" : "Former locality"} /></label></details>
               </> : <label>{vi ? "Địa chỉ đầy đủ" : "Full address"}<textarea required rows={3} maxLength={1000} autoComplete="shipping street-address" placeholder={vi ? "Số nhà, đường/thôn, xã/phường, huyện cũ (nếu có), tỉnh/thành" : "Street, locality, province and country"} value={customer.address} onChange={event => setField("address", event.target.value)} /></label>}
+
+            {error && <p role="alert" className={styles.error}>{error}</p>}
+          </section></form> : checkingOut ? <form id={formId} className={styles.checkout} onSubmit={submit}>
+            <section className={styles.checkoutSection}>
+              <h3 className={styles.sectionTitle}><span aria-hidden="true">⌖</span>{vi ? "Địa chỉ nhận hàng" : "Delivery address"}</h3>
+              <button type="button" className={styles.addressSummary} onClick={editAddress}><MapPin size={22} aria-hidden="true"/><span>{addressReady ? <><b>{customer.name} <small>{customer.contact}</small></b><span>{address}</span></> : <><b>{vi ? "Thêm địa chỉ nhận hàng" : "Add delivery address"}</b><small>{vi ? "Họ tên, số điện thoại và địa chỉ" : "Name, contact and address"}</small></>}</span><ChevronRight size={19} aria-hidden="true"/></button>
               <p className={styles.addressHint}>{vi ? "Hoàng Long sẽ xác nhận địa chỉ, phương thức giao và phí vận chuyển trước khi thanh toán." : "Hoàng Long confirms your address, delivery method and costs before payment."}</p>
             </section>
             <section className={styles.checkoutSection}>
@@ -288,10 +326,12 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines, onOrder
           </>}
       </div>
       {(direct ? canCheckout : catalogStatus === "ready" && cartLines.length > 0) && <footer className={styles.drawerFooter}>
+        {view === "address" ? <button className={`${styles.submit} ${styles.fullAction}`} type="submit" form={formId}>{vi ? "Hoàn thành" : "Save address"}</button> : view === "province" ? <button type="button" className={`${styles.submit} ${styles.fullAction}`} onClick={() => setView("address")}>{vi ? "Quay lại địa chỉ" : "Back to address"}</button> : <>
         <div className={styles.total} aria-live="polite"><span>{vi ? "Tạm tính" : "Estimated total"}</span><b>{money(benefits.total)}</b></div>
         {checkingOut
           ? <button key="submit" className={styles.submit} type="submit" form={formId} disabled={sending}>{sending ? (vi ? "Đang gửi đơn…" : "Placing order…") : (vi ? "Đặt hàng" : "Place order")}<ArrowRight size={17} aria-hidden="true" /></button>
           : <button key="continue" className={styles.submit} type="button" disabled={!canCheckout} onClick={event => { event.preventDefault(); setView("delivery"); }}>{vi ? `Mua hàng (${selectedCount})` : `Buy (${selectedCount})`}<ArrowRight size={17} aria-hidden="true" /></button>}
+        </>}
       </footer>}
     </aside>
   </div>;
