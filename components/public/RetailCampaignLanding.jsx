@@ -37,6 +37,7 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
   const [qty,setQty]=useState(1);
   const [feedback,setFeedback]=useState("");
   const [filter,setFilter]=useState("all");
+  const [orderVisible,setOrderVisible]=useState(false);
   const [offer,setOffer]=useState("single");
   const [mixKeys,setMixKeys]=useState([]);
   const sellable=products.filter(p=>retailOptions(p).some(o=>o.orderable));
@@ -51,6 +52,14 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
     const read=()=>{setRequested(new URLSearchParams(window.location.search).get("tea")||"");setPackKey("");setQty(1);setFeedback("");setFilter("all");setOffer("single");setMixKeys([]);};
     read(); window.addEventListener("popstate",read);return()=>window.removeEventListener("popstate",read);
   },[]);
+  useEffect(()=>{
+    if(catalogStatus!=="ready" || !selected) return;
+    const order=document.getElementById("campaign-order");
+    if(!order) return;
+    const observer=new IntersectionObserver(([entry])=>setOrderVisible(entry.isIntersecting),{rootMargin:"0px 0px -64px 0px"});
+    observer.observe(order);
+    return()=>observer.disconnect();
+  },[catalogStatus,Boolean(selected)]);
   function choose(id){
     setRequested(id);setPackKey("");setQty(1);setFeedback("");setOffer("single");setMixKeys([]);
     const url=new URL(window.location.href);
@@ -127,7 +136,7 @@ export default function RetailCampaignLanding({products,locale,catalogStatus,onO
         <div className={styles.total}><span>{vi?"Tổng tiền hàng":"Merchandise subtotal"}</span><strong>{canBuy?money(benefits.total):"—"}</strong></div>
         {canBuy&&benefits.discount>0&&<p className={styles.saving}>{vi?"Giảm giá theo lượng trà: ":"Volume discount: "}{money(benefits.discount)}</p>}
         {offer==="mix"&&canBuy&&<p className={styles.saving}>{vi?"Trung bình mỗi gói: ":"Average per pack: "}{money(benefits.total/totalPacks)}</p>}
-        <div className={styles.actions}><a href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" aria-label={vi?"Chat tư vấn":"Chat"}><MessageCircle size={21}/><small>Chat</small></a><button type="button" disabled={!canAdd} onClick={()=>purchase(false)}>{vi?"Thêm vào giỏ":"Add to cart"}</button><button type="button" disabled={!canBuy} onClick={()=>purchase(true)}>{vi?"Mua ngay":"Buy now"}<small>{canBuy?money(benefits.total):"—"}</small></button></div>
+        <div className={styles.actions} data-order-visible={orderVisible}><a href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" aria-label={vi?"Chat tư vấn":"Chat"}><MessageCircle size={21}/><small>Chat</small></a><button type="button" disabled={!canAdd} onClick={()=>purchase(false)}>{vi?"Thêm vào giỏ":"Add to cart"}</button><button type="button" disabled={!canBuy} onClick={()=>purchase(true)}>{vi?"Mua ngay":"Buy now"}<small>{canBuy?money(benefits.total):"—"}</small></button></div>
         {feedback&&<p role="status" className={styles.feedback}>{feedback} <button type="button" onClick={openCart}>{vi?"Xem giỏ":"View cart"}</button></p>}
         <p className={styles.disclaimer}>{vi?"Mua ngay chuyển đến form đặt hàng với các gói đã chọn. Phí giao và phương thức thanh toán được xác nhận trước khi trả tiền.":"Buy now moves to the order form with your selected packs. Delivery charges and payment method are confirmed before payment."}</p>
       </div>
