@@ -112,3 +112,12 @@ Remaining manual behavior checks:
 - Staff access permitted, non-staff/anonymous review writes denied, direct
   authenticated table writes denied. Catalog/RLS/grants and migration execution
   are verified; identity-specific calls and real writes remain untested.
+
+### 2026-12-01 · Bàn làm việc
+
+- CRM mở bản nháp đặt lại trực tiếp từ đơn gần nhất trong lịch sử khách.
+- Hôm nay hiển thị khách và lý do bị vướng, mở đúng đơn trong sổ đơn hàng.
+  Ưu tiên đơn có thời điểm ghi nhận vướng sớm nhất khi cùng mức khẩn.
+  Ô số liệu đếm toàn bộ đơn đang bị chặn. Danh sách ưu tiên hiển thị tối đa tám việc.
+- Khi giai đoạn hoặc trạng thái đã hoàn tất, đơn rời cảnh báo giao hàng. Lịch sử
+  và nhắc thanh toán tiếp tục theo quy tắc riêng.
