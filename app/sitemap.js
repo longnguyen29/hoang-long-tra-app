@@ -4,6 +4,8 @@ import { retailProductHref } from '@/lib/retail-catalog';
 
 import { INTERNATIONAL_LOCALES, INTERNATIONAL_SECTIONS, localPath } from '@/lib/international-site';
 
+import { guides, guideBase } from '@/lib/tea-search-guides';
+
 export const revalidate = 3600;
 export default async function sitemap() {
   const base = "https://www.hoanglongtra.com";
@@ -13,6 +15,8 @@ export default async function sitemap() {
     if (!error) teas = (data || []).filter(product => product.kind !== 'goods' && product.line !== 'sample');
   } catch { /* Core pages remain discoverable if the catalogue is temporarily unavailable. */ }
   return [
+    { url: guideBase, changeFrequency: 'monthly', priority: 0.8 },
+    ...guides.map(g => ({url: `${guideBase}/${g.slug}`, changeFrequency: 'monthly', priority: 0.7})),
     { url: base, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/cho-quan`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/meet`, changeFrequency: "monthly", priority: 0.5 },
