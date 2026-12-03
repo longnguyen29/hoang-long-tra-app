@@ -12,45 +12,45 @@ import PublicSiteHeader from "./PublicSiteHeader";
 
 const COPY = {
   "vi": {
-    "back": "Nhà Hoàng Long",
+    "back": "Trà Hoàng Long",
     "switcher": "EN",
-    "eyebrow": "Nền tảng gia đình làm trà · từ 1995",
-    "title": "Từ kinh nghiệm làm trà đến giá trị thương mại.",
-    "intro": "Một sản phẩm trà mang theo đặc tính của vùng đất, cách người làm xử lý nguyên liệu và lựa chọn của thị trường. Hoàng Long phát triển từ kinh nghiệm làm trà của gia đình, với mong muốn đưa những yếu tố ấy vào một mối liên kết bền vững hơn.",
-    "chapter": "Giữ bản sắc. Phát triển cách làm.",
+    "eyebrow": "Shan Tuyết Hà Giang · Nghề trà từ năm 1995",
+    "title": "Shan Tuyết Hà Giang. Từ di sản đến tương lai.",
+    "intro": "Giữa những vùng núi cao Hà Giang, cây trà Shan Tuyết gắn với cảnh quan, sinh kế và tri thức bản địa. Hoàng Long tiếp nối nghề trà qua các thế hệ, hướng đến gìn giữ giá trị vùng nguyên liệu và đóng góp vào sự phát triển của ngành trà Việt Nam.",
+    "chapter": "Gìn giữ nguồn cội. Đổi mới để phát triển.",
     "body": [
-      "Kinh nghiệm gia đình từ năm 1995 là điểm khởi đầu của câu chuyện Hoàng Long. Hiểu một loại trà cần nhiều hơn tên vùng: còn có thời điểm thu hái, chất lượng nguyên liệu và cách xử lý lá. Những khác biệt ấy cần được nhìn nhận khi chọn trà cho thưởng thức, pha chế hay phân phối.",
-      "Nguồn nguyên liệu từ Hà Giang và Tây Bắc là nền tảng để Nhà phát triển các hướng sản phẩm. Công việc của Hoàng Long là kết nối việc lựa chọn nguyên liệu với chế biến tại Tân Lập, thử mẫu và yêu cầu thực tế của người mua. Nguồn gốc của từng sản phẩm được làm rõ khi chọn mẫu và xây dựng đơn hàng.",
-      "Kinh nghiệm làm trà được tiếp nối cùng kỹ thuật chế biến, trong đó có hướng ứng dụng công nghệ hấp. Mục đích là tìm cách xử lý phù hợp với lá trà và sản phẩm mong muốn. Không có một phương pháp duy nhất cho mọi dòng trà; ngoại hình, hương, vị và hiệu quả pha phải được đánh giá cùng nhau.",
-      "Khi một loại trà bước vào thương mại, câu chuyện xuất xứ cần đi cùng tiêu chuẩn sản phẩm, quy cách, kế hoạch sản lượng và trách nhiệm thực hiện. Đó là hướng Hoàng Long theo đuổi: giữ lại giá trị của nơi làm ra trà, đồng thời giúp đối tác có cơ sở cụ thể để lựa chọn, thử nghiệm và phát triển thị trường."
+      "Từ năm 1995, gia đình Hoàng Long tích lũy kinh nghiệm làm trà qua từng mùa vụ. Với chúng tôi, Shan Tuyết không chỉ là nguyên liệu sản xuất mà còn là một phần bản sắc của vùng cao. Gìn giữ bản sắc ấy bắt đầu từ sự tôn trọng cây trà, người làm trà và đặc tính từng nguồn nguyên liệu.",
+      "Tại cơ sở chế biến ở Tân Lập, Hoàng Long kết nối nguồn nguyên liệu vùng cao với năng lực sản xuất và nhu cầu thị trường. Chúng tôi hướng đến phát triển chuỗi giá trị có trách nhiệm, trong đó nguồn gốc và phẩm cấp được xác định theo từng sản phẩm và lô hàng, không đồng nhất xuất xứ của toàn bộ danh mục.",
+      "Tri thức truyền thống cần được tiếp nối bằng khoa học và công nghệ. Hoàng Long phát triển kỹ thuật chế biến, trong đó có ứng dụng công nghệ hấp, đồng thời chú trọng đánh giá cảm quan, chuẩn hóa sản phẩm và hoàn thiện phương pháp quản trị chất lượng.",
+      "Tầm nhìn của Hoàng Long là góp phần đưa trà Việt Nam trở thành một ngành hàng có giá trị cao, có bản sắc và năng lực cạnh tranh quốc tế. Chúng tôi mong muốn mở rộng hợp tác với cơ quan quản lý, tổ chức nghiên cứu, cộng đồng sản xuất và doanh nghiệp trên nền tảng minh bạch, trách nhiệm và phát triển dài hạn."
     ],
     "people": "Người làm trà & vùng nguyên liệu",
     "archive": "Ghi chép về trà & cách làm",
-    "empty": "Những ghi chép của Nhà đang được chuẩn bị.",
+    "empty": "Những ghi chép về nghề trà đang được chuẩn bị.",
     "read": "Đọc ghi chép",
     "close": "Trở lại ghi chép",
-    "closing": "Đưa bản sắc nguồn trà vào một hướng phát triển dài hạn.",
+    "closing": "Từ giá trị bản địa đến tầm vóc trà Việt Nam.",
     "tea": "Xem hồ sơ doanh nghiệp"
   },
   "en": {
-    "back": "House of Hoàng Long",
+    "back": "Trà Hoàng Long",
     "switcher": "VI",
-    "eyebrow": "A family tea-making foundation · since 1995",
-    "title": "Tea-making experience. Commercial purpose.",
-    "intro": "A tea carries the character of its origin, the choices made in processing and the expectations of its market. Hoàng Long draws on the family’s tea-making experience to build a closer connection between those elements.",
-    "chapter": "Preserve character. Develop the approach.",
+    "eyebrow": "Hà Giang Shan Tuyết · Family tea-making since 1995",
+    "title": "Hà Giang Shan Tuyết. From heritage to the future.",
+    "intro": "In the highlands of Hà Giang, Shan Tuyết tea is part of the landscape, local livelihoods and knowledge. Building on generations of family tea-making experience, Hoàng Long aims to preserve the value of these origins and contribute to the development of Vietnam’s tea industry.",
+    "chapter": "Preserve heritage. Advance through innovation.",
     "body": [
-      "The family’s experience in tea since 1995 is the starting point of the Hoàng Long story. Understanding a tea takes more than a place name: season, raw-material quality and leaf handling all matter. These differences inform selection for tea drinking, beverage preparation and distribution.",
-      "Raw materials from Hà Giang and Northwest Vietnam form the foundation of our product development. Hoàng Long connects raw-material selection with processing in Tân Lập, sampling and the buyer’s actual requirements. The origin relevant to each product is clarified during sample selection and order preparation.",
-      "Tea-making experience develops alongside processing methods, including the application of steam processing. The purpose is to match the method to the leaf and the intended product. No single process suits every tea; appearance, aroma, taste and brewing performance need to be evaluated together.",
-      "For a tea to work commercially, its origin story needs to be accompanied by product specifications, packing, volume planning and clear responsibilities. This is Hoàng Long’s direction: preserve the value of the tea’s source while giving partners a practical basis for selection, trials and market development."
+      "Since 1995, the Hoàng Long family has built its tea-making experience season by season. Shan Tuyết is more than a raw material: it is part of the identity of the highlands. Preserving that identity begins with respect for tea trees, tea makers and the distinct character of each origin.",
+      "At its processing facility in Tân Lập, Hoàng Long connects highland tea origins with production and market needs. Our aim is a responsible value chain, with origin and grade identified for each product and lot rather than assumed across the entire range.",
+      "Traditional knowledge is carried forward through science and technology. Hoàng Long develops processing methods, including steam processing, while placing emphasis on sensory evaluation, product specifications and quality management.",
+      "Our vision is to contribute to a Vietnamese tea industry with greater value, a distinctive identity and international competitiveness. We welcome cooperation with public institutions, research organisations, producer communities and businesses on the basis of transparency, responsibility and long-term development."
     ],
     "people": "People & tea origins",
     "archive": "Notes on tea & practice",
-    "empty": "The house record is being prepared.",
+    "empty": "Our tea-making records are being prepared.",
     "read": "Read the record",
     "close": "Return to the record",
-    "closing": "Bring the character of a tea origin into long-term development.",
+    "closing": "From local heritage to a stronger Vietnamese tea industry.",
     "tea": "Explore the company profile"
   }
 };
