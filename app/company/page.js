@@ -1,12 +1,12 @@
 import CompanyProfile from "@/components/public/CompanyProfile";
 
 export const metadata = {
-  title: "Hồ sơ sản phẩm xuất khẩu & doanh nghiệp | Hoàng Long",
-  description: "Hồng Trà Mật, Hồng Trà Khói, Xanh Mộc và Hoa Ngọc Lan. Hồ sơ bốn dòng trà chủ lực, quy cách PP/PE, cung ứng EXW Hà Giang và tài liệu Việt/Anh cho nhà nhập khẩu.",
+  title: "Hồ sơ doanh nghiệp & hợp tác phát triển | Trà Hoàng Long",
+  description: "Nguồn cội Shan Tuyết Hà Giang, năng lực sản xuất, hồ sơ doanh nghiệp và định hướng hợp tác nâng cao giá trị trà Việt Nam.",
   alternates: { canonical: "https://www.hoanglongtra.com/company", languages: { vi: "https://www.hoanglongtra.com/company", en: "https://www.hoanglongtra.com/en/company", ja: "https://www.hoanglongtra.com/ja/company", "zh-Hans": "https://www.hoanglongtra.com/zh/company", ru: "https://www.hoanglongtra.com/ru/company", "x-default": "https://www.hoanglongtra.com/company" } },
   openGraph: {
-    title: "Bốn dòng trà xuất khẩu chủ lực | Hoàng Long",
-    description: "Hồ sơ sản phẩm, mẫu chào hàng, quy cách xuất khẩu và điều kiện cung ứng. Tải tài liệu PDF Việt/Anh.",
+    title: "Hồ sơ doanh nghiệp & năng lực phát triển trà Việt | Trà Hoàng Long",
+    description: "Hồ sơ doanh nghiệp, nguồn nguyên liệu, năng lực sản xuất và định hướng hợp tác. Tài liệu PDF Việt/Anh.",
     url: "https://www.hoanglongtra.com/company",
     type: "website",
     locale: "vi_VN",
