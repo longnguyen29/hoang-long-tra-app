@@ -55,28 +55,28 @@ const COPY = {
     ]
   },
   "en": {
-    "hero": "Vietnamese tea. Hoàng Long export selection.",
-    "heroBody": "Honey-Note Black Tea, Smoky Black Tea, Shan Green Tea — Mộc and Magnolia-Scented Green Tea. Four core selections for importers, distributors and tea businesses.",
-    "profileCta": "Export products & company profile",
-    "cooperationCta": "Samples & quotations",
+    "hero": "From highland heritage to the future of Vietnamese tea.",
+    "heroBody": "Rooted in Hà Giang Shan Tuyết and family tea-making since 1995, Hoàng Long brings traditional knowledge together with modern processing to advance the value of Vietnamese tea.",
+    "profileCta": "Corporate profile & tea portfolio",
+    "cooperationCta": "Partnership enquiries",
     "season": "Four core tea selections.",
     "seasonBody": "Two black teas, one Shan green tea and a magnolia-scented green tea. Explore product profiles, supply formats and technical requirements for export orders.",
     "viewTea": "View product characteristics",
     "noTea": "The tea catalogue is being updated.",
-    "origin": "Tea origins and processing in Hà Giang.",
-    "originBody": "Hoàng Long builds on family tea-making experience since 1995. Our factory in Tân Lập, Hà Giang processes tea and prepares goods for commercial orders.",
+    "origin": "Hà Giang Shan Tuyết. The roots of our journey.",
+    "originBody": "Hoàng Long builds on family tea-making experience since 1995, with a processing facility in Tân Lập. Our ambition is to preserve the identity of highland tea while developing production, quality and market opportunities.",
     "originDetail": "Declared production capacity is 50–100 tonnes per month. The export selection centres on four core teas; grades, samples and supply schedules are selected to meet each order’s requirements.",
     "readStory": "Explore our company profile",
-    "twoWays": "For tea drinkers and trade partners",
+    "twoWays": "Vietnamese tea culture & international partnerships",
     "retailTitle": "Tea for home & gifting",
     "retailBody": "Discover teas through their flavour, origins and formats. Our retail shop serves individual tea drinkers, families and gifting, with its own prices and ordering options.",
     "shopNow": "Explore the tea shop",
     "wholesaleTitle": "Import & distribution",
     "wholesaleBody": "Discuss samples, grades, 20–30–35 kg PP/PE sacks, product specifications and supply dates. Quotations are on an EXW basis at our factory in Tân Lập, Hà Giang.",
     "wholesaleNow": "Request samples or a quotation",
-    "closing": "Hoàng Long · Vietnamese tea.",
+    "closing": "Trà Hoàng Long · Preserving heritage. Advancing Vietnamese tea.",
     "contact": "Hoàng Long office",
-    "capacityTitle": "Supply information.",
+    "capacityTitle": "Production & supply capabilities.",
     "capabilities": [
       [
         "Export selection",
@@ -149,7 +149,7 @@ export default function HouseHome() {
         </div>
         <figure className={styles.heroImage}>
           <img src="/landing/1.jpg" alt={lang === "vi" ? "Cây trà trong thư viện ảnh Hoàng Long" : "Tea tree from the Hoàng Long archive"} fetchPriority="high" />
-          <figcaption>{lang === "vi" ? "Nguồn trà · Nhà Hoàng Long" : "Tea origins · House of Hoang Long"}</figcaption>
+          <figcaption>{lang === "vi" ? "Nguồn trà · Trà Hoàng Long" : "Tea origins · Trà Hoàng Long"}</figcaption>
         </figure>
       </section>
 
