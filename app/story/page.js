@@ -1,12 +1,12 @@
 export const metadata = {
-  "title": "Câu chuyện Hoàng Long · Kinh nghiệm làm trà & định hướng phát triển",
-  "description": "Từ nền tảng gia đình làm trà từ năm 1995 đến chế biến tại Hà Giang và phát triển sản phẩm. Câu chuyện nguồn nguyên liệu, cách làm và định hướng thương mại của Hoàng Long.",
+  "title": "Shan Tuyết Hà Giang · Nguồn cội và tầm nhìn | Trà Hoàng Long",
+  "description": "Câu chuyện Shan Tuyết Hà Giang, nghề trà từ năm 1995, tri thức bản địa, đổi mới chế biến và tầm nhìn phát triển ngành trà Việt Nam.",
   "alternates": {
     "canonical": "https://www.hoanglongtra.com/story"
   },
   "openGraph": {
-    "title": "Câu chuyện Hoàng Long · Kinh nghiệm làm trà & định hướng phát triển",
-    "description": "Từ nền tảng gia đình làm trà từ năm 1995 đến chế biến tại Hà Giang và phát triển sản phẩm. Câu chuyện nguồn nguyên liệu, cách làm và định hướng thương mại của Hoàng Long.",
+    "title": "Shan Tuyết Hà Giang · Nguồn cội và tầm nhìn | Trà Hoàng Long",
+    "description": "Câu chuyện Shan Tuyết Hà Giang, nghề trà từ năm 1995, tri thức bản địa, đổi mới chế biến và tầm nhìn phát triển ngành trà Việt Nam.",
     "url": "https://www.hoanglongtra.com/story",
     "type": "website",
     "locale": "vi_VN"

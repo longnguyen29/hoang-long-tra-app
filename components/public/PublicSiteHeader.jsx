@@ -14,9 +14,9 @@ const GROUPS = [
     links: [
       { href: "/company", label: { vi: "Hồ sơ doanh nghiệp", en: "Company profile" } },
       { href: "/company#products", label: { vi: "Sản phẩm & hồ sơ xuất khẩu", en: "Export products & profiles" } },
-      { href: "/company#cooperation", label: { vi: "Đề xuất hợp tác", en: "Cooperation proposal" } },
+      { href: "/company#cooperation", label: { vi: "Định hướng hợp tác", en: "Partnership priorities" } },
       { href: "/company#documents", label: { vi: "Tài liệu giao thương", en: "Trade documents" } },
-      { href: "/story", label: { vi: "Nguồn trà & câu chuyện", en: "Tea origins & stories" } },
+      { href: "/story", label: { vi: "Shan Tuyết & nguồn cội", en: "Shan Tuyết & heritage" } },
       { href: "/company#contact", label: { vi: "Liên hệ hợp tác", en: "Cooperation contact" } },
     ],
   },
@@ -152,14 +152,14 @@ export default function PublicSiteHeader({ children }) {
         <Link
           href={hrefFor("/")}
           className={styles.brand}
-          aria-label={language === "vi" ? "House of Hoàng Long — Trang chủ" : "House of Hoàng Long — Home"}
+          aria-label={language === "vi" ? "Trà Hoàng Long — Trang chủ" : "Trà Hoàng Long — Home"}
           aria-current={pathname === "/" ? "page" : undefined}
           onClick={closeNavigation}
           translate="no"
         >
           <span className={styles.seal} aria-hidden="true">皇龍</span>
-          <span className={styles.brandFull}>House of Hoàng Long</span>
-          <span className={styles.brandShort}>Hoàng Long</span>
+          <span className={styles.brandFull}>Trà Hoàng Long</span>
+          <span className={styles.brandShort}>Trà Hoàng Long</span>
         </Link>
 
         <nav className={styles.desktopNav} aria-label={language === "vi" ? "Điều hướng chính" : "Main navigation"}>
