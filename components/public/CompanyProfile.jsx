@@ -16,8 +16,8 @@ import styles from "./CompanyProfile.module.css";
 
 const LABELS = {
   vi: {
-    download: "Tải hồ sơ sản phẩm", explore: "Khám phá bốn dòng trà", contents: "Nội dung hồ sơ xuất khẩu",
-    products: "Sản phẩm", supply: "Quy cách & cung ứng", specifications: "Thông số & hồ sơ", company: "Doanh nghiệp", documents: "Tài liệu PDF", contact: "Liên hệ xuất khẩu",
+    download: "Tải hồ sơ doanh nghiệp", explore: "Khám phá sản phẩm", contents: "Nội dung hồ sơ doanh nghiệp",
+    products: "Sản phẩm", supply: "Quy cách & cung ứng", specifications: "Thông số & hồ sơ", company: "Doanh nghiệp", documents: "Tài liệu PDF", contact: "Liên hệ hợp tác",
     productTitle: "Danh mục trà chủ lực.", productIntro: "Từ hồng trà hương mật, hương khói đến trà xanh thanh dịu và trà ướp hoa ngọc lan: mỗi dòng trà được giới thiệu theo mẫu, phẩm cấp và nhu cầu của từng đối tác.",
     fullCatalog: "Xem toàn bộ danh mục trà", sampleReference: "Mẫu & phẩm cấp", sampleNote: "Yêu cầu mẫu và bảng thông số theo phẩm cấp, khối lượng và thị trường nhập khẩu.",
     documentIntro: "Hồ sơ sản phẩm để trao đổi với người mua; hồ sơ doanh nghiệp và bản giới thiệu chào hàng để chuẩn bị cuộc gặp.",
@@ -31,8 +31,8 @@ const LABELS = {
     realPhoto: "Ảnh thực tế sẽ bổ sung", photos: "Hình ảnh sản xuất & chuẩn bị hàng", photoNote: "Ảnh nhà máy, kiểm tra chất lượng và đóng hàng sẽ được bổ sung tại các vị trí ghi rõ bên dưới.",
   },
   en: {
-    download: "Download product portfolio", explore: "Explore the four teas", contents: "Export portfolio contents",
-    products: "Products", supply: "Packing & supply", specifications: "Specifications", company: "Company", documents: "PDF documents", contact: "Export enquiries",
+    download: "Download corporate profile", explore: "Explore the four teas", contents: "Corporate profile contents",
+    products: "Products", supply: "Packing & supply", specifications: "Specifications", company: "Company", documents: "PDF documents", contact: "Partnership enquiries",
     productTitle: "Four core tea selections.", productIntro: "Two Shan black teas, a Shan green tea and a floral green tea. Each product is offered against a specific sample, grade and order volume.",
     fullCatalog: "Explore the full tea catalogue", sampleReference: "Sample & grade", sampleNote: "Request samples and specifications for your grade, volume and destination market.",
     documentIntro: "Product profiles for procurement discussions, supported by a corporate profile and a concise export sales brief.",
@@ -84,10 +84,10 @@ export default function CompanyProfile() {
         <h1 id="company-title">{t.title}</h1>
         <p className={styles.heroIntro}>{t.intro}</p>
         <div className={styles.actions}>
-          <a className={`${styles.button} ${styles.lightButton}`} href={documents.appendix} download>{u.download}<Download size={17} aria-hidden="true"/></a>
+          <a className={`${styles.button} ${styles.lightButton}`} href={documents.profile} download>{u.download}<Download size={17} aria-hidden="true"/></a>
           <a className={styles.heroLink} href="#products">{u.explore}<ArrowRight size={17} aria-hidden="true"/></a>
         </div>
-        <div className={styles.heroIdentity}><span>EXW · Tân Lập, Hà Giang</span><span>{language === "vi" ? "Hồ sơ sản phẩm · VI / EN" : "Product portfolio · VI / EN"}</span></div>
+        <div className={styles.heroIdentity}><span>EXW · Tân Lập, Hà Giang</span><span>{language === "vi" ? "Hồ sơ doanh nghiệp · VI / EN" : "Corporate profile · VI / EN"}</span></div>
       </div>
       <div className={styles.coverGrid}>
         {CORE_EXPORT_PRODUCTS.map((product, index) => <a href={`#product-${product.id}`} className={styles.coverTea} key={product.id}>
@@ -98,7 +98,7 @@ export default function CompanyProfile() {
     </section>
 
     <nav className={styles.index} aria-label={u.contents}>
-      {[["products",u.products],["capability",u.supply],["quality",u.specifications],["overview",u.company],["documents",u.documents],["contact",u.contact]].map(([id,label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+      {[["products",u.products],["capability",u.supply],["quality",u.specifications],["overview",u.company],["cooperation",language === "vi" ? "Hợp tác phát triển" : "Partnership priorities"],["documents",u.documents],["contact",u.contact]].map(([id,label]) => <a key={id} href={`#${id}`}>{label}</a>)}
     </nav>
 
     <section id="products" className={`${styles.section} ${styles.products}`} aria-labelledby="products-title">
@@ -143,8 +143,21 @@ export default function CompanyProfile() {
       <details className={styles.evidencePhotos}><summary>{u.photos}<span>+</span></summary><div className={styles.productionPhotos}>{["process","factorypanorama","qc","bulkload"].map(key=><MediaFigure key={key} mediaKey={key} language={language} label={u.realPhoto}/>)}</div><p className={styles.quietNote}>{u.photoNote}</p></details>
     </section>
 
+    <section id="cooperation" className={styles.section} aria-labelledby="cooperation-title">
+      <div className={styles.sectionHead}><div><p className={styles.eyebrow}>{language === "vi" ? "TẦM NHÌN PHÁT TRIỂN NGÀNH TRÀ" : "TEA INDUSTRY DEVELOPMENT"}</p><h2 id="cooperation-title">{company.development.title}</h2></div><p>{company.development.body}</p></div>
+      <ol className={styles.deliverySteps}>{(language === "vi" ? [
+        {title:"Bảo tồn & phát triển vùng nguyên liệu",body:"Hướng đến gìn giữ giá trị Shan Tuyết, nâng cao giá trị nông sản và sinh kế cộng đồng làm trà."},
+        {title:"Khoa học, công nghệ & chất lượng",body:"Tìm kiếm cơ hội hợp tác nghiên cứu, đổi mới chế biến, chuẩn hóa chất lượng và hoàn thiện truy xuất nguồn gốc."},
+        {title:"Xúc tiến thương mại & hội nhập",body:"Phát triển sản phẩm mang bản sắc Việt, kết nối thị trường trong nước và quốc tế."}
+      ] : [
+        {title:"Conservation & tea origin development",body:"Preserve Shan Tuyết heritage while advancing the value of agricultural products and tea-making livelihoods."},
+        {title:"Science, technology & quality",body:"Seek research partnerships, processing innovation, quality standardisation and improved traceability."},
+        {title:"Trade promotion & international markets",body:"Develop products with Vietnamese identity and connect domestic and international markets."}
+      ]).map((step,index)=><li key={step.title}><span aria-hidden="true">{String(index+1).padStart(2,"0")}</span><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
+      <a className={styles.textLink} href="#contact">{language === "vi" ? "Trao đổi định hướng hợp tác" : "Discuss partnership opportunities"}<ArrowRight size={17} aria-hidden="true"/></a>
+    </section>
+
     <section id="operating-model" className={styles.section} aria-labelledby="delivery-title">
-      <span id="cooperation" className={styles.anchor}/>
       <div className={styles.sectionHead}><div><p className={styles.eyebrow}>{u.operatingModel}</p><h2 id="delivery-title">{company.delivery.title}</h2></div><p>{company.delivery.body}</p></div>
       <ol className={styles.deliverySteps}>{company.delivery.steps.map((step,index) => <li key={step.title}><span aria-hidden="true">{String(index+1).padStart(2,"0")}</span><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>
       <Link className={styles.textLink} href={quoteHref}>{u.quote}<ArrowRight size={17} aria-hidden="true"/></Link>
