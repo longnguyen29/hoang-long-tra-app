@@ -16,8 +16,14 @@ const GROUPS = [
       { href: "/company#products", label: { vi: "Sản phẩm & hồ sơ xuất khẩu", en: "Export products & profiles" } },
       { href: "/company#cooperation", label: { vi: "Định hướng hợp tác", en: "Partnership priorities" } },
       { href: "/company#documents", label: { vi: "Tài liệu giao thương", en: "Trade documents" } },
-      { href: "/story", label: { vi: "Shan Tuyết & nguồn cội", en: "Shan Tuyết & heritage" } },
       { href: "/company#contact", label: { vi: "Liên hệ hợp tác", en: "Cooperation contact" } },
+    ],
+  },
+  {
+    id: "knowledge", label: { vi: "Tin tức & tri thức", en: "News & insights" },
+    links: [
+      { href: "/news", label: { vi: "Bản tin ngành trà", en: "Tea industry news" } },
+      { href: "/story", label: { vi: "Di sản Shan Tuyết", en: "Shan Tuyết heritage" } },
     ],
   },
   {
