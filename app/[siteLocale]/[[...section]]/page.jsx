@@ -1,4 +1,6 @@
 import Image from "next/image";
+import HeritageSite from "@/components/public/HeritageSite";
+import { PAGES, heritageMetadata } from "@/lib/heritage-site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EVENT_CONTACT } from "@/lib/event-contact";
@@ -14,8 +16,8 @@ const originalDocs = ["corporate-profile", "product-annex", "cooperation-brief"]
 const pdfPath = language => `/downloads/hoang-long-export-brief-${language}.pdf`;
 
 export function generateStaticParams() {
-  return Object.keys(INTERNATIONAL_LOCALES).flatMap(siteLocale =>
-    INTERNATIONAL_SECTIONS.map(section => ({ siteLocale, section: section ? [section] : [] })));
+  return [...Object.keys(INTERNATIONAL_LOCALES).flatMap(siteLocale =>
+    INTERNATIONAL_SECTIONS.map(section => ({ siteLocale, section: section ? [section] : [] }))), ...PAGES.map(page=>({siteLocale:"en",section:[page]})), ...PAGES.filter(page=>!["story","news"].includes(page)).map(page=>({siteLocale:page,section:[]}))];
 }
 
 function resolve({ siteLocale, section: segments }) {
@@ -24,8 +26,10 @@ function resolve({ siteLocale, section: segments }) {
   return { language: siteLocale, section, copy: internationalCopy[siteLocale] };
 }
 
+function heritageRoute({siteLocale,section:segments}){const section=segments?.[0]||"";if(siteLocale==="en"&&(segments?.length||0)<=1&&(!section||PAGES.includes(section)))return {lang:"en",page:section};if(!(segments?.length)&&PAGES.includes(siteLocale)&&!["story","news"].includes(siteLocale))return {lang:"vi",page:siteLocale};return null;}
 export async function generateMetadata({ params }) {
-  const { language, section, copy } = resolve(await params);
+  const resolved=await params; const heritage=heritageRoute(resolved);if(heritage)return heritageMetadata(heritage.lang,heritage.page);
+  const { language, section, copy } = resolve(resolved);
   const title = ({ company: copy.nav[1], catalog: copy.catalogue, wholesale: copy.supply, documents: copy.docTitle })[section] || copy.heading;
   const description = ({ catalog: copy.catalogIntro, documents: copy.docsIntro, wholesale: copy.steps[0][1] })[section] || copy.intro;
   const canonical = base + localPath(language, section);
@@ -78,7 +82,8 @@ function Documents({ copy, language }) {
 }
 
 export default async function InternationalPage({ params }) {
-  const { language, section, copy } = resolve(await params);
+  const resolved=await params;const heritage=heritageRoute(resolved);if(heritage)return <HeritageSite lang={heritage.lang} page={heritage.page}/>;
+  const { language, section, copy } = resolve(resolved);
   const href = (page = "") => localPath(language, page);
   const mainTitles = { company: copy.nav[1], catalog: copy.nav[2], wholesale: copy.nav[3] };
   return <div lang={localeTags[language]} className={styles.site} data-no-translate>
