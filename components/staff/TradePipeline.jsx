@@ -454,7 +454,11 @@ export default function TradePipeline({ supabase, email, role }) {
     catch (cause) { if (cause.message === "invalid_price_minimum") { setError("Mức mua tối thiểu phải lớn hơn 0. Với thùng hoặc gói, hãy nhập số nguyên."); return; } setError("Kiểm tra sản phẩm, số lượng và đơn giá theo đúng đơn vị. Thùng cần số thùng nguyên và kg/thùng lớn hơn 0. Gói / viên / bánh phải có số lượng nguyên; đổi đơn vị cần nhập lại đơn giá."); return; }
     setSaving(true); setError("");
     const subtotal = lines.map(quotedLine).reduce((sum, line) => sum + (line.price || 0) * line.qty, 0);
-    const total = Math.round(subtotal * (1 - (Number(quoteDraft.discount_percent) || 0) / 100));
+    const discount = Number(quoteDraft.discount_percent || 0);
+    if (!Number.isFinite(discount) || discount < 0 || discount > 100 || Math.abs(discount * 100 - Math.round(discount * 100)) > 1e-8) {
+      setSaving(false); setError("Chiết khấu phải từ 0 đến 100%, tối đa 2 chữ số thập phân."); return;
+    }
+    const total = Math.round(subtotal * (1 - discount / 100));
     const { editId, version, is_indefinite, priceAgreementId, ...fields } = quoteDraft;
     const values = { ...fields, valid_until: is_indefinite ? null : fields.valid_until || null,
       lines, subtotal, total, discount_percent: Number(fields.discount_percent) || 0 };
