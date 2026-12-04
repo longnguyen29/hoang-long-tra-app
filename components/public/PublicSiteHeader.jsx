@@ -21,6 +21,14 @@ const GROUPS = [
     ],
   },
   {
+    id: "knowledge", label: { vi: "Tin tức & tri thức", en: "News & insights" },
+    links: [
+      { href: "/news", label: { vi: "Bản tin ngành trà", en: "Tea industry news" } },
+      { href: "/story", label: { vi: "Di sản Shan Tuyết", en: "Shan Tuyết heritage" } },
+      { href: "/company#documents", label: { vi: "Trung tâm tài liệu", en: "Document centre" } },
+    ],
+  },
+  {
     id: "wholesale", label: { vi: "Hợp tác B2B", en: "B2B supply" },
     links: [
       { href: "/catalog", label: { vi: "Danh mục cung ứng", en: "Supply catalogue" } },
