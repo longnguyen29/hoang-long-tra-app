@@ -47,6 +47,9 @@
   .footerPolicies { line-height: 1.45; }
 }
 
+/* A more compact editorial rhythm for corporate and institutional readers. */
+.story{padding:clamp(54px,7vw,105px) 6%;gap:7%}.storyVisual img{height:clamp(360px,39vw,540px)}.storyText h2,.sectionHead h2,.retail h2{font-size:clamp(2.4rem,4.2vw,4.1rem);margin-block:24px 20px}.storyText>p:not(.label){max-width:60ch}.collection{padding:clamp(48px,6vw,88px) 6%}.retail{padding:clamp(50px,7vw,100px) 6%;gap:7%}.retailImage img{height:clamp(300px,32vw,450px)}.closing{padding:clamp(56px,7vw,96px) 6%}.closing h2{font-size:clamp(2.6rem,5vw,5rem)}.hero h1{font-size:clamp(54px,6.3vw,96px)}.heroContent{max-width:850px}.heroContent>p:not(.kicker){max-width:510px}.storyText .label span,.retailCopy .label span,.sectionHead .label span{display:none}@media(max-width:550px){.hero h1{font-size:clamp(42px,10.6vw,56px)}.storyVisual img{height:360px}.storyText h2,.sectionHead h2,.retail h2{font-size:2.4rem}.story,.retail{gap:26px}}
+
 .supplyProcess {
   max-width: 95rem;
   margin-inline: auto;
