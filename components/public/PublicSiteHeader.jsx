@@ -13,6 +13,10 @@ const GROUPS = [
     id: "about", label: { vi: "Doanh nghiệp", en: "Company" },
     links: [
       { href: "/company", label: { vi: "Hồ sơ doanh nghiệp", en: "Company profile" } },
+      { href: "/procurement", label: { vi: "Cơ quan & Doanh nghiệp", en: "Institutional procurement" } },
+      { href: "/gifting", label: { vi: "Quà tặng đối ngoại", en: "Official gifting" } },
+      { href: "/factory", label: { vi: "Nhà máy & chất lượng", en: "Factory & quality" } },
+      { href: "/visit", label: { vi: "Thăm không gian trà", en: "Visit our tea room" } },
       { href: "/company#products", label: { vi: "Sản phẩm & hồ sơ xuất khẩu", en: "Export products & profiles" } },
       { href: "/company#cooperation", label: { vi: "Định hướng hợp tác", en: "Partnership priorities" } },
       { href: "/company#documents", label: { vi: "Tài liệu giao thương", en: "Trade documents" } },
@@ -120,6 +124,7 @@ export default function PublicSiteHeader({ children }) {
 
   const hrefFor = (href) => {
     const [path, hash] = href.split("#");
+    if(language==="en" && ["/procurement","/gifting","/factory","/visit","/story","/news"].includes(path))return "/en"+path+(tracking?"?"+tracking:"")+(hash?"#"+hash:"");
     const query = new URLSearchParams(tracking);
     query.set("lang", language);
     return `${path}?${query}${hash ? `#${hash}` : ""}`;
