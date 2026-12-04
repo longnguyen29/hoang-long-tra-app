@@ -9,6 +9,7 @@ import { recordPublicConversion } from "@/lib/public-attribution";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import styles from "./HouseHome.module.css";
 import PublicSiteHeader from "./PublicSiteHeader";
+import { CompanyAtGlance, DevelopmentVision, IndustryNews, InformationCentre } from "./InstitutionalEditorial";
 import { CORE_EXPORT_PRODUCTS } from "@/lib/export-product-profile";
 
 const COPY = {
@@ -153,6 +154,7 @@ export default function HouseHome() {
         </figure>
       </section>
 
+      <CompanyAtGlance/>
       <section id="season" className={styles.season}>
         <header className={styles.sectionHead}>
           <h2>{t.season}</h2>
@@ -190,6 +192,9 @@ export default function HouseHome() {
         </div>
       </section>
 
+      <DevelopmentVision/>
+      <IndustryNews/>
+      <InformationCentre/>
       <section className={styles.paths}>
         <h2>{t.twoWays}</h2>
         <div className={styles.pathGrid}>
