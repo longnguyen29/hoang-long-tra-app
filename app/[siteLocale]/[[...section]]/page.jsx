@@ -17,7 +17,7 @@ const pdfPath = language => `/downloads/hoang-long-export-brief-${language}.pdf`
 
 export function generateStaticParams() {
   return [...Object.keys(INTERNATIONAL_LOCALES).flatMap(siteLocale =>
-    INTERNATIONAL_SECTIONS.map(section => ({ siteLocale, section: section ? [section] : [] }))), ...PAGES.map(page=>({siteLocale:"en",section:[page]})), ...PAGES.filter(page=>!["story","news"].includes(page)).map(page=>({siteLocale:page,section:[]}))];
+    INTERNATIONAL_SECTIONS.map(section => ({ siteLocale, section: section ? [section] : [] }))), ...PAGES.map(page=>({siteLocale:"en",section:[page]})), ...PAGES.filter(page=>!["story","news","export"].includes(page)).map(page=>({siteLocale:page,section:[]}))];
 }
 
 function resolve({ siteLocale, section: segments }) {
@@ -26,7 +26,7 @@ function resolve({ siteLocale, section: segments }) {
   return { language: siteLocale, section, copy: internationalCopy[siteLocale] };
 }
 
-function heritageRoute({siteLocale,section:segments}){const section=segments?.[0]||"";if(siteLocale==="en"&&(segments?.length||0)<=1&&(!section||PAGES.includes(section)))return {lang:"en",page:section};if(!(segments?.length)&&PAGES.includes(siteLocale)&&!["story","news"].includes(siteLocale))return {lang:"vi",page:siteLocale};return null;}
+function heritageRoute({siteLocale,section:segments}){const section=segments?.[0]||"";if(siteLocale==="en"&&(segments?.length||0)<=1&&(!section||PAGES.includes(section)))return {lang:"en",page:section};if(!(segments?.length)&&PAGES.includes(siteLocale)&&!["story","news","export"].includes(siteLocale))return {lang:"vi",page:siteLocale};return null;}
 export async function generateMetadata({ params }) {
   const resolved=await params; const heritage=heritageRoute(resolved);if(heritage)return heritageMetadata(heritage.lang,heritage.page);
   const { language, section, copy } = resolve(resolved);
