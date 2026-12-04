@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronDown, ExternalLink, LogOut, Menu } from "lucide-react";
+import { CalendarDays, ChevronDown, ExternalLink, ListTodo, LogOut, Menu } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { visibleStaffWorkAreas, activeStaffWorkLink } from "./staff-navigation";
 import styles from "./StaffShell.module.css";
@@ -41,6 +41,7 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
   }
   const navigation = <>
     {allowedModules === null && <Link prefetch={false} href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}><CalendarDays/><MenuLabel>Hôm nay</MenuLabel></Link>}
+    {allowedModules === null && <Link prefetch={false} href="/admin/today" aria-current={pathname === "/admin/today" ? "page" : undefined}><ListTodo/><MenuLabel>Việc cần làm</MenuLabel></Link>}
     {areas.map(({ id, label, icon: Icon, links }) => {
       const open = openArea === id;
       return <section key={id} className={styles.navArea}>
@@ -69,7 +70,7 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
       <Link href={home} className={styles.brand}><span aria-hidden="true">皇龍</span><b>Hoàng Long<small>Bàn làm việc</small></b></Link>
       <nav aria-label="Điều hướng công việc" className={styles.desktop}>{navigation}</nav>
       <details ref={menu} className={styles.mobile} onKeyDown={event => { if(event.key === "Escape") { menu.current.open = false; menu.current.querySelector("summary").focus(); } }}>
-        <summary aria-label={`Menu công việc · ${current?.label || "Hôm nay"}`}><Menu aria-hidden="true"/><span>{current?.label || "Hôm nay"}</span></summary>
+        <summary aria-label={`Menu công việc · ${current?.label || (pathname === "/admin/today" ? "Việc cần làm" : "Hôm nay")}`}><Menu aria-hidden="true"/><span>{current?.label || (pathname === "/admin/today" ? "Việc cần làm" : "Hôm nay")}</span></summary>
         <nav aria-label="Điều hướng công việc trên điện thoại">{navigation}</nav>
       </details>
       <div className={styles.account}><button onClick={logout} disabled={leaving} aria-label="Đăng xuất"><LogOut/><span>{leaving ? "Đang đăng xuất…" : "Đăng xuất"}</span></button>{error && <p role="alert">{error}</p>}</div>
