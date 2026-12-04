@@ -17,6 +17,7 @@ export default async function sitemap() {
     { url: `${base}/cho-quan`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/meet`, changeFrequency: "monthly", priority: 0.5 },
     ...["/company", "/catalog", "/wholesale", "/shop", "/story", "/terms", "/shipping", "/returns"].map(path => ({url: `${base}${path}`, changeFrequency: "monthly", priority: 0.7})),
+    { url: `${base}/news`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     ...Object.keys(INTERNATIONAL_LOCALES).flatMap(locale => INTERNATIONAL_SECTIONS.map(section => ({
       url: base + localPath(locale, section),
