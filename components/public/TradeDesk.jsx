@@ -41,7 +41,7 @@ const COPY = {
       [
         "02",
         "Báo giá & xác nhận đơn",
-        "Chốt lượng đặt, quy cách, giá, thanh toán, lịch hàng và chứng từ áp dụng. Điều kiện EXW tại Tân Lập, Hà Giang.",
+        "Chốt lượng đặt, quy cách, giá, thanh toán, lịch hàng và chứng từ áp dụng. Điều kiện EXW tại Tân Lập, Bắc Quang, Tuyên Quang.",
         "Đầu ra: báo giá và PO/hợp đồng."
       ],
       [
@@ -96,7 +96,7 @@ const COPY = {
       [
         "02",
         "Quotation & confirmation",
-        "Agree quantities, packing, price, payment, dates and applicable documents. EXW collection at Tân Lập, Hà Giang.",
+        "Agree quantities, packing, price, payment, dates and applicable documents. EXW collection at Tân Lập, Bắc Quang, Tuyên Quang.",
         "Output: quotation and PO/contract."
       ],
       [
@@ -217,7 +217,7 @@ export default function TradeDesk() {
             <a href="#trade-brief">{t.discuss}<ArrowRight size={16}/></a>
           </div>
         </div>
-        <figure><img src="/landing/3.jpg" alt={lang === "vi" ? "Dây chuyền chế biến trà Hoàng Long" : "Hoàng Long tea processing line"}/><figcaption>{lang === "vi" ? "Nhà máy Trà Hoàng Long · Tân Lập, Hà Giang" : "Hoàng Long Tea Factory · Tân Lập, Hà Giang"}</figcaption></figure>
+        <figure><img src="/landing/3.jpg" alt={lang === "vi" ? "Dây chuyền chế biến trà Hoàng Long" : "Hoàng Long tea processing line"}/><figcaption>{lang === "vi" ? "Nhà máy Trà Hoàng Long · Tân Lập, Bắc Quang, Tuyên Quang" : "Hoàng Long Tea Factory · Tân Lập, Bắc Quang, Tuyên Quang"}</figcaption></figure>
       </section>
 
       <section className={styles.catalogue}>
@@ -236,7 +236,7 @@ export default function TradeDesk() {
       </section>
 
       <section className={styles.brief} id="trade-brief">
-        <div className={styles.briefIntro}><p>{lang === "vi" ? "Đầu mối làm việc" : "Contact & next steps"}</p><h2>{t.requestTitle}</h2><p>{t.requestBody}</p><p><strong>{EXPORT_DEVELOPMENT_CONTACT.name}</strong><br/>{lang === "vi" ? EXPORT_DEVELOPMENT_CONTACT.role : EXPORT_DEVELOPMENT_CONTACT.roleEn}</p><a href={`tel:${EXPORT_DEVELOPMENT_CONTACT.phone}`}><Phone size={16}/>{EXPORT_DEVELOPMENT_CONTACT.phoneLabel}</a><br/><a href="tel:+84903333841"><Phone size={16}/>{t.call}</a><p>{lang === "vi" ? "Văn phòng & kho giao dịch: 36B QL2A, Sóc Sơn, Hà Nội. Nhà máy & điểm nhận hàng EXW: Tân Lập, Hà Giang. Vui lòng hẹn trước khi đến làm việc hoặc thăm nhà máy." : "Commercial office & warehouse: 36B QL2A, Sóc Sơn, Hanoi. Factory & EXW collection: Tân Lập, Hà Giang. Please arrange an appointment for meetings or factory visits."}</p><a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Trà Hoàng Long, 36B QL2A, Sóc Sơn, Hà Nội, Việt Nam")}`} target="_blank" rel="noreferrer">{lang === "vi" ? "Xem đường đến văn phòng" : "Directions to the office"}<ArrowRight size={16}/></a></div>
+        <div className={styles.briefIntro}><p>{lang === "vi" ? "Đầu mối làm việc" : "Contact & next steps"}</p><h2>{t.requestTitle}</h2><p>{t.requestBody}</p><p><strong>{EXPORT_DEVELOPMENT_CONTACT.name}</strong><br/>{lang === "vi" ? EXPORT_DEVELOPMENT_CONTACT.role : EXPORT_DEVELOPMENT_CONTACT.roleEn}</p><a href={`tel:${EXPORT_DEVELOPMENT_CONTACT.phone}`}><Phone size={16}/>{EXPORT_DEVELOPMENT_CONTACT.phoneLabel}</a><br/><a href="tel:+84903333841"><Phone size={16}/>{t.call}</a><p>{lang === "vi" ? "Văn phòng & kho giao dịch: 36B QL2A, Sóc Sơn, Hà Nội. Nhà máy & điểm nhận hàng EXW: Tân Lập, Bắc Quang, Tuyên Quang. Vui lòng hẹn trước khi đến làm việc hoặc thăm nhà máy." : "Commercial office & warehouse: 36B QL2A, Sóc Sơn, Hanoi. Factory & EXW collection: Tân Lập, Bắc Quang, Tuyên Quang. Please arrange an appointment for meetings or factory visits."}</p><a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Trà Hoàng Long, 36B QL2A, Sóc Sơn, Hà Nội, Việt Nam")}`} target="_blank" rel="noreferrer">{lang === "vi" ? "Xem đường đến văn phòng" : "Directions to the office"}<ArrowRight size={16}/></a></div>
         {sent ? <div className={styles.success}><span><Check size={19}/></span><h3>{t.sent}</h3><p>{t.sentBody}</p><Link href="/">{t.back}<ArrowRight size={16}/></Link></div> :
           <form onSubmit={submit} onFocusCapture={() => {
             if (briefStarted.current) return;

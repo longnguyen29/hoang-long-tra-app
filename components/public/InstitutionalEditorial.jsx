@@ -8,7 +8,7 @@ import styles from "./InstitutionalEditorial.module.css";
 
 const COPY={
 vi:{
-eyebrow:"TRÀ HOÀNG LONG · TỔNG QUAN DOANH NGHIỆP",facts:[["1995","Nền tảng nghề trà","Kinh nghiệm gia đình"],["50–100","Tấn/tháng","Năng lực tham chiếu công bố"],["Hà Giang","Cơ sở chế biến","Tân Lập · vùng trà phía Bắc"],["Hà Nội","Văn phòng & kho","Sóc Sơn · đầu mối giao dịch"]],
+eyebrow:"TRÀ HOÀNG LONG · TỔNG QUAN DOANH NGHIỆP",facts:[["1995","Nền tảng nghề trà","Kinh nghiệm gia đình"],["50–100","Tấn/tháng","Năng lực tham chiếu công bố"],["Tuyên Quang","Cơ sở chế biến","Tân Lập · Bắc Quang"],["Hà Nội","Văn phòng & kho","Sóc Sơn · đầu mối giao dịch"]],
 note:"Năng lực sản xuất do Hoàng Long công bố; sản lượng và lịch cung ứng xác nhận theo đơn hàng.",
 vision:"Tầm nhìn & định hướng",visionTitle:"Phát triển từ nguồn cội.",visionBody:"Một ngành trà có giá trị cao cần gìn giữ vùng nguyên liệu, nâng cao năng lực sản xuất và mở rộng thị trường trên nền tảng minh bạch.",
 pillars:[["01","Di sản & vùng nguyên liệu","Gìn giữ giá trị Shan Tuyết và hướng tới sinh kế bền vững."],["02","Sản xuất & đổi mới","Phát triển kỹ thuật chế biến, kiểm soát chất lượng và truy xuất."],["03","Kết nối & hội nhập","Hợp tác nghiên cứu, phát triển sản phẩm và xúc tiến thương mại."]],
@@ -16,7 +16,7 @@ visionLink:"Định hướng hợp tác",newsEyebrow:"TRI THỨC & THỊ TRƯỜ
 resourceEyebrow:"THÔNG TIN & TÀI LIỆU",resourceTitle:"Trung tâm thông tin doanh nghiệp",resourceBody:"Tài liệu và đầu mối phục vụ tìm hiểu, thẩm định và trao đổi hợp tác.",resources:[["Hồ sơ doanh nghiệp","Nguồn cội, pháp nhân, năng lực và điều kiện cung ứng."],["Hồ sơ sản phẩm","Danh mục trà, thông tin kỹ thuật và quy cách."],["Định hướng hợp tác","Phát triển vùng nguyên liệu, công nghệ và thị trường."],["Liên hệ doanh nghiệp","Trao đổi chương trình, yêu cầu tài liệu và lịch làm việc."]],download:"Tải PDF",view:"Xem thông tin",back:"Trang chủ",filter:"Lọc theo chủ đề",everything:"Tất cả",context:"Góc nhìn ngành",archive:"BẢN TIN & KIẾN THỨC NGÀNH TRÀ"
 },
 en:{
-eyebrow:"TRÀ HOÀNG LONG · COMPANY AT A GLANCE",facts:[["1995","Tea-making roots","Family experience"],["50–100","Tonnes/month","Declared indicative capacity"],["Hà Giang","Processing facility","Tân Lập · northern tea region"],["Hanoi","Office & warehouse","Sóc Sơn · commercial office"]],
+eyebrow:"TRÀ HOÀNG LONG · COMPANY AT A GLANCE",facts:[["1995","Tea-making roots","Family experience"],["50–100","Tonnes/month","Declared indicative capacity"],["Tuyên Quang","Processing facility","Tân Lập · Bắc Quang"],["Hanoi","Office & warehouse","Sóc Sơn · commercial office"]],
 note:"Company-declared indicative capacity; available volumes and schedules are confirmed per order.",
 vision:"Vision & priorities",visionTitle:"Development rooted in heritage.",visionBody:"A higher-value tea industry requires responsible tea origins, stronger production and transparent market development.",
 pillars:[["01","Heritage & origins","Preserve Shan Tuyết heritage and support sustainable livelihoods."],["02","Production & innovation","Develop processing techniques, quality management and traceability."],["03","Partnerships & trade","Explore research, product development and international trade."]],

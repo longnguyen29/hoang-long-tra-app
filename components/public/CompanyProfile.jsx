@@ -26,8 +26,8 @@ const LABELS = {
       { key: "profile", title: "Hồ sơ doanh nghiệp", note: "Pháp nhân, nguồn trà, năng lực sản xuất và điều kiện cung ứng.", pages: "8 trang", tag: "Doanh nghiệp" },
       { key: "brief", title: "Giới thiệu chào hàng xuất khẩu", note: "Tóm tắt sản phẩm, quy cách và thông tin cần chuẩn bị cho một yêu cầu báo giá.", pages: "2 trang", tag: "Tổng quan" },
     ],
-    edition: "Ấn bản · 7 tháng 11, 2026", legal: "Pháp nhân giao dịch", tax: "Mã số thuế", family: "Nền tảng gia đình làm trà", since: "Từ năm 1995", factory: "Nhà máy & điểm nhận EXW", factoryPlace: "Tân Lập · Hà Giang",
-    operatingModel: "Từ mẫu đến đơn hàng", quote: "Gửi yêu cầu báo giá", exportContact: "Phát triển xuất khẩu", office: "Văn phòng giao dịch & kho", officeNote: "Thăm nhà máy Tân Lập, Hà Giang được sắp xếp riêng theo lịch hẹn.", map: "Đường đến văn phòng", housePhone: "Liên hệ Hoàng Long", home: "Trang chủ",
+    edition: "Ấn bản · 7 tháng 11, 2026", legal: "Pháp nhân giao dịch", tax: "Mã số thuế", family: "Nền tảng gia đình làm trà", since: "Từ năm 1995", factory: "Nhà máy & điểm nhận EXW", factoryPlace: "Tân Lập · Bắc Quang · Tuyên Quang",
+    operatingModel: "Từ mẫu đến đơn hàng", quote: "Gửi yêu cầu báo giá", exportContact: "Phát triển xuất khẩu", office: "Văn phòng giao dịch & kho", officeNote: "Thăm nhà máy Tân Lập, Bắc Quang, Tuyên Quang được sắp xếp riêng theo lịch hẹn.", map: "Đường đến văn phòng", housePhone: "Liên hệ Hoàng Long", home: "Trang chủ",
     realPhoto: "Ảnh thực tế sẽ bổ sung", photos: "Hình ảnh sản xuất & chuẩn bị hàng", photoNote: "Ảnh nhà máy, kiểm tra chất lượng và đóng hàng sẽ được bổ sung tại các vị trí ghi rõ bên dưới.",
   },
   en: {
@@ -41,8 +41,8 @@ const LABELS = {
       { key: "profile", title: "Corporate profile", note: "Company identity, tea origins, production capabilities and supply terms.", pages: "8 pages", tag: "Company" },
       { key: "brief", title: "Export sales brief", note: "An overview of products, packing and the information required for a quotation.", pages: "2 pages", tag: "Overview" },
     ],
-    edition: "Edition · 7 November 2026", legal: "Trading entity", tax: "Vietnam tax ID", family: "Family tea-making experience", since: "Since 1995", factory: "Factory & EXW collection", factoryPlace: "Tân Lập · Hà Giang",
-    operatingModel: "From sample to order", quote: "Send a quotation enquiry", exportContact: "Export development", office: "Commercial office & warehouse", officeNote: "Visits to the Tân Lập, Hà Giang factory are arranged separately by appointment.", map: "Directions to the office", housePhone: "Contact Hoàng Long", home: "Home",
+    edition: "Edition · 7 November 2026", legal: "Trading entity", tax: "Vietnam tax ID", family: "Family tea-making experience", since: "Since 1995", factory: "Factory & EXW collection", factoryPlace: "Tân Lập · Bắc Quang · Tuyên Quang",
+    operatingModel: "From sample to order", quote: "Send a quotation enquiry", exportContact: "Export development", office: "Commercial office & warehouse", officeNote: "Visits to the Tân Lập, Bắc Quang, Tuyên Quang factory are arranged separately by appointment.", map: "Directions to the office", housePhone: "Contact Hoàng Long", home: "Home",
     realPhoto: "Real photograph to be added", photos: "Production & goods-preparation photographs", photoNote: "Factory, quality-review and packing photographs will be added in the labelled spaces below.",
   },
 };
@@ -87,7 +87,7 @@ export default function CompanyProfile() {
           <a className={`${styles.button} ${styles.lightButton}`} href={documents.profile} download>{u.download}<Download size={17} aria-hidden="true"/></a>
           <a className={styles.heroLink} href="#products">{u.explore}<ArrowRight size={17} aria-hidden="true"/></a>
         </div>
-        <div className={styles.heroIdentity}><span>EXW · Tân Lập, Hà Giang</span><span>{language === "vi" ? "Hồ sơ doanh nghiệp · VI / EN" : "Corporate profile · VI / EN"}</span></div>
+        <div className={styles.heroIdentity}><span>EXW · Tân Lập, Bắc Quang, Tuyên Quang</span><span>{language === "vi" ? "Hồ sơ doanh nghiệp · VI / EN" : "Corporate profile · VI / EN"}</span></div>
       </div>
       <div className={styles.coverGrid}>
         {CORE_EXPORT_PRODUCTS.map((product, index) => <a href={`#product-${product.id}`} className={styles.coverTea} key={product.id}>
