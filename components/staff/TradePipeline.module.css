@@ -169,3 +169,5 @@
 .purchases a.repeatOrder { display:inline-flex; align-items:center; gap:.4rem; font-weight:650; min-height:44px; color:var(--color-ink); text-decoration:underline; text-underline-offset:.2em }
 
 .quoteBook article[data-linked] { box-shadow: inset 3px 0 var(--color-accent); outline: 1px solid var(--color-rule) }
+
+.quotePresentation{margin-block:.65rem;color:var(--color-ink);font-size:var(--text-sm)}.quotePresentation summary{cursor:pointer;font-weight:650;padding:.5rem 0}.quotePresentation>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem;padding:.75rem;border:1px solid var(--color-rule);background:var(--color-paper)}.quotePresentation label{display:grid;gap:.3rem;min-width:0;font-weight:600}.quotePresentation input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;padding:.6rem;border:1px solid var(--color-rule);background:var(--color-paper);font:inherit;color:inherit}.quotePresentation .presentationCheckbox{display:flex;align-items:center;gap:.5rem;grid-column:1/-1}.quotePresentation small{grid-column:1/-1}
