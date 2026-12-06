@@ -1,0 +1,146 @@
+/* 水墨 · Ink-wash layer for the staff workbench.
+ * A quiet layer on top of design.md: rice-paper grain, ink mountains in the
+ * margins, a dry-brush mark for "where you are", a vermilion seal.
+ * Rules: never lower text contrast, never animate more than opacity,
+ * everything decorative is a background (no extra DOM, nothing to read aloud).
+ * Scoped to the admin only: [data-staff-shell] and the .hl-auth login. */
+
+[data-staff-shell], .hl-auth {
+  --ink-seal: oklch(50% 0.16 32);
+  --ink-wash: color-mix(in oklch, var(--color-ink) 6%, transparent);
+}
+
+/* Rice paper: fine grain plus long fibres, multiplied into the paper colour. */
+[data-staff-shell] {
+  background-color: var(--color-paper-2);
+  background-image: url("/ink/paper.svg");
+  background-size: 320px 320px;
+}
+
+/* Distant mountains fade in behind the work area's lower-right corner. */
+[data-staff-shell] #staff-content {
+  position: relative;
+  isolation: isolate;
+}
+[data-staff-shell] #staff-content::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 auto;
+  z-index: -1;
+  width: min(56rem, 70vw);
+  aspect-ratio: 640 / 300;
+  background: url("/ink/mountains-day.svg") right bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ── Sidebar: night ink with a moonlit range at the foot ─────────────── */
+[data-staff-navigation] {
+  background-color: var(--color-ink);
+  background-image:
+    url("/ink/mountains-night.svg"),
+    radial-gradient(120% 60% at 0% 0%, color-mix(in oklch, var(--color-paper) 7%, transparent), transparent 60%),
+    url("/ink/paper.svg");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: center bottom, 0 0, 0 0;
+  background-size: 100% auto, 100% 100%, 320px 320px;
+  background-blend-mode: normal, normal, soft-light;
+}
+
+/* Brand mark becomes a carved vermilion seal. */
+[data-staff-navigation] > a:first-child > span {
+  border: 0 !important;
+  border-radius: .3rem;
+  background: var(--ink-seal);
+  color: var(--color-paper);
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--color-paper) 22%, transparent), 0 0 0 1px var(--ink-seal);
+  writing-mode: vertical-rl;
+  letter-spacing: .04em;
+  font-size: .9rem;
+  line-height: 1;
+}
+
+/* Current page: a dry-brush stroke of paper instead of a flat block. */
+[data-staff-navigation] a[aria-current=page] {
+  background: url("/ink/brush.svg") center / 100% 100% no-repeat !important;
+  color: var(--color-ink) !important;
+}
+[data-staff-navigation] nav a:not([aria-current=page]):hover {
+  box-shadow: none !important;
+  background: linear-gradient(90deg, color-mix(in oklch, var(--color-paper) 12%, transparent), transparent 85%) !important;
+}
+
+/* ── Page titles: one brass brush stroke under the h1 ───────────────── */
+[data-staff-shell] #staff-content main h1 {
+  position: relative;
+  padding-bottom: .35em;
+}
+[data-staff-shell] #staff-content main h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(5.5em, 60%);
+  height: .32em;
+  background: url("/ink/underline.svg") left center / 100% 100% no-repeat;
+  opacity: .85;
+  pointer-events: none;
+}
+
+/* Section eyebrows (small uppercase brass labels) get a brushed dot. */
+[data-staff-shell] #staff-content :is(section, article, aside) > header p:first-child:not(:only-child) {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+}
+[data-staff-shell] #staff-content :is(section, article, aside) > header p:first-child:not(:only-child)::before {
+  content: "";
+  flex: none;
+  width: .55em;
+  height: .55em;
+  border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%;
+  background: currentColor;
+  opacity: .85;
+}
+
+/* Ink settles: pages fade in (opacity only, so drawers keep positioning). */
+@keyframes ink-settle { from { opacity: 0; } to { opacity: 1; } }
+[data-staff-shell] #staff-content > main { animation: ink-settle .32s ease-out both; }
+
+/* ── Login: night range on the house side, rice paper on the form side ── */
+.hl-auth .hl-auth__context {
+  background-color: var(--color-ink);
+  background-image: url("/ink/mountains-night.svg"), url("/ink/paper.svg");
+  background-repeat: no-repeat, repeat;
+  background-position: center bottom, 0 0;
+  background-size: 100% auto, 320px 320px;
+  background-blend-mode: normal, soft-light;
+}
+.hl-auth .hl-auth__panel {
+  background-color: var(--color-paper);
+  background-image: url("/ink/mountains-day.svg"), url("/ink/paper.svg");
+  background-repeat: no-repeat, repeat;
+  background-position: right bottom, 0 0;
+  background-size: min(44rem, 100%) auto, 320px 320px;
+}
+.hl-auth .hl-auth__seal {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: .3rem;
+  background: var(--ink-seal);
+  color: var(--color-paper);
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--color-paper) 22%, transparent);
+  writing-mode: vertical-rl;
+  font-size: .95rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-staff-shell] #staff-content > main { animation: none; }
+}
+@media print {
+  [data-staff-shell], [data-staff-shell] #staff-content::before, [data-staff-navigation] { background: none !important; }
+}
+@media (forced-colors: active) {
+  [data-staff-shell] #staff-content::before, [data-staff-shell] #staff-content main h1::after { display: none; }
+}

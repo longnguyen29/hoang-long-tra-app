@@ -7,6 +7,7 @@ import { CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, ExternalLink,
 import { createClient } from "@/lib/supabase/client";
 import { visibleStaffWorkAreas, activeStaffWorkLink, STAFF_MOBILE_TABS } from "./staff-navigation";
 import styles from "./StaffShell.module.css";
+import "@/app/admin/ink.css";
 import LiveTeaTasting from "./LiveTeaTasting";
 import { StaffFeaturesContext } from "./StaffFeatures";
 import QuickJump from "./QuickJump";
@@ -50,13 +51,6 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
     ...areas.flatMap(area => area.links.map(link => ({ href: link.href, label: link.label, description: link.description, external: link.external, area: area.label }))),
   ];
   const isOpen = id => openAreas.has(id) || current?.area === id || (allowedModules !== null && areas.length === 1);
-  const canOpen = module => allowedModules === null || allowedModules.includes(module);
-  const dock = [
-    allowedModules === null && { href: "/admin", label: "Hôm nay", icon: CalendarDays },
-    canOpen("orders") && { href: "/admin/orders", label: "Đơn hàng", icon: ClipboardList },
-    canOpen("pipeline") && { href: "/admin/pipeline", label: "Khách hàng", icon: Handshake },
-    canOpen("work") && { href: "/admin/work", label: "Việc", icon: ClipboardCheck },
-  ].filter(Boolean);
   function prefetchOnIntent(event) {
     const anchor = event.target.closest("a[href]");
     if (!anchor || navigator.connection?.saveData) return;
@@ -110,9 +104,5 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
       {tastingUserId && ["/admin", "/admin/work"].includes(pathname) && <LiveTeaTasting key={tastingUserId} userId={tastingUserId} reviewer={tastingReviewer}/>}
       {children}
     </div>
-    {dock.length > 1 && <nav className={styles.dock} aria-label="Lối tắt trên điện thoại">
-      {dock.map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} aria-current={(href === "/admin" ? pathname === href : pathname.startsWith(href)) ? "page" : undefined}><Icon aria-hidden="true"/><span>{label}</span></Link>)}
-      <button type="button" onClick={() => { window.scrollTo({ top: 0 }); if (menu.current) menu.current.open = true; }}><Menu aria-hidden="true"/><span>Tất cả</span></button>
-    </nav>}
   </div></StaffFeaturesContext.Provider>;
 }
