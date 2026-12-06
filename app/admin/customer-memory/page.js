@@ -13,7 +13,7 @@ const CHANNEL={manual:"Ghi chú",zalo_personal:"Zalo cá nhân",zalo_oa:"Zalo OA
 const FACT={preference:"Khẩu vị",quoted_price:"Giá đã báo",feedback:"Phản hồi",quantity:"Sản lượng",promise:"Cam kết",relationship:"Quan hệ"};
 const STATUS={open:"Đang theo dõi",waiting_us:"Cần mình trả lời",waiting_customer:"Chờ khách",done:"Đã xong"};
 const displayDate=value=>value?new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(value)):"";
-const errLabel={not_authenticated:"Bạn cần đăng nhập quyền quản lý.",memory_unavailable:"Chưa truy cập được kho dữ liệu. Có thể migration chưa được áp dụng.",thread_not_found:"Không tìm thấy hội thoại này.",openai_not_configured:"Chưa đặt OPENAI_API_KEY trên máy chủ.",ai_unavailable:"AI chưa tạo được bản nháp. Hội thoại đã lưu an toàn.",stale_draft:"Bản nháp đã thay đổi, tải lại để tiếp tục.",invalid_input:"Nội dung chưa hợp lệ.",action_not_allowed:"Không thể thực hiện với trạng thái hiện tại."};
+const errLabel={not_authenticated:"Bạn cần đăng nhập quyền quản lý.",memory_unavailable:"Chưa truy cập được kho dữ liệu. Có thể migration chưa được áp dụng.",thread_not_found:"Không tìm thấy hội thoại này.",ai_not_configured:"Chưa đặt ANTHROPIC_API_KEY trên máy chủ.",openai_not_configured:"Chưa đặt ANTHROPIC_API_KEY trên máy chủ.",ai_unavailable:"AI chưa tạo được bản nháp. Hội thoại đã lưu an toàn.",stale_draft:"Bản nháp đã thay đổi, tải lại để tiếp tục.",invalid_input:"Nội dung chưa hợp lệ.",action_not_allowed:"Không thể thực hiện với trạng thái hiện tại."};
 
 function appendUniqueRows(rows, additionalRows) {
   const ids = new Set(rows.map(row => row.id));
@@ -179,13 +179,13 @@ export default function CustomerMemoryPage() {
       });
       const result=await response.json();
       if(!response.ok) throw new Error(result.error);
-      setAiCheck(result.status==="ok"?"AI đã trả lời dữ liệu thử nghiệm.":
+      setAiCheck(result.status==="ok"?`Claude (${result.model}) đã trả lời dữ liệu thử nghiệm.`:
         result.status==="provider_error"?(
-          result.code==="insufficient_quota"?"Tài khoản API đã hết hạn mức hoặc chưa có thanh toán.":
-          result.code==="rate_limit_exceeded"?"Dịch vụ AI đang giới hạn số yêu cầu, hãy thử lại sau.":
+          ["authentication_error","permission_error"].includes(result.code)?"ANTHROPIC_API_KEY không hợp lệ hoặc chưa có quyền dùng mô hình.":
+          ["rate_limit_error","overloaded_error"].includes(result.code)?"Claude đang giới hạn số yêu cầu, hãy thử lại sau.":
           `Dịch vụ AI trả mã ${result.http_status}.`):
         result.status==="invalid_response"?`AI chưa trả lời đầy đủ (${result.incomplete_reason || result.response_status}).`:
-        result.status==="not_configured"?"Chưa cấu hình kết nối AI.":"Chưa kết nối hoặc nhận được câu trả lời AI.");
+        result.status==="not_configured"?"Chưa cấu hình ANTHROPIC_API_KEY.":"Chưa kết nối hoặc nhận được câu trả lời AI.");
     }catch{setAiCheck("Chưa kiểm tra được AI. Cần đăng nhập bằng tài khoản admin.");}
   }
 

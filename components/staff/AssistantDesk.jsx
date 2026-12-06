@@ -5,14 +5,13 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ClipboardList, Sparkles } from "lucide-react";
 import { dashboardTextError, PLAN_TITLE_LIMIT } from "@/lib/dashboard-task-input";
 import styles from "./AssistantDesk.module.css";
+import { AI_ERROR_MESSAGES } from "@/lib/claude";
 
 const ERRORS = {
+  ...AI_ERROR_MESSAGES,
   not_authenticated: "Phiên đăng nhập đã hết hoặc tài khoản không có quyền quản lý. Hãy đăng nhập lại.",
-  openai_not_configured: "Chưa cấu hình kết nối AI cho ứng dụng. Bạn vẫn có thể mở đơn và thêm việc thủ công.",
   invalid_input: "Vui lòng nhập nội dung hợp lệ và không vượt quá giới hạn.",
   rate_limited: "Đã đạt giới hạn xử lý tạm thời. Hãy thử lại sau.",
-  openai_unreachable: "Không kết nối được AI. Vui lòng thử lại.",
-  openai_failed: "AI chưa xử lý được nội dung. Vui lòng thử lại.",
   invalid_ai_response: "Không đọc được kết quả an toàn từ AI. Hãy thử lại.",
   rate_limit_unavailable: "Chưa kiểm tra được giới hạn sử dụng AI. Hãy thử lại sau.",
   auth_unavailable: "Chưa kiểm tra được quyền truy cập. Hãy thử lại sau.",
@@ -49,7 +48,7 @@ export default function AssistantDesk({ supabase, userId }) {
         body: JSON.stringify({ text: text.trim() }),
       });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok || !body.draft) throw new Error(body.error || "openai_failed");
+      if (!response.ok || !body.draft) throw new Error(body.error || "ai_failed");
       const result = body.draft;
       const invalidDates = (Array.isArray(result.tasks) ? result.tasks : []).some(task => task.due_date && !validDate(task.due_date));
       setSource(text.trim());
@@ -113,7 +112,7 @@ export default function AssistantDesk({ supabase, userId }) {
           <label htmlFor="assistant-chat">Nội dung trao đổi</label>
           <textarea id="assistant-chat" value={text} maxLength={textLimit} disabled={busy || Boolean(savingKey)} onChange={event => {setText(event.target.value); if (draft) {setDraft(null); setSource(""); setNotice("");}}} placeholder="Ví dụ: Chị Mai muốn thử hồng trà mật. Nhắc chuẩn bị mẫu và theo dõi sau khi gửi…"/>
           <div className={styles.count}>{text.length.toLocaleString("vi-VN")} / {textLimit.toLocaleString("vi-VN")}</div>
-          <p className={styles.privacy}>Khi bấm phân tích, nội dung này (kể cả thông tin khách nếu có) được gửi tới OpenAI. App không tự lưu đoạn chat; chỉ nhập thông tin cần thiết và kiểm tra kết quả trước khi lưu.</p>
+          <p className={styles.privacy}>Khi bấm phân tích, nội dung này (kể cả thông tin khách nếu có) được gửi tới Claude (Anthropic). App không tự lưu đoạn chat; chỉ nhập thông tin cần thiết và kiểm tra kết quả trước khi lưu.</p>
           <button className={styles.primary} disabled={busy || !text.trim()}><Sparkles size={18}/>{busy ? "Đang đọc nội dung…" : "Phân tích nội dung"}</button>
         </form>
         <section className={styles.result} aria-live="polite">

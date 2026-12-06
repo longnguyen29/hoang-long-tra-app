@@ -21,14 +21,14 @@ def scalar(query):
 
 
 def reserve(user):
-    return scalar(f"set role service_role; select coalesce(public.reserve_assistant_ai_run('{user}', 'gpt-6-luna')::text, 'CAP');")
+    return scalar(f"set role service_role; select coalesce(public.reserve_assistant_ai_run('{user}', 'claude-sonnet-5-5')::text, 'CAP');")
 
 
 signature = 'public.reserve_assistant_ai_run(uuid,text)'
 assert scalar(f"select has_function_privilege('anon', '{signature}', 'execute');") == 'f'
 assert scalar(f"select has_function_privilege('authenticated', '{signature}', 'execute');") == 'f'
 assert scalar(f"select has_function_privilege('service_role', '{signature}', 'execute');") == 't'
-assert sql(f"set role authenticated; select public.reserve_assistant_ai_run('{uuid.uuid4()}', 'gpt-6-luna');", check=False).returncode != 0
+assert sql(f"set role authenticated; select public.reserve_assistant_ai_run('{uuid.uuid4()}', 'claude-sonnet-5-5');", check=False).returncode != 0
 print('PASS: only service_role can reserve')
 
 user = uuid.uuid4()

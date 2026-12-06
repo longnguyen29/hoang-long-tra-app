@@ -253,7 +253,7 @@ export default function GrowthLab({ supabase, email, role }) {
   const orders = experiments.flatMap((item) => item.variants || []).reduce((sum, item) => sum + Number(item.outcomes?.first_orders || 0), 0);
 
   const requestAiVariants = async (generatedPrompt) => {
-    setGenerationStage("OpenAI đang viết ba cách mở bài…");
+    setGenerationStage("Claude đang viết ba cách mở bài…");
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token) throw new Error("not_authenticated");
     const response = await fetch("/api/staff/growth/generate", {
@@ -262,7 +262,7 @@ export default function GrowthLab({ supabase, email, role }) {
       body: JSON.stringify({ brief, prompt: generatedPrompt }),
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || "openai_failed");
+    if (!response.ok) throw new Error(payload.error || "ai_failed");
     return payload;
   };
 
@@ -313,7 +313,7 @@ export default function GrowthLab({ supabase, email, role }) {
     try {
       const generated = useAi
         ? await requestAiVariants(generatedPrompt)
-        : { model: "Mẫu có sẵn v1", variants: starterVariants(brief).map((variant) => ({ ...variant, rationale: "Mẫu dự phòng theo brief; chưa qua OpenAI." })) };
+        : { model: "Mẫu có sẵn v1", variants: starterVariants(brief).map((variant) => ({ ...variant, rationale: "Mẫu dự phòng theo brief; chưa qua Claude." })) };
       const { experiment, linkFailures } = await persistExperiment({
         generatedPrompt, generatedVariants: generated.variants, generationModel: generated.model,
       });
@@ -325,10 +325,11 @@ export default function GrowthLab({ supabase, email, role }) {
       if (linkFailures) setError(`Thử nghiệm đã tạo thành công, nhưng ${linkFailures} bản chưa nối được với Trung tâm kiến thức. Không cần tạo lại thử nghiệm; mở chủ đề để nối các bản đã có.`);
     } catch (createError) {
       const messages = {
-        openai_not_configured: "Chưa cấu hình OpenAI API cho production. Bạn vẫn có thể dùng mẫu có sẵn bên dưới.",
+        ai_not_configured: "Chưa bật Claude (ANTHROPIC_API_KEY) cho production. Bạn vẫn có thể dùng mẫu có sẵn bên dưới.",
         rate_limited: "Đã dùng 20 lượt tạo trong một giờ. Chờ một lúc rồi thử lại.",
-        openai_unreachable: "Chưa kết nối được OpenAI. Thử lại hoặc dùng mẫu có sẵn.",
-        openai_failed: "OpenAI chưa tạo được nội dung. Kiểm tra API key hoặc hạn mức thanh toán rồi thử lại.",
+        ai_unreachable: "Chưa kết nối được Claude. Thử lại hoặc dùng mẫu có sẵn.",
+        ai_failed: "Claude chưa tạo được nội dung. Kiểm tra API key hoặc hạn mức thanh toán rồi thử lại.",
+        ai_refused: "Claude từ chối brief này. Hãy chỉnh lại nội dung brief.",
         invalid_ai_response: "Kết quả AI không đạt cấu trúc an toàn để lưu. Hãy thử tạo lại.",
         invalid_brief: "Brief còn thiếu người đọc, vấn đề, đề nghị hoặc hành động mong muốn. Bổ sung rồi tạo lại.",
         experiment_failed: "Chưa lưu được phép thử. Cần áp dụng migration Growth AI rồi làm mới.",
@@ -430,11 +431,11 @@ export default function GrowthLab({ supabase, email, role }) {
         <label><span>Đề nghị</span><textarea rows="3" value={brief.offer} onChange={(event) => updateBrief("offer", event.target.value)}/></label>
         <label><span>Hành động mong muốn</span><textarea rows="3" value={brief.cta} onChange={(event) => updateBrief("cta", event.target.value)}/></label>
         <label className={styles.wide}><span>Giả thuyết</span><textarea rows="3" value={brief.hypothesis} onChange={(event) => updateBrief("hypothesis", event.target.value)}/></label>
-        <aside><Target/><div><b>OpenAI viết, Hoàng Long kiểm soát</b><p>AI tạo 3 cách mở bài. Sau đó bộ chấm độc lập kiểm tra: {DEFAULT_GROWTH_RUBRIC.map((item) => item.label).join(" · ")}.</p></div></aside>
+        <aside><Target/><div><b>Claude viết, Hoàng Long kiểm soát</b><p>AI tạo 3 cách mở bài. Sau đó bộ chấm độc lập kiểm tra: {DEFAULT_GROWTH_RUBRIC.map((item) => item.label).join(" · ")}.</p></div></aside>
         <div className={styles.generationActions}>
           <span>{generationStage || "API key chỉ nằm trên máy chủ; nội dung chưa tự đăng."}</span>
           <button type="button" onClick={(event) => createExperiment(event, false)} disabled={saving || !brief.title.trim()}>Dùng mẫu có sẵn</button>
-          <button className={styles.primary} disabled={saving || !brief.title.trim()}>{saving ? <LoaderCircle className={styles.spin}/> : <Sparkles/>}Tạo bằng OpenAI</button>
+          <button className={styles.primary} disabled={saving || !brief.title.trim()}>{saving ? <LoaderCircle className={styles.spin}/> : <Sparkles/>}Tạo bằng Claude</button>
         </div>
       </form>
     </section>}
