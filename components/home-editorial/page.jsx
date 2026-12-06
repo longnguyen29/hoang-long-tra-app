@@ -81,6 +81,7 @@ export default function HeroStudy() {
     </div>
     <nav className={styles.footerNav} aria-label="Khám phá Hoàng Long">
       <Link href={`/company${campaign}`}>Về Hoàng Long</Link>
+      <Link href="/xuc-tien">Hợp tác &amp; xúc tiến</Link>
       <Link href={`/catalog${campaign}`}>Danh mục trà</Link>
       <Link href={`/news${campaign}`}>Bản tin ngành trà</Link>
       <Link href={`/cho-quan${campaign}`}>Mẫu trà cho quán</Link>
