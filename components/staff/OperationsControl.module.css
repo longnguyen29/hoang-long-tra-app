@@ -87,34 +87,6 @@
 .heading > span {
   color: var(--color-muted);
 }
-.tabs {
-  display: flex;
-  gap: var(--space-2xs);
-  padding: 0 var(--page-gutter) var(--space-lg);
-  overflow-x: auto;
-}
-.tabs button,
-.tabs a {
-  min-height: var(--control-height);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  padding-inline: var(--space-sm);
-  border: var(--rule-thin) solid var(--color-rule);
-  border-radius: var(--radius-control);
-  background: var(--color-paper);
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.tabs button[data-active="true"] {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-.tabs svg {
-  width: 1rem;
-}
 .toast {
   position: fixed;
   z-index: 80;
@@ -543,25 +515,6 @@
     font-size: clamp(2.35rem, 11vw, 2.8rem);
     line-height: 0.97;
   }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2xs);
-    padding: 0 var(--space-sm) var(--space-md);
-    overflow: visible;
-  }
-  .tabs button,
-  .tabs a {
-    width: 100%;
-    justify-content: flex-start;
-    padding-inline: var(--space-xs);
-    white-space: normal;
-    text-align: start;
-    line-height: 1.2;
-  }
-  .tabs a {
-    border-style: dashed;
-  }
   .owner,
   .planning {
     margin-inline: var(--space-sm);
@@ -619,34 +572,6 @@
     border-inline-start: var(--rule-thin) solid var(--color-accent);
     line-height: 1.55;
   }
-  .tabs {
-    position: sticky;
-    inset-block-start: calc(var(--topbar-height) + var(--space-lg));
-    grid-column: 1;
-    align-self: start;
-    display: grid;
-    gap: 0;
-    margin-inline-start: var(--page-gutter);
-    padding: 0 var(--space-lg) 0 0;
-    overflow: visible;
-  }
-  .tabs button,
-  .tabs a {
-    width: 100%;
-    min-height: 3.4rem;
-    justify-content: flex-start;
-    padding-inline: var(--space-sm);
-    border: 0;
-    border-block-end: var(--rule-thin) solid var(--color-rule-2);
-    border-radius: 0;
-    background: transparent;
-    text-align: start;
-  }
-  .tabs button[data-active="true"] {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    box-shadow: inset .22rem 0 var(--color-accent);
-  }
   .owner,
   .planning,
   .panel {
@@ -660,23 +585,19 @@
 }
 
 /* Shared outer navigation owns the sidebar; sections form a compact local toolbar. */
-@media(min-width:64rem){.page{display:block}.heading{display:block;padding:var(--space-lg) var(--page-gutter)}.heading>span{display:block;padding:0;border:0;margin-top:var(--space-xs)}.tabs{position:static;display:flex;flex-wrap:wrap;gap:var(--space-2xs);margin:0;padding:var(--space-sm) var(--page-gutter);border-bottom:var(--rule-thin) solid var(--color-rule)}.tabs button,.tabs a{width:auto;min-height:var(--control-height);padding:var(--space-xs);border:var(--rule-thin) solid var(--color-rule);border-radius:var(--radius-control)}.panel,.owner,.planning{margin:var(--space-lg) var(--page-gutter)}.owner{display:block}.owner>section{margin-top:var(--space-md)}}
-
-@media(max-width:48rem){.tabs{display:flex;flex-wrap:wrap}.tabs button,.tabs a{flex:1 0 auto;width:auto;white-space:nowrap;min-height:var(--control-height)}}
+@media(min-width:64rem){.page{display:block}.heading{display:block;padding:var(--space-lg) var(--page-gutter)}.heading>span{display:block;padding:0;border:0;margin-top:var(--space-xs)}.panel,.owner,.planning{margin:var(--space-lg) var(--page-gutter)}.owner{display:block}.owner>section{margin-top:var(--space-md)}}
 
 .duesFilters { display:flex; flex-wrap:wrap; gap:.4rem; margin:var(--space-sm) var(--space-md) }
 .duesFilters button { min-height:44px; padding:0 .75rem; border:1px solid var(--color-rule); background:transparent; color:inherit; font:inherit; cursor:pointer }
 .duesFilters button[aria-pressed="true"] { background:var(--color-ink); color:var(--color-paper) }
 
-/* v3 · one tab style across admin: single scrolling row, same size for tabs and links */
-.tabs{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;gap:.25rem!important;margin:0!important;padding:.5rem var(--page-gutter) 0!important;overflow-x:auto!important;border-bottom:1px solid var(--color-rule-2)!important;background:var(--color-paper);scrollbar-width:none}
+/* Section tabs: one underlined row. Wraps on desktop; scrolls with a fade on phones. */
+.tabs{position:static;display:flex;flex-wrap:nowrap;gap:.25rem;margin:0;padding:.5rem var(--page-gutter) 0;overflow-x:auto;border-bottom:1px solid var(--color-rule-2);background:var(--color-paper);scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs :is(button,a){flex:none!important;display:inline-flex!important;align-items:center;gap:.4rem;width:auto!important;min-height:2.75rem!important;padding:0 .9rem!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--color-muted)!important;font:inherit!important;font-size:var(--text-sm)!important;font-weight:600!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:none!important}
-.tabs :is(button,a):hover{color:var(--color-ink)!important}
-.tabs :is(button[data-active=true],.active){color:var(--color-ink)!important;border-bottom-color:var(--color-accent)!important}
-.tabs svg{width:1rem!important;height:1rem!important}
+.tabs :is(button,a){flex:none;display:inline-flex;align-items:center;gap:.4rem;width:auto;min-height:2.75rem;padding:0 .9rem;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--color-muted);font:inherit;font-size:var(--text-sm);font-weight:600;white-space:nowrap;text-decoration:none;box-shadow:none}
+.tabs :is(button,a):hover{color:var(--color-ink)}
+.tabs :is(button[data-active=true],.active){color:var(--color-ink);border-bottom-color:var(--color-accent)}
+.tabs svg{width:1rem;height:1rem}
 .tabs a::after{content:"↗";margin-left:.1rem;font-size:.75em;opacity:.6}
-
-/* Wrap instead of hiding tabs off-screen on desktop; scroll with a fade on phones. */
-@media (min-width: 64rem) { .tabs { flex-wrap: wrap !important; overflow: visible !important; row-gap: 0 !important; } }
-@media (max-width: 63.99rem) { .tabs { scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); } .tabs::-webkit-scrollbar { display: none; } }
+@media (min-width:64rem){.tabs{flex-wrap:wrap;overflow:visible;row-gap:0}}
+@media (max-width:63.99rem){.tabs{mask-image:linear-gradient(90deg,#000 85%,transparent)}}
