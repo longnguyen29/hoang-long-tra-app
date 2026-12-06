@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -18,8 +17,6 @@ export default function OrdersScreen({email, role, followupId}) {
 
   if (followupId) return <main><SampleFollowups key={followupId} supabase={supabase} role={role} followupId={followupId}/></main>;
 
-  return <>
-    {(role === "admin" || role === "manager") && <Link className="hl-button hl-button--secondary" style={{ margin: "1rem var(--page-gutter)" }} href="/admin/orders/private">Trang mua riêng</Link>}
-    <StaffWorkbench supabase={supabase} email={email} role={role} onLogout={logout}/>
-  </>;
+  // "Trang mua riêng" now lives in the sidebar under Bán hàng.
+  return <StaffWorkbench supabase={supabase} email={email} role={role} onLogout={logout}/>;
 }

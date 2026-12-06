@@ -32,6 +32,7 @@ import { outstandingAmount, isOverdueReceivable, readReceivables, receivableWork
 import { readBlockedOrders } from "@/lib/blocked-orders";
 import { customerOrderHref } from "@/lib/customer-journey";
 import LoadFailure from "./LoadFailure";
+import ScreenBar from "./ScreenBar";
 import styles from "./OperationsControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import MaterialPlanningPanel from "./MaterialPlanningPanel";
@@ -365,25 +366,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div>
-          <Link href="/admin">
-            <ArrowLeft />
-            Điều phối
-          </Link>
-          <span>Operating control</span>
-        </div>
-        <div>
-          <span>
-            <b>{email}</b>
-            <small>Góc nhìn chủ doanh nghiệp</small>
-          </span>
-          <button onClick={load} aria-label="Làm mới">
-            <RefreshCw />
-          </button>
-
-        </div>
-      </header>
+      <ScreenBar area={tab === "finance" ? "Tài chính" : "Kho & sản xuất"} title={({ owner: "Tổng quan vận hành", finance: "Công nợ", batches: "Lô & chất lượng", planning: "Kế hoạch sản xuất", materials: "Vật tư & định mức" })[tab] || "Vận hành"} onRefresh={load} loading={loading}/>
       <section className={styles.heading}>
         <p>Từ doanh thu đến lá trà</p>
         <h1>Vận hành & công nợ</h1>
@@ -641,7 +624,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
         <section className={styles.panel}>
           <header>
             <div>
-              <p>Batch passports</p>
+              <p>Hộ chiếu lô</p>
               <h2>Lô trà & chất lượng</h2>
             </div>
             <div>

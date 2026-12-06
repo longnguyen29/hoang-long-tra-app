@@ -15,6 +15,7 @@ import { contactCandidates, searchCustomer, interestItems, addInterest, removeIn
 import { useDialogFocus } from "./useDialogFocus";
 import LoadingPanel from "@/components/LoadingPanel";
 import LoadFailure from "./LoadFailure";
+import ScreenBar from "./ScreenBar";
 import styles from "./TradePipeline.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import { persistFollowup } from "@/lib/customer-followup-entry";
@@ -580,7 +581,7 @@ export default function TradePipeline({ supabase, email, role }) {
 
   if(!loadedOnce) return <main><LoadingPanel label="Đang tải danh sách khách hàng…"/></main>;
   return <main className={styles.page}>
-    <header className={styles.top}><div><Link href="/admin"><ArrowLeft/>Bàn làm việc</Link></div><div><button onClick={load} disabled={loading} aria-label="Làm mới"><RefreshCw/></button></div></header>
+    <ScreenBar area="Bán hàng" title="Khách hàng" onRefresh={load} loading={loading}/>
     <section className={styles.hero}><div><h1>Khách hàng</h1><span>Quản lý liên hệ, đơn hàng và việc cần làm tiếp theo.</span></div><button onClick={() => setEditing(newOpportunity())}><Plus/>Thêm khách hàng</button></section>
     {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice}><Check/>{notice}</p>}
     <details className={styles.summaryDisclosure}><summary>Tổng quan công việc <span>· {overdue.length} việc quá hạn</span></summary><section className={styles.summary}>

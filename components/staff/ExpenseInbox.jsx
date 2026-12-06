@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import ScreenBar from "./ScreenBar";
 import styles from "./ExpenseInbox.module.css";
 
 const money = (value) => `${Number(value || 0).toLocaleString("vi-VN")} ₫`;
@@ -106,7 +107,7 @@ export default function ExpenseInbox({ supabase, email, onLogout }) {
   };
 
   return <main className={styles.page} data-no-translate>
-    <header className={styles.topbar}><div><Link href="/admin/operations"><ArrowLeft/>{tx(locale,"Operations","Vận hành")}</Link><span>{tx(locale,"Expense inbox","Hộp khoản chi")}</span></div><div><span><b>{email}</b><small>{tx(locale,"Record now · sort later","Ghi trước · xếp sau")}</small></span><button onClick={load} disabled={loading} aria-label={tx(locale,"Refresh","Làm mới")}><RefreshCw/></button><button onClick={onLogout}><LogOut/>{tx(locale,"Sign out","Đăng xuất")}</button></div></header>
+    <ScreenBar area="Tài chính" title="Chi phí" onRefresh={load} loading={loading}/>
     <section className={styles.intro}><div><p>{tx(locale,"Record it as soon as the money leaves","Ghi ngay khi tiền vừa rời tay")}</p><h1>{tx(locale,"Do not let small expenses disappear.","Đừng để khoản nhỏ biến mất.")}</h1><span>{tx(locale,"Just record the amount and description. Classify it into the budget when you have time.","Chỉ cần ghi số tiền và nội dung. Phân loại vào ngân sách khi bạn có thời gian.")}</span></div><nav><Link href="/admin/operations/budget"><CircleDollarSign/>{tx(locale,"Budget","Ngân sách")}</Link></nav></section>
     {error&&<p className={styles.error}><AlertTriangle/>{error}<button onClick={()=>setError("")} aria-label={tx(locale,"Close","Đóng")}>×</button></p>}
     {notice&&<p className={styles.notice}><Check/>{notice}</p>}

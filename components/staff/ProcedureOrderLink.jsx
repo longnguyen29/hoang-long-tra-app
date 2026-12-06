@@ -18,7 +18,7 @@ export default function ProcedureOrderLink({order,role}) {
     } catch {if(active)setError('Chưa tải được tiến độ. Kiểm tra đăng nhập hoặc cấu hình quy trình.');}
     finally {if(active)setLoading(false)}
   })();return()=>{active=false};},[order.id,order.type]);
-  if (order.type!=='wholesale'&&!run) return <section className={styles.orderCard} aria-label="Luồng đơn lẻ"><div><small>ORDER FLOW</small><h3>Đơn lẻ</h3></div><p>Đơn này theo luồng rút gọn: xác nhận → đóng gói → giao hàng; không cần Procedure Run B2B.</p>{loading&&<p>Đang kiểm tra hồ sơ cũ…</p>}{error&&<p role="alert">{error}</p>}</section>;
+  if (order.type!=='wholesale'&&!run) return <section className={styles.orderCard} aria-label="Luồng đơn lẻ"><div><small>ORDER FLOW</small><h3>Đơn lẻ</h3></div><p>Đơn này theo luồng rút gọn: xác nhận → đóng gói → giao hàng; không cần quy trình đơn B2B.</p>{loading&&<p>Đang kiểm tra hồ sơ cũ…</p>}{error&&<p role="alert">{error}</p>}</section>;
   const create=async()=>{setBusy(true);setError('');try{
     const {data:{session}}=await createClient().auth.getSession();
     const response=await fetch('/api/staff/procedures',{method:'POST',headers:{Authorization:`Bearer ${session?.access_token}`,'Content-Type':'application/json'},body:JSON.stringify({orderId:order.id,templateKey:template})});
@@ -33,7 +33,7 @@ export default function ProcedureOrderLink({order,role}) {
         <p><b>{run.progress.percent}%</b> hoàn tất · {run.next_action||'Kiểm tra việc kế tiếp'}{run.stop&&<strong className={styles.stop}>STOP — KHÔNG XẾP / XUẤT HÀNG</strong>}</p>
         <div className={styles.miniStages}>{run.stages?.map(stage=><span key={stage.key} data-done={stage.done===stage.total}>{stage.label} {stage.done===stage.total?'✓':`${stage.done}/${stage.total}`}</span>)}</div>
       </>}
-      <Link className={styles.primary} href={`/admin/procedures/${run.id}`}>Mở Procedure Run →</Link>
+      <Link className={styles.primary} href={`/admin/procedures/${run.id}`}>Mở quy trình đơn →</Link>
     </>:['admin','manager'].includes(role)?order.stage==='new_order'?<p>Xác nhận đơn trước khi bắt đầu quy trình.</p>:<div className={styles.startRow}><select aria-label="Mẫu quy trình" value={template} onChange={event=>setTemplate(event.target.value)}><option value="domestic_b2b">Giao sỉ trong nước</option><option value="export_b2b">Xuất khẩu B2B</option></select><button className={styles.primary} onClick={create} disabled={busy}>{busy?'Đang tạo…':'Bắt đầu quy trình'}</button></div>:<p>Quản lý sẽ mở quy trình khi đơn được xác nhận.</p>}
     {error&&<p role="alert">{error}</p>}
   </section>;

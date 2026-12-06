@@ -310,7 +310,7 @@ export default function CustomerMemoryPage() {
 
   return <main className={styles.main}>
     <header className={styles.header}>
-      <div><p className={styles.eyebrow}><Sparkles size={14}/> HOÀNG LONG CUSTOMER INTELLIGENCE</p>
+      <div><p className={styles.eyebrow}><Sparkles size={14}/> BÁN HÀNG · HỒ SƠ KHÁCH</p>
         <h1>Trí nhớ khách hàng</h1><p>Nhớ điều khách nói, điều mình đã hứa, và việc cần làm tiếp theo.</p>
       </div>
       <button className={styles.primary} type="button" onClick={()=>{setAttach(false);setOpenCapture(x=>!x);}}><Plus size={17}/> Ghi hội thoại</button>

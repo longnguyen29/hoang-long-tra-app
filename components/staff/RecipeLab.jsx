@@ -33,6 +33,7 @@ import {
   versionSeed,
 } from "@/lib/recipe-lab";
 import LoadFailure from "./LoadFailure";
+import ScreenBar from "./ScreenBar";
 import styles from "./RecipeLab.module.css";
 
 const money = (value) => value === null || value === undefined || value === ""
@@ -290,11 +291,9 @@ export default function RecipeLab({ supabase, email }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div><Link href="/admin"><ArrowLeft/>Bảng điều khiển</Link><span>Phòng công thức</span></div>
+      <ScreenBar area="Kho & sản xuất" title="Công thức & R&D" onRefresh={() => load()} loading={loading}>
         <nav aria-label="Khu vực Phòng công thức"><Link href="/admin/recipes?view=radar"><Radar/>Radar</Link><Link data-active href="/admin/recipes?view=lab"><Beaker/>Công thức</Link></nav>
-        <button onClick={() => load()} aria-label="Làm mới dữ liệu"><RefreshCw/></button>
-      </header>
+      </ScreenBar>
 
       <section className={styles.heading}>
         <div><p>Recipe development</p><h1>Công thức & thử nghiệm</h1><span>Gắn công thức với khách, trà, lô sản xuất và giá vốn—rồi giữ lại đúng phiên bản đã được nếm và chốt.</span></div>

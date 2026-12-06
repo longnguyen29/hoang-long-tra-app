@@ -22,6 +22,7 @@ import {
   WalletCards,
   X,
 } from "lucide-react";
+import ScreenBar from "./ScreenBar";
 import styles from "./BudgetControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 
@@ -315,17 +316,7 @@ export default function BudgetControl({ supabase, email, role, onLogout }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <div>
-          <Link href="/admin/operations"><ArrowLeft />Vận hành</Link>
-          <span>Ngân sách & đầu tư</span>
-        </div>
-        <div className={styles.identity}>
-          <span><b>{email}</b><small>{role}</small></span>
-          <button onClick={() => load(periodId)} disabled={loading} aria-label="Làm mới ngân sách"><RefreshCw /></button>
-          <button onClick={onLogout}><LogOut />Đăng xuất</button>
-        </div>
-      </header>
+      <ScreenBar area="Tài chính" title="Ngân sách" onRefresh={() => load(periodId)} loading={loading}/>
 
       <section className={styles.intro}>
         <div>

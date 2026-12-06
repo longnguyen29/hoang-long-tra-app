@@ -9,6 +9,7 @@ import {
 import { recommendHouseTea } from "@/lib/house-recipes";
 import { RADAR_MARKETS, RADAR_STAGES, safeExternalUrl } from "@/lib/recipe-radar";
 import { uid } from "@/lib/recipe-lab";
+import ScreenBar from "./ScreenBar";
 import styles from "./RecipeRadar.module.css";
 
 const SOURCE_LABELS = { "google-news": "Tin & menu", youtube: "YouTube", reddit: "Reddit", manual: "Đã lưu tay" };
@@ -178,14 +179,12 @@ export default function RecipeRadar({ supabase, email }) {
   if (loading) return <main className={styles.state}><RefreshCw/><p>Đang mở Radar…</p></main>;
 
   return <main className={styles.page}>
-    <header className={styles.top}>
-      <Link href="/admin"><ArrowLeft/>Bảng điều khiển</Link>
+    <ScreenBar area="Kho & sản xuất" title="Công thức & R&D" onRefresh={() => load()} loading={loading}>
       <nav aria-label="Khu vực Phòng công thức"><Link data-active href="/admin/recipes?view=radar"><Radar/>Radar</Link><Link href="/admin/recipes?view=lab"><Beaker/>Công thức</Link></nav>
-      <button onClick={() => load()} aria-label="Làm mới dữ liệu"><RefreshCw/></button>
-    </header>
+    </ScreenBar>
 
     <section className={styles.heading}>
-      <div><p>Global menu intelligence</p><h1>Thấy trước khi quen mắt.</h1><span>Radar đọc tín hiệu menu ở nhiều thị trường, so với Việt Nam và chỉ đưa những ý tưởng có bằng chứng vào hàng chờ thử.</span></div>
+      <div><p>Radar thực đơn</p><h1>Thấy trước khi quen mắt.</h1><span>Radar đọc tín hiệu menu ở nhiều thị trường, so với Việt Nam và chỉ đưa những ý tưởng có bằng chứng vào hàng chờ thử.</span></div>
       <div><button className={styles.secondary} onClick={() => setSignalDraft(blankSignal())}><Link2/>Lưu một đường dẫn</button><button className={styles.primary} disabled={working} onClick={runScan}>{working ? <RefreshCw className={styles.spinning}/> : <Radar/>}{working ? "Đang quét…" : "Quét ngay"}</button></div>
     </section>
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ClipboardList, Sparkles } from "lucide-react";
 import { dashboardTextError, PLAN_TITLE_LIMIT } from "@/lib/dashboard-task-input";
+import ScreenBar from "./ScreenBar";
 import styles from "./AssistantDesk.module.css";
 import { AI_ERROR_MESSAGES } from "@/lib/claude";
 
@@ -103,7 +104,7 @@ export default function AssistantDesk({ supabase, userId }) {
   };
 
   return <main className={styles.page}>
-    <header className={styles.bar}><Link href="/admin"><ArrowLeft size={18}/> Bảng điều khiển</Link><span>HOUSE OF HOÀNG LONG</span></header>
+    <ScreenBar area="Bán hàng" title="Trợ lý Hoàng Long"/>
     <div className={styles.wrap}>
       <div className={styles.intro}><p className={styles.eyebrow}>TRỢ LÝ VẬN HÀNH</p><h1>Một cuộc trao đổi.<br/><em>Những việc rõ ràng.</em></h1><p>Dán tin nhắn hoặc ghi chú. Trợ lý giúp bạn tóm tắt và chuẩn bị việc cần làm, trước khi bạn quyết định lưu.</p></div>
       <div className={styles.layout}>

@@ -180,3 +180,23 @@
 @media(max-width: 24rem) { .externalVehicleFields { grid-template-columns: minmax(0,1fr); } }
 .detailReadStatus{font-size:.875rem;color:var(--color-muted);margin:.5rem var(--space-md)}
 .orderList>button:active,.orderDetailNav>button:active{background:var(--color-paper-3)}
+
+/* v3 · numbers first, then the queue beside the order book on one row
+ * (metrics sat between them, pushing the order book to a half-empty row). */
+.workspace>.metrics{order:-1;margin-top:var(--space-md)}
+@media(max-width:63.99rem){.board,.orders{grid-column:1/-1}}
+@media(max-width:74.99rem){.workspace{display:flex;flex-direction:column;gap:var(--space-md)}.workspace>*{min-width:0}}
+
+/* Views: one job per screen instead of six stacked panels. */
+.viewTabs{position:sticky;z-index:16;inset-block-start:0;display:flex;gap:var(--space-3xs);margin:0;padding:var(--space-2xs) var(--page-gutter);overflow-x:auto;background:var(--color-paper-2);border-block-end:var(--rule-thin) solid var(--color-rule-2);scrollbar-width:none}
+.viewTabs::-webkit-scrollbar{display:none}
+.viewTabs button{display:inline-flex;align-items:center;gap:var(--space-2xs);flex:none;min-height:var(--control-height);padding:0 var(--space-sm);border:var(--rule-thin) solid transparent;border-radius:999px;background:transparent;color:var(--color-ink-2);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
+.viewTabs button:hover{border-color:var(--color-rule)}
+.viewTabs button[aria-current=page]{background:var(--color-ink);color:var(--color-paper)}
+.viewTabs span{min-width:1.4rem;padding:0 .4rem;border-radius:999px;background:var(--color-accent);color:var(--color-paper);font-size:var(--text-xs);text-align:center}
+.workspace[data-view="orders"]>:is(.inbox,.relationships,.customers,[id="sample-followups"]){display:none}
+.workspace[data-view="followups"]>:is(.board,.metrics,.orders,.inbox,.relationships,.customers){display:none}
+.workspace[data-view="inbox"]>:is(.board,.metrics,.orders,.relationships,.customers,[id="sample-followups"]){display:none}
+.workspace[data-view="contacts"]>:is(.board,.metrics,.orders,.inbox,.customers,[id="sample-followups"]){display:none}
+.workspace[data-view="customers"]>:is(.board,.metrics,.orders,.inbox,.relationships,[id="sample-followups"]){display:none}
+.workspace:not([data-view="orders"])>:first-child:not(.error){margin-top:var(--space-md)}

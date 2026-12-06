@@ -21,6 +21,10 @@ import {
   Scale,
   Sparkles,
   X,
+  ClipboardCheck,
+  Receipt,
+  UserPlus,
+  WalletCards,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { buildJourneyQueue, customerOrderHref, journeyWorkHref, relativeDueLabel } from "@/lib/customer-journey";
@@ -266,6 +270,15 @@ function buildMetrics(snapshot, mode) {
     ["Ngân sách khả dụng", money(Math.max(0, Number(budget.allocated || 0) - Number(budget.committed || 0))), "đã duyệt, chưa cam kết"],
     ["Pipeline đến hạn", queue.pipeline_due || 0, "cơ hội"],
   ];
+}
+
+// Collapsed section that only mounts (and loads data for) its content once opened.
+function LazyPanel({ title, note, children }) {
+  const [opened, setOpened] = useState(false);
+  return <details className={styles.panel} onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
+    <summary><span><b>{title}</b>{note && <small>{note}</small>}</span><ChevronRight aria-hidden="true"/></summary>
+    {opened && <div className={styles.panelBody}>{children}</div>}
+  </details>;
 }
 
 export default function MorningDesk({ supabase, email, role, onLogout }) {
@@ -575,83 +588,34 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
     ["orders", "/admin/orders#orders", "Sổ đơn hàng", BookOpenCheck],
   ].filter(([module]) => allowedModules === null || allowedModules.includes(module));
   const completedFocus = focus.filter((item) => item.status === "done").length;
+  // One tap to the jobs people start every day.
+  const quickActions = [
+    ["orders", "/admin/orders?new=1", "Tạo đơn", Plus],
+    ["pipeline", "/admin/pipeline", "Khách hàng", UserPlus],
+    ["work", "/admin/work", "Giao việc", ClipboardCheck],
+    ["operations", "/admin/operations/expenses", "Ghi chi phí", Receipt],
+    ["operations", "/admin/operations?tab=finance", "Công nợ", WalletCards],
+  ].filter(([module]) => allowedModules === null || allowedModules.includes(module));
 
   return (
     <main className={styles.shell}>
-
-
       <section className={styles.desk}>
         <header className={styles.topbar}>
-          <div>
+          <div className={styles.titleBlock}>
             <p>{dayLabel(locale)}</p>
             <h1>Hôm nay</h1>
           </div>
-          <div className={styles.identity}>
-            <span><b>{email}</b><small>{role}</small></span>
-            <button onClick={() => { load(); loadActivityExtras(); setCycleRevision(value=>value+1); }} disabled={loading || activityExtras.loading} aria-label="Làm mới bàn ngày"><RefreshCw className={loading ? styles.spin : ""} /></button>
-          </div>
-        </header>
-
-        {quickLinks.length > 0 && <nav className={styles.shortcuts} aria-label="Truy cập nhanh">{quickLinks.map(([, href, label, Icon]) =>
-          <Link key={href} href={href}><Icon aria-hidden="true"/><span>{label}</span><ArrowRight aria-hidden="true"/></Link>
-        )}</nav>}
-
-        {error && <p className={styles.error} role="alert"><AlertTriangle />{error}<button onClick={() => setError("")} aria-label="Đóng thông báo">×</button></p>}
-
-
-
-        {(allowedModules===null || allowedModules.includes("control")) &&
-          <BusinessCycleMap supabase={supabase} revision={cycleRevision}/>}
-
-        <div className={styles.todayOverview}>
-          <section className={styles.exceptions}>
-            <header className={styles.sectionHeader}>
-              <div><h2>Cần xử lý</h2></div>
-              <span>{!snapshot || dataIncomplete ? "—" : exceptions.length} {locale === "en" ? (exceptions.length === 1 ? "item" : "items") : "mục"}</span>
-            </header>
-            {loading && !snapshot ? (
-              <div className={styles.skeleton} aria-label="Đang tải ngoại lệ"><i /><i /><i /></div>
-            ) : dataIncomplete ? (<p role="status">Chưa thể xác nhận danh sách công việc. <button onClick={load}>Thử tải lại</button></p>) : exceptions.length ? (
-              <div id="today-exceptions" className={styles.exceptionRows}>
-                {(showAllExceptions ? exceptions : exceptions.slice(0, 3)).map((item) => {
-                  const app = APPS[item.appKey];
-                  return (
-                    <article key={item.id} data-level={item.level}>
-                      <span className={styles.signal}>{item.level === "critical" ? <AlertTriangle /> : item.level === "attention" ? <Scale /> : <Circle />}</span>
-                      <div><b>{item.title}</b><p>{item.detail}</p><small>{app.label}</small></div>
-                      <button onClick={() => pinException(item)} disabled={saving || focus.length >= 3}><Plus />Ghim</button>
-                      <Link href={item.href} onClick={(event) => openApp(event, { ...app, href: item.href }, { exception: item.id })} aria-label={`Mở ${item.title}`}><ChevronRight /></Link>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className={styles.clearState}><CheckCircle2 /><div><b>Chưa có việc nào cần xử lý trong góc nhìn này.</b></div></div>
-            )}
-            {snapshot && !dataIncomplete && exceptions.length > 3 &&
-              <button type="button" className={styles.moreToday} aria-expanded={showAllExceptions} aria-controls="today-exceptions"
-                onClick={() => setShowAllExceptions(value => !value)}>{showAllExceptions ? "Thu gọn" : `Xem đủ ${exceptions.length} việc`}</button>}
-          </section>
-          <RecentStaffActivity records={{ ...activity, ...activityExtras }}
-            loading={loading || activityExtras.loading} incomplete={dataIncomplete || activityExtras.incomplete} />
-
-        </div>
-
-        {(allowedModules === null || allowedModules.includes("orders")) && <OrderJourneyMap
-          supabase={supabase} allowedModules={allowedModules} />}
-
-        <details className={styles.todayDetails}>
-          <summary>Ưu tiên, số liệu và công cụ</summary>
-        <section className={styles.brief}>
-          <div className={styles.briefCopy}>
-            <h2>Góc nhìn</h2>
-          </div>
-          <div className={styles.modeTabs} role="tablist" aria-label="Góc nhìn buổi sáng">
+          <div className={styles.modeTabs} role="tablist" aria-label="Góc nhìn">
             {MODES.map(([id, label]) => <button key={id} role="tab" aria-selected={mode === id} onClick={() => saveMode(id)}>{label}</button>)}
           </div>
-        </section>
+          <button className={styles.refresh} onClick={() => { load(); loadActivityExtras(); setCycleRevision(value=>value+1); }} disabled={loading || activityExtras.loading} aria-label="Làm mới số liệu hôm nay"><RefreshCw className={loading ? styles.spin : ""} /><span>Làm mới</span></button>
+        </header>
 
-        {canReview && <Link className={styles.assistantShortcut} href="/admin/assistant"><Sparkles size={18}/><span><b>Trợ lý Hoàng Long</b><small>Dán chat để chuẩn bị đơn và việc cần làm</small></span><ArrowRight size={18}/></Link>}
+        {quickActions.length > 0 && <nav className={styles.quickActions} aria-label="Thao tác nhanh">
+          {quickActions.map(([module, href, label, Icon]) => <Link key={href} href={href} prefetch={false}><Icon aria-hidden="true"/>{label}</Link>)}
+        </nav>}
+
+        {error && <p className={styles.error} role="alert"><AlertTriangle />{error}<button onClick={() => setError("")} aria-label="Đóng thông báo">×</button></p>}
 
         <section className={styles.metrics} aria-label="Sự thật vận hành">
           {metrics.map(([label, value, note]) => (
@@ -663,8 +627,36 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
           ))}
         </section>
 
-        <div className={styles.workGrid}>
-          <div className={styles.primaryColumn}>
+        <div className={styles.todayGrid}>
+          <div className={styles.todayMain}>
+            <section className={styles.exceptions}>
+              <header className={styles.sectionHeader}>
+                <div><h2>Cần xử lý</h2></div>
+                <span>{!snapshot || dataIncomplete ? "—" : exceptions.length} {locale === "en" ? (exceptions.length === 1 ? "item" : "items") : "mục"}</span>
+              </header>
+              {loading && !snapshot ? (
+                <div className={styles.skeleton} aria-label="Đang tải ngoại lệ"><i /><i /><i /></div>
+              ) : dataIncomplete ? (<p role="status">Chưa thể xác nhận danh sách công việc. <button onClick={load}>Thử tải lại</button></p>) : exceptions.length ? (
+                <div id="today-exceptions" className={styles.exceptionRows}>
+                  {(showAllExceptions ? exceptions : exceptions.slice(0, 5)).map((item) => {
+                    const app = APPS[item.appKey];
+                    return (
+                      <article key={item.id} data-level={item.level}>
+                        <span className={styles.signal}>{item.level === "critical" ? <AlertTriangle /> : item.level === "attention" ? <Scale /> : <Circle />}</span>
+                        <div><b>{item.title}</b><p>{item.detail}</p><small>{app.label}</small></div>
+                        <button onClick={() => pinException(item)} disabled={saving || focus.length >= 3}><Plus />Ghim</button>
+                        <Link href={item.href} onClick={(event) => openApp(event, { ...app, href: item.href }, { exception: item.id })} aria-label={`Mở ${item.title}`}><ChevronRight /></Link>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className={styles.clearState}><CheckCircle2 /><div><b>Chưa có việc nào cần xử lý trong góc nhìn này.</b></div></div>
+              )}
+              {snapshot && !dataIncomplete && exceptions.length > 5 &&
+                <button type="button" className={styles.moreToday} aria-expanded={showAllExceptions} aria-controls="today-exceptions"
+                  onClick={() => setShowAllExceptions(value => !value)}>{showAllExceptions ? "Thu gọn" : `Xem đủ ${exceptions.length} việc`}</button>}
+            </section>
             <section className={styles.focusSection}>
               <header className={styles.sectionHeader}>
                 <div><h2>Ba việc phải tiến</h2><p>Ít việc hơn, nhưng mỗi việc có đích đến rõ.</p></div>
@@ -707,11 +699,39 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
                 </article>)}
               </div>}
             </section>
-
           </div>
+          <aside className={styles.todaySide}>
+            {(quickLinks.length > 0 || canReview) && <nav className={styles.shortcuts} aria-label="Truy cập nhanh">
+              {quickLinks.map(([, href, label, Icon]) => <Link key={href} href={href}><Icon aria-hidden="true"/><span>{label}</span><ArrowRight aria-hidden="true"/></Link>)}
+              {canReview && <Link href="/admin/assistant"><Sparkles aria-hidden="true"/><span>Trợ lý Hoàng Long</span><ArrowRight aria-hidden="true"/></Link>}
+            </nav>}
+            <section className={styles.resume}>
+              <div><RotateCcw /><span>Tiếp tục từ lần trước</span></div>
+              <h2>{resume.label}</h2>
+              <p>{resumePreference.last_href ? (locale === "en" ? `You left the desk ${relativeUpdate(resumePreference.updated_at, locale)}.` : `Đã rời bàn ${relativeUpdate(resumePreference.updated_at, locale)}.`) : "Chưa có phiên trước. Mở app phù hợp với góc nhìn hiện tại."}</p>
+              <Link href={resume.href} onClick={(event) => openApp(event, resume)}>Tiếp tục<ArrowRight /></Link>
+            </section>
+            <RecentStaffActivity records={{ ...activity, ...activityExtras }}
+              loading={loading || activityExtras.loading} incomplete={dataIncomplete || activityExtras.incomplete} />
+          </aside>
+        </div>
 
-          <aside className={styles.contextColumn}>
-            {canReview && <section className={styles.testReminder}>
+        <section className={styles.deeper} aria-labelledby="deeper-title">
+          <h2 id="deeper-title">Theo dõi sâu</h2>
+          {(allowedModules === null || allowedModules.includes("orders")) && <LazyPanel title="Toàn cảnh vận hành" note="Luồng đơn qua từng khâu">
+            <OrderJourneyMap supabase={supabase} allowedModules={allowedModules} />
+          </LazyPanel>}
+          {(allowedModules===null || allowedModules.includes("control")) && <LazyPanel title="Nhịp kinh doanh" note="Chu kỳ hiện tại và điều kiện chuyển nhịp">
+            <BusinessCycleMap supabase={supabase} revision={cycleRevision}/>
+          </LazyPanel>}
+          {canReview && <LazyPanel title="Kế hoạch & lịch" note="Kế hoạch, nhắc hẹn và nghĩa vụ định kỳ">
+            <DashboardPlanner supabase={supabase} />
+          </LazyPanel>}
+          <LazyPanel title="Hỏi thăm sau mẫu" note="Khách đã nhận mẫu cần được hỏi lại">
+            <SampleFollowups supabase={supabase} role={role}/>
+          </LazyPanel>
+          {canReview && <LazyPanel title="Phép thử đang mở" note="Các trang A/B cần gửi cho nhóm quán">
+            <section className={styles.testReminder}>
               <div className={styles.testReminderMeta}><span><FlaskConical />Phép thử cần tiếp tục</span><small>3 thử nghiệm</small></div>
               <h2>Các đường thử đang mở</h2>
               <p>Gửi từng cặp đường dẫn cho nhóm quán tương đương. Giữ cùng thông điệp và kênh; chỉ thay trải nghiệm cần kiểm tra.</p>
@@ -742,15 +762,9 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
                 onClick={(event) => openApp(event, APPS.growth, { reminder: "sample-funnel-ab-test" })}>
                 Xem số liệu trong Công cụ<ChevronRight />
               </Link>
-            </section>}
-
-            <section className={styles.resume}>
-              <div><RotateCcw /><span>Tiếp tục từ lần trước</span></div>
-              <h2>{resume.label}</h2>
-              <p>{resumePreference.last_href ? (locale === "en" ? `You left the desk ${relativeUpdate(resumePreference.updated_at, locale)}.` : `Đã rời bàn ${relativeUpdate(resumePreference.updated_at, locale)}.`) : "Chưa có phiên trước. Mở app phù hợp với góc nhìn hiện tại."}</p>
-              <Link href={resume.href} onClick={(event) => openApp(event, resume)}>Tiếp tục<ArrowRight /></Link>
             </section>
-
+          </LazyPanel>}
+          <LazyPanel title="Điều công ty cần nhớ" note={`${memory.inbox_count || 0} ghi nhận chờ duyệt`}>
             <section className={styles.memory}>
               <header className={styles.sectionHeader}>
                 <div><h2>Điều công ty cần nhớ</h2><p>Ghi nhận trước, duyệt sau. Không tự biến chat thành quy tắc.</p></div>
@@ -799,16 +813,11 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
                 </div>
               )}
             </section>
-          </aside>
-        </div>
-
-        {canReview && <DashboardPlanner supabase={supabase} />}
-        <SampleFollowups supabase={supabase} role={role}/>
-        </details>
-
+          </LazyPanel>
+        </section>
 
         <footer className={styles.footer}>
-          <span>Hoàng Long · Bảng điều khiển</span>
+          <span>{email} · {role}</span>
           <p>Dữ liệu thật ở app nguồn. Quyết định chỉ thành trí nhớ sau khi được duyệt.</p>
         </footer>
       </section>
