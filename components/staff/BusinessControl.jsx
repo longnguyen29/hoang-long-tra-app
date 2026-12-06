@@ -40,6 +40,7 @@ import BusinessMetrics from "./BusinessMetrics";
 import BusinessRankings from "./BusinessRankings";
 import BusinessGrowthPlan from "./BusinessGrowthPlan";
 import AppUpdates from "./AppUpdates";
+import ScreenBar from "./ScreenBar";
 import styles from "./BusinessControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 
@@ -398,25 +399,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div>
-          <Link href="/admin">
-            <ArrowLeft />
-            Điều phối
-          </Link>
-          <span>Báo cáo & thiết lập</span>
-        </div>
-        <div>
-          <span>
-            <b>{email}</b>
-            <small>Quản trị bán hàng</small>
-          </span>
-          <button onClick={load} disabled={loading} aria-label="Làm mới">
-            <RefreshCw />
-          </button>
-
-        </div>
-      </header>
+      <ScreenBar area="Báo cáo & thiết lập" title={tabs.find(([id]) => id === tab)?.[1]} onRefresh={load} loading={loading}/>
       <section className={styles.heading}>
         <p>Sổ bán hàng & thiết lập</p>
         <h1>Báo cáo & thiết lập</h1>
@@ -451,7 +434,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
         <section className={styles.panel}>
           <header>
             <div>
-              <p>Monthly ledger</p>
+              <p>Sổ tháng</p>
               <h2>Bức tranh tháng</h2>
             </div>
             <input
@@ -476,7 +459,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
           </div>
           <div className={styles.tax}>
             <div>
-              <p>Tax desk</p>
+              <p>Thuế &amp; chứng từ</p>
               <h3>Đơn cần chứng từ</h3>
               <span>
                 {report.taxable.length} đơn · VAT ước tính {money(report.vat)}

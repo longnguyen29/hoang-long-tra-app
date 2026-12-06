@@ -1,6 +1,6 @@
 import {
   BarChart3, Beaker, ClipboardCheck, ClipboardList, FlaskConical,
-  Handshake, Settings2, Sprout, Search, ListChecks, Network, Files, BrainCircuit, Sparkles,
+  Handshake, Settings2, Sprout, Search, ListChecks, Network, Files, BrainCircuit, Sparkles, Factory, Globe2,
 } from "lucide-react";
 
 export const STAFF_APPS = {
@@ -83,17 +83,26 @@ export const STAFF_APP_GROUPS = [
 
 export const STAFF_APP_LIST = STAFF_APP_GROUPS.flatMap((group) => group.keys.map((key) => STAFF_APPS[key]));
 
+// Five job-based areas. Links may point straight at a tab inside a screen
+// (?tab=…); activeStaffWorkLink() highlights the most specific match.
 export const STAFF_WORK_AREAS = [
   { id: "sales", label: "Bán hàng", icon: Handshake, links: [
     { module: "pipeline" }, { module: "orders" },
     { module: "orders", label: "Trang mua riêng", href: "/admin/orders/private" },
+    { module: "orders", label: "Hỏi thăm sau mẫu", href: "/admin/orders#sample-followups" },
     { module: "customerMemory" }, { module: "discovery" }, { module: "partnerNetwork" },
-    { module: "assistant" }, { module: "growth" },
+    { module: "assistant" },
+    { module: "control", label: "Ưu đãi & mã giảm giá", href: "/admin/control?tab=offers" },
+    { module: "control", label: "Đánh giá khách hàng", href: "/admin/control?tab=reviews" },
   ] },
-  { id: "operations", label: "Vận hành", icon: ClipboardCheck, links: [
-    { module: "work" }, { module: "operations", label: "Kho & sản xuất" }, { module: "procedures" },
-    { module: "recipes" }, { module: "productDevelopment" }, { module: "suppliers" },
-    { module: "knowledge" }, { module: "documents" },
+  { id: "operations", label: "Kho & sản xuất", icon: Factory, links: [
+    { module: "work" },
+    { module: "operations", label: "Tổng quan vận hành" },
+    { module: "operations", label: "Lô & chất lượng", href: "/admin/operations?tab=batches" },
+    { module: "operations", label: "Kế hoạch sản xuất", href: "/admin/operations?tab=planning" },
+    { module: "operations", label: "Vật tư & định mức", href: "/admin/operations?tab=materials" },
+    { module: "procedures" }, { module: "suppliers" },
+    { module: "productDevelopment" }, { module: "recipes" },
   ] },
   { id: "finance", label: "Tài chính", icon: BarChart3, links: [
     { module: "operations", label: "Công nợ", href: "/admin/operations?tab=finance" },
@@ -101,14 +110,31 @@ export const STAFF_WORK_AREAS = [
     { module: "operations", label: "Chi phí", href: "/admin/operations/expenses" },
     { module: "operations", label: "Ngân sách", href: "/admin/operations/budget" },
     { module: "control", label: "Báo cáo kinh doanh", href: "/admin/control?tab=reports" },
+    { module: "control", label: "Chỉ số kinh doanh", href: "/admin/control?tab=metrics" },
+    { module: "control", label: "Kế hoạch tăng trưởng", href: "/admin/control?tab=plan" },
+    { module: "control", label: "Xếp hạng", href: "/admin/control?tab=rankings" },
     { module: "control", label: "Thanh toán", href: "/admin/control?tab=payment" },
   ] },
-  { id: "system", label: "Quản trị hệ thống", icon: Settings2, links: [
-    { module: "house" },
+  { id: "content", label: "Nội dung & website", icon: Globe2, links: [
+    { module: "house" }, { module: "growth" }, { module: "knowledge" }, { module: "documents" },
+    { label: "Xem website", href: "/", external: true },
+    { label: "Cổng hợp tác & xúc tiến", href: "/xuc-tien", external: true },
+  ] },
+  { id: "system", label: "Hệ thống", icon: Settings2, links: [
     { module: "control", label: "Tích hợp & kết nối", href: "/admin/control?tab=connections" },
     { label: "Quyền thành viên", href: "/admin/team-access", accessAdminOnly: true },
-    { label: "Xem website", href: "/", external: true },
+    { module: "control", label: "Cập nhật ứng dụng", href: "/admin/control?tab=updates" },
+    { module: "control", label: "Khôi phục dữ liệu đã xóa", href: "/admin/control?tab=bin" },
+    { label: "Bàn quản lý cũ", href: "/admin/legacy" },
   ] },
+];
+
+// Bottom bar on phones: the four places staff open most, plus the full menu.
+export const STAFF_MOBILE_TABS = [
+  { href: "/admin", label: "Hôm nay", module: null },
+  { href: "/admin/orders", label: "Đơn hàng", module: "orders" },
+  { href: "/admin/pipeline", label: "Khách hàng", module: "pipeline" },
+  { href: "/admin/work", label: "Việc", module: "work" },
 ];
 
 export function visibleStaffWorkAreas(allowedModules, partnerNetworkEnabled, canManageAccess) {

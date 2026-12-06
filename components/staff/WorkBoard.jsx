@@ -9,6 +9,7 @@ import {
   Share2, UserRound, UsersRound, X,
 } from "lucide-react";
 import LoadFailure from "./LoadFailure";
+import ScreenBar from "./ScreenBar";
 import styles from "./WorkBoard.module.css";
 
 const OPEN_STATUSES = new Set(["assigned", "in_progress", "blocked"]);
@@ -216,11 +217,7 @@ export default function WorkBoard({ supabase, userId, email, role, onLogout }) {
 
   if(dataFailure)return <LoadFailure onRetry={()=>load()} loading={loading}/>;
   return <main className={styles.shell} data-no-translate>
-    <header className={styles.topbar}>
-      <div className={styles.brand}><span aria-hidden="true">皇龍</span><b>Hoàng Long</b></div>
-      <nav aria-label="Công việc"><Link href={canAssign && allowedModules === null ? "/admin" : "/admin/work"}><ArrowLeft/> {canAssign && allowedModules === null ? "Bảng điều khiển" : "Việc của tôi"}</Link></nav>
-      <div className={styles.identity}><span><b>{profileById[userId]?.display_name || email}</b><small>{canAssign ? "Quản lý" : "Nhân viên"}</small></span><button onClick={load} disabled={loading} aria-label="Làm mới"><RefreshCw className={loading ? styles.spin : ""}/></button></div>
-    </header>
+    <ScreenBar area="Kho & sản xuất" title={canAssign ? "Giao việc" : "Việc của tôi"} onRefresh={load} loading={loading}/>
 
     <section className={styles.hero}>
       <div><p>{canAssign ? "Bàn giao việc" : "Phiếu việc của bạn"}</p><h1>{canAssign ? "Một việc. Một người. Một hạn." : "Việc cần làm hôm nay."}</h1><span>{canAssign ? "Giao rõ từ đầu để người làm không phải hỏi lại." : "Mở từng phiếu, làm theo hướng dẫn và báo ngay nếu bị vướng."}</span></div>

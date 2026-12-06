@@ -5,7 +5,7 @@ This is a real, database-backed feature, not the static prototype.
 ## What works after deploy and migration
 - Visit /admin/customer-memory as an admin/manager (existing Supabase Auth role).
 - Paste a Zalo personal chat, Facebook exchange, call notes, or tasting feedback. Add later messages to the same customer from the right page.
-- The server stores each message in a private Supabase table, generates a suggested reply with OPENAI_API_KEY, and remembers customer preferences, historical quoted prices, sample feedback and commitments **only when it can show a literal quote from the message**.
+- The server stores each message in a private Supabase table, generates a suggested reply with Claude (ANTHROPIC_API_KEY), and remembers customer preferences, historical quoted prices, sample feedback and commitments **only when it can show a literal quote from the message**.
 - Suggested replies are drafts, NOT external customer messages. Editing, approval, copy and snooze work in the CRM. Telegram can notify with an inline approve/snooze button.
 - Messenger Page inbound events can arrive automatically when the Meta webhook is subscribed. Personal Zalo cannot be monitored with the Zalo OA API.
 
@@ -13,7 +13,7 @@ This is a real, database-backed feature, not the static prototype.
 1. Deploy from a reviewed pull request. Do not commit real conversations, page IDs, tokens or bot credentials to this public repository.
 2. Apply **supabase/migrations/0103_customer_memory_inbox.sql** to the same Supabase project as the main Hoàng Long app. It uses manager-only SELECT RLS; only server/service_role writes.
 3. Deploy to Vercel, preserving existing server env NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.
-4. Reuse OPENAI_API_KEY already configured for /admin/assistant, or set it as a server-only Vercel environment variable. Optionally set CUSTOMER_MEMORY_MODEL (defaults to gpt-5-mini). Never put credentials in NEXT_PUBLIC_ variables.
+4. Reuse ANTHROPIC_API_KEY already configured for /admin/assistant, or set it as a server-only Vercel environment variable. Optionally set CLAUDE_MEMORY_MODEL (defaults to claude-sonnet-5-5). Never put credentials in NEXT_PUBLIC_ variables.
 5. Confirm /admin/customer-memory opens for an admin/manager. Start with a fictional customer (no personal data) and test a copy/approve flow. Then add a real conversation with the customer's ordinary business communications under the business's data/privacy policy.
 6. Verify customer records do not appear to unauthenticated users. Check mobile layout.
 

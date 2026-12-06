@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { authenticateManagerRequest } from '@/lib/staff-api-auth';
 import { buildAssistantRequest, normalizeAssistantText, parseAssistantResponse } from '@/lib/assistant-extract';
+import { callClaude, claudeConfigured, claudeModel } from '@/lib/claude';
 
 export async function POST(request) {
   let auth;
   try { auth = await authenticateManagerRequest(request); } catch { return NextResponse.json({ error: 'auth_unavailable' }, { status: 503 }); }
   if (!auth) return NextResponse.json({ error: 'not_authenticated' }, { status: 401 });
 
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return NextResponse.json({ error: 'openai_not_configured' }, { status: 503 });
+  if (!claudeConfigured()) return NextResponse.json({ error: 'ai_not_configured' }, { status: 503 });
   let text;
   try {
     if (Number(request.headers.get('content-length') || 0) > 60000) throw new Error('invalid_input');
@@ -18,7 +18,7 @@ export async function POST(request) {
     text = normalizeAssistantText(JSON.parse(raw));
   } catch { return NextResponse.json({ error: 'invalid_input' }, { status: 400 }); }
 
-  const model = process.env.OPENAI_ASSISTANT_MODEL?.trim() || 'gpt-6-luna';
+  const model = claudeModel('assistant');
   const safetyIdentifier = createHash('sha256').update(auth.user.id).digest('hex');
   let runId;
   try {
@@ -28,16 +28,9 @@ export async function POST(request) {
   } catch { return NextResponse.json({ error: 'rate_limit_unavailable' }, { status: 503 }); }
   if (!runId) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
 
-  let response;
-  try {
-    response = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(buildAssistantRequest({ text, model, safetyIdentifier })), signal: AbortSignal.timeout(45000),
-    });
-  } catch { return NextResponse.json({ error: 'openai_unreachable' }, { status: 502 }); }
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) return NextResponse.json({ error: 'openai_failed' }, { status: 502 });
+  const ai = await callClaude(buildAssistantRequest({ text, model, safetyIdentifier }));
+  if (!ai.ok) return NextResponse.json({ error: ai.code }, { status: ai.code === 'ai_not_configured' ? 503 : 502 });
+  const payload = ai.payload;
 
   let result;
   try { result = parseAssistantResponse(payload, text); } catch (error) {

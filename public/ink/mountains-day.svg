@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300"><defs><filter id="soft"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<path filter="url(#soft)" fill="#1C2B24" opacity=".035" d="M0 190 C60 140 96 118 140 146 C180 92 218 70 262 116 C298 84 336 66 376 106 C416 142 452 116 494 146 C540 118 590 130 640 168 V300 H0Z"/>
+<path filter="url(#soft)" fill="#1C2B24" opacity=".05" d="M0 238 C46 214 86 196 126 214 C158 190 192 166 232 200 C268 182 300 192 330 214 C372 182 414 172 454 208 C494 190 548 198 640 232 V300 H0Z"/>
+<path fill="#1C2B24" opacity=".055" d="M0 276 C60 258 116 246 170 264 C220 246 270 240 320 260 C374 244 430 248 476 266 C530 252 590 256 640 270 V300 H0Z"/>
+<circle cx="498" cy="70" r="20" fill="#B4432F" opacity=".12"/>
+</svg>

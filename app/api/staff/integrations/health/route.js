@@ -70,8 +70,8 @@ export async function GET(request) {
       lastAt: null,
     },
     {
-      id: "openai", label: "OpenAI cho công cụ nội dung", state: ready(process.env.OPENAI_API_KEY) ? "healthy" : "paused",
-      detail: ready(process.env.OPENAI_API_KEY) ? "Sẵn sàng tạo bản nháp khi bạn yêu cầu." : "Đang tạm dừng; mẫu viết thủ công vẫn dùng được.",
+      id: "claude", label: "Claude (trợ lý, nội dung, trí nhớ khách)", state: ready(process.env.ANTHROPIC_API_KEY) ? "healthy" : "paused",
+      detail: ready(process.env.ANTHROPIC_API_KEY) ? "Sẵn sàng tạo bản nháp khi bạn yêu cầu." : "Đang tạm dừng — thêm ANTHROPIC_API_KEY; mẫu viết thủ công vẫn dùng được.",
       lastAt: null,
     },
     {

@@ -21,6 +21,7 @@ import {
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { calculatePricing, DEFAULT_PRICING_INPUTS, packGramsFromLabel } from "@/lib/pricing";
+import ScreenBar from "./ScreenBar";
 import styles from "./PricingControl.module.css";
 
 const COPY = {
@@ -614,10 +615,7 @@ export default function PricingControl({ supabase, email }) {
 
   return (
     <main className={styles.page}>
-      <header className={styles.top}>
-        <div><Link href="/admin/operations"><ArrowLeft />{t.back}</Link><span>{t.room}</span></div>
-        <div><span><b>{email}</b><small>{t.owner}</small></span><button onClick={load} aria-label={t.refresh}><RefreshCw /></button></div>
-      </header>
+      <ScreenBar area="Tài chính" title="Giá vốn & định giá" onRefresh={load} loading={loading}/>
 
       <section className={styles.heading}>
         <div><p>{t.eyebrow}</p><h1>{t.title}</h1><span>{t.intro}</span></div>

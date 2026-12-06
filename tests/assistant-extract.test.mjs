@@ -14,7 +14,7 @@ const draft = () => ({
     { field: 'items.0.unit', quote: '2 kg' }, { field: 'tasks.0.title', quote: 'Gửi mẫu' },
   ],
 });
-const response = obj => ({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(obj) }] }], usage: { input_tokens: 100, output_tokens: 30 } });
+const response = obj => ({ type: 'message', stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't1', name: 'operations_intake', input: obj }], usage: { input_tokens: 100, output_tokens: 30 } });
 
 test('input limits reject rather than silently truncating conversations', () => {
   assert.equal(normalizeAssistantText({ text: ' abc ' }), 'abc');
@@ -22,16 +22,18 @@ test('input limits reject rather than silently truncating conversations', () => 
   assert.throws(() => normalizeAssistantText({ text: {} }), /invalid_input/);
 });
 
-test('request has strict schema, data-only instruction, no tools and no state storage', () => {
-  const req = buildAssistantRequest({ text: source, model: 'gpt-6-luna', safetyIdentifier: 'hash' });
-  assert.equal(req.store, false);
-  assert.equal(req.text.format.strict, true);
-  assert.equal(req.tools, undefined);
-  assert.match(req.instructions, /không đáng tin/);
-  assert.equal(req.input, source);
+test('request forces one structured tool, marks chat as untrusted data and hashes the user', () => {
+  const req = buildAssistantRequest({ text: source, model: 'claude-sonnet-5-5', safetyIdentifier: 'hash' });
+  assert.equal(req.model, 'claude-sonnet-5-5');
+  assert.equal(req.tools.length, 1);
+  assert.deepEqual(req.tool_choice, { type: 'tool', name: 'operations_intake' });
+  assert.equal(req.tools[0].input_schema.additionalProperties, false);
+  assert.match(req.system, /không đáng tin/);
+  assert.ok(req.messages[0].content.includes(source));
+  assert.deepEqual(req.metadata, { user_id: 'hash' });
 });
 
-test('reads actual Responses API output and only preserves quoted facts', () => {
+test('reads Claude tool output and only preserves quoted facts', () => {
   const result = parseAssistantResponse(response(draft()), source);
   assert.equal(result.draft.customer.phone, '0900000000');
   assert.equal(result.draft.items[0].product, 'hồng trà mật');
@@ -55,8 +57,9 @@ test('removes details with fabricated or missing source quotes', () => {
 });
 
 test('fails closed on incomplete output, refusal and malformed schema', () => {
-  assert.throws(() => parseAssistantResponse({ ...response(draft()), status: 'incomplete' }, source), /invalid_ai_response/);
-  assert.throws(() => parseAssistantResponse({ status: 'completed', output: [{ content: [{ type: 'refusal', refusal: 'no' }] }] }, source), /ai_refused/);
+  assert.throws(() => parseAssistantResponse({ ...response(draft()), stop_reason: 'max_tokens' }, source), /invalid_ai_response/);
+  assert.throws(() => parseAssistantResponse({ stop_reason: 'refusal', content: [] }, source), /ai_refused/);
+  assert.throws(() => parseAssistantResponse({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{}' }] }, source), /invalid_ai_response/);
   assert.throws(() => parseAssistantResponse(response({}), source), /invalid_ai_response/);
 });
 

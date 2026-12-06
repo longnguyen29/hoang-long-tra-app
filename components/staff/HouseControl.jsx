@@ -10,6 +10,7 @@ import LoadFailure from "./LoadFailure";
 import PartnerTeaCuration from "./PartnerTeaCuration";
 import TeaSensoryWheel from "@/components/sensory/TeaSensoryWheel";
 import ProductSensoryEditor from "@/components/sensory/ProductSensoryEditor";
+import ScreenBar from "./ScreenBar";
 import styles from "./HouseControl.module.css";
 
 const blankProduct=()=>({id:"",line:"everyday",available:false,limited:false,name:{vi:"",en:""},notes:{vi:"",en:""},brew:{vi:"",en:""},packSize:"",photoUrl:"",photoPosition:"50% 50%",price:undefined,stockHaGiang:undefined,stockSocSon:undefined,batch:"",soldCount:0,flavors:{},kind:"tea",vendorId:"",partnerDraft:false,variants:[]});
@@ -56,7 +57,7 @@ export default function HouseControl({supabase,email,role,onLogout}){
  const clearCatalogFilters=()=>{setCatalogQuery("");setCatalogLine("all");setCatalogStatus("all");setCatalogSort("name")};
  if(dataFailure)return <LoadFailure onRetry={load} loading={loading}/>;
  return <main className={styles.page}>
-  <header className={styles.top}><div><Link href="/admin"><ArrowLeft/>Điều phối</Link><span>House control</span></div><div><span><b>{email}</b><small>Không gian quản trị</small></span><button onClick={load} disabled={loading} aria-label="Làm mới"><RefreshCw/></button></div></header>
+  <ScreenBar area="Nội dung & website" title="Website & sản phẩm" onRefresh={load} loading={loading}/>
   <section className={styles.heading}><div><p>Những gì khách nhìn thấy</p><h1>Website & sản phẩm</h1></div><span>Mọi thay đổi ở đây đi thẳng vào website đang vận hành.</span></section>
   <nav className={styles.tabs}>{[["catalog","Danh mục",Package],["sensory","Bánh xe cảm quan",Sprout],["vendors","Vùng & người",Sprout],...(["admin","manager"].includes(role)?[["curation","Trà đối tác",Sprout]]:[]),["content","Nội dung",BookOpen],["house","Hồ sơ Nhà",ImagePlus]].map(([id,label,Icon])=><button key={id} className={tab===id?styles.active:""} onClick={()=>setTab(id)}><Icon/>{label}</button>)}</nav>
   {error&&<p className={styles.error} role="alert">{error}</p>}{saved&&<p className={styles.saved}><Check/>{saved}</p>}

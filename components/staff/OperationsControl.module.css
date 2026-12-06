@@ -667,3 +667,16 @@
 .duesFilters { display:flex; flex-wrap:wrap; gap:.4rem; margin:var(--space-sm) var(--space-md) }
 .duesFilters button { min-height:44px; padding:0 .75rem; border:1px solid var(--color-rule); background:transparent; color:inherit; font:inherit; cursor:pointer }
 .duesFilters button[aria-pressed="true"] { background:var(--color-ink); color:var(--color-paper) }
+
+/* v3 · one tab style across admin: single scrolling row, same size for tabs and links */
+.tabs{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;gap:.25rem!important;margin:0!important;padding:.5rem var(--page-gutter) 0!important;overflow-x:auto!important;border-bottom:1px solid var(--color-rule-2)!important;background:var(--color-paper);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs :is(button,a){flex:none!important;display:inline-flex!important;align-items:center;gap:.4rem;width:auto!important;min-height:2.75rem!important;padding:0 .9rem!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--color-muted)!important;font:inherit!important;font-size:var(--text-sm)!important;font-weight:600!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:none!important}
+.tabs :is(button,a):hover{color:var(--color-ink)!important}
+.tabs :is(button[data-active=true],.active){color:var(--color-ink)!important;border-bottom-color:var(--color-accent)!important}
+.tabs svg{width:1rem!important;height:1rem!important}
+.tabs a::after{content:"↗";margin-left:.1rem;font-size:.75em;opacity:.6}
+
+/* Wrap instead of hiding tabs off-screen on desktop; scroll with a fade on phones. */
+@media (min-width: 64rem) { .tabs { flex-wrap: wrap !important; overflow: visible !important; row-gap: 0 !important; } }
+@media (max-width: 63.99rem) { .tabs { scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); } .tabs::-webkit-scrollbar { display: none; } }
