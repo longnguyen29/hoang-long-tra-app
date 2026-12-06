@@ -102,6 +102,7 @@ export const STAFF_WORK_AREAS = [
     { module: "operations", label: "Lô & chất lượng", href: "/admin/operations?tab=batches" },
     { module: "operations", label: "Kế hoạch sản xuất", href: "/admin/operations?tab=planning" },
     { module: "operations", label: "Vật tư & định mức", href: "/admin/operations?tab=materials" },
+    { module: "operations", label: "Xưởng (lưu trữ)", href: "/admin/operations/factory", description: "Máy móc, quy trình chế biến, nhật ký và kho từ app xưởng cũ." },
     { module: "procedures" }, { module: "suppliers" },
     { module: "productDevelopment" }, { module: "recipes" },
   ] },
