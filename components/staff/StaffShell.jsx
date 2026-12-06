@@ -9,6 +9,7 @@ import { visibleStaffWorkAreas, activeStaffWorkLink } from "./staff-navigation";
 import styles from "./StaffShell.module.css";
 import LiveTeaTasting from "./LiveTeaTasting";
 import { StaffFeaturesContext } from "./StaffFeatures";
+import QuickJump from "./QuickJump";
 
 function MenuLabel({ children }) {
   const { pending } = useLinkStatus();
@@ -30,6 +31,10 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
   const areas = visibleStaffWorkAreas(allowedModules, partnerNetworkEnabled, canManageAccess);
   const home = allowedModules === null ? "/admin" : allowedModules.includes("work") ? "/admin/work" : "/admin";
   const current = activeStaffWorkLink(areas, pathname, search);
+  const jumpItems = [
+    ...(allowedModules === null ? [{ href: "/admin", label: "Hôm nay", area: "Tổng quan", description: "Việc trong ngày, nhắc hẹn và chỉ số chính." }] : []),
+    ...areas.flatMap(area => area.links.map(link => ({ href: link.href, label: link.label, description: link.description, external: link.external, area: area.label }))),
+  ];
   const openArea = expanded?.locationKey === locationKey ? expanded.id : current?.area || (allowedModules !== null && areas.length === 1 ? areas[0].id : null);
   function prefetchOnIntent(event) {
     const anchor = event.target.closest("a[href]");
@@ -67,6 +72,7 @@ export default function StaffShell({ children, tastingUserId, tastingReviewer, p
     <a href="#staff-content" className={styles.skip}>Đến nội dung công việc</a>
     <aside className={styles.sidebar} data-staff-navigation>
       <Link href={home} className={styles.brand}><span aria-hidden="true">皇龍</span><b>Hoàng Long<small>Bàn làm việc</small></b></Link>
+      <div className={styles.desktop}><QuickJump items={jumpItems}/></div>
       <nav aria-label="Điều hướng công việc" className={styles.desktop}>{navigation}</nav>
       <details ref={menu} className={styles.mobile} onKeyDown={event => { if(event.key === "Escape") { menu.current.open = false; menu.current.querySelector("summary").focus(); } }}>
         <summary aria-label={`Menu công việc · ${current?.label || "Hôm nay"}`}><Menu aria-hidden="true"/><span>{current?.label || "Hôm nay"}</span></summary>
