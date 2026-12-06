@@ -22,6 +22,7 @@ import {
   ReceiptText,
   Save,
   ShieldCheck,
+  Sprout,
   TrendingUp,
   WalletCards,
   X,
@@ -37,6 +38,7 @@ import styles from "./OperationsControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
 import MaterialPlanningPanel from "./MaterialPlanningPanel";
 import BatchQualityReviews from "./BatchQualityReviews";
+import LeafIntake from "./LeafIntake";
 
 const money = (value) => `${Number(value || 0).toLocaleString("vi-VN")}đ`;
 const shortDate = (value) =>
@@ -120,7 +122,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     setTab("finance");
   }
   useEffect(() => {
-    setTab(["finance", "batches", "planning", "materials"].includes(requestedTab) ? requestedTab : "owner");
+    setTab(["finance", "intake", "batches", "planning", "materials"].includes(requestedTab) ? requestedTab : "owner");
   }, [requestedTab]);
   function openTab(id) {
     if (window.location.pathname === "/admin/operations") {
@@ -298,6 +300,10 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
       available_kg: Number(batch.available_kg) || 0,
       reserved_kg: Number(batch.reserved_kg) || 0,
       cost_per_kg: batch.cost_per_kg === "" ? null : Number(batch.cost_per_kg),
+      // Dry output of the lot; only sent once filled so older databases keep saving.
+      ...(batch.produced_kg === undefined || batch.produced_kg === null
+        ? {}
+        : { produced_kg: batch.produced_kg === "" ? null : Number(batch.produced_kg) }),
       updated_at: new Date().toISOString(),
     };
     delete row.tasting_vi;
@@ -351,6 +357,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
   const tabs = [
     ["owner", "Chủ doanh nghiệp", BarChart3],
     ["finance", "Công nợ", WalletCards],
+    ["intake", "Thu mua búp", Sprout],
     ["batches", "Lô & chất lượng", ShieldCheck],
     ["planning", "Kế hoạch", TrendingUp],
     ["materials", "Vật tư & định mức", Boxes],
@@ -366,7 +373,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
 
   return (
     <main className={styles.page}>
-      <ScreenBar area={tab === "finance" ? "Tài chính" : "Kho & sản xuất"} title={({ owner: "Tổng quan vận hành", finance: "Công nợ", batches: "Lô & chất lượng", planning: "Kế hoạch sản xuất", materials: "Vật tư & định mức" })[tab] || "Vận hành"} onRefresh={load} loading={loading}/>
+      <ScreenBar area={tab === "finance" ? "Tài chính" : "Kho & sản xuất"} title={({ owner: "Tổng quan vận hành", finance: "Công nợ", intake: "Thu mua búp", batches: "Lô & chất lượng", planning: "Kế hoạch sản xuất", materials: "Vật tư & định mức" })[tab] || "Vận hành"} onRefresh={load} loading={loading}/>
       <section className={styles.heading}>
         <p>Từ doanh thu đến lá trà</p>
         <h1>Vận hành & công nợ</h1>
@@ -774,6 +781,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
           </section>
         </section>
       )}
+      {tab === "intake" && <LeafIntake supabase={supabase} role={role} batches={batches}/>}
       {tab === "materials" && <MaterialPlanningPanel supabase={supabase} orders={orders} products={products} variants={variants} role={role}/>}
       {invoice && (
         <div className={styles.overlay}>
@@ -1076,6 +1084,17 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
                   value={batch.available_kg}
                   onChange={(event) =>
                     setBatch({ ...batch, available_kg: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Thành phẩm làm ra (kg)
+                <FormattedNumberInput
+                  step="0.01"
+                  min="0"
+                  value={batch.produced_kg ?? ""}
+                  onChange={(event) =>
+                    setBatch({ ...batch, produced_kg: event.target.value })
                   }
                 />
               </label>

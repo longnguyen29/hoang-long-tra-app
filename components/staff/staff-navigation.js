@@ -98,6 +98,7 @@ export const STAFF_WORK_AREAS = [
   { id: "operations", label: "Kho & sản xuất", icon: Factory, links: [
     { module: "work" },
     { module: "operations", label: "Tổng quan vận hành" },
+    { module: "operations", label: "Thu mua búp", href: "/admin/operations?tab=intake", description: "Nông hộ, vùng, phiếu thu mua và giá lá theo lô." },
     { module: "operations", label: "Lô & chất lượng", href: "/admin/operations?tab=batches" },
     { module: "operations", label: "Kế hoạch sản xuất", href: "/admin/operations?tab=planning" },
     { module: "operations", label: "Vật tư & định mức", href: "/admin/operations?tab=materials" },
