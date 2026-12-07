@@ -31,10 +31,10 @@ function downloadFile(content, name, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function CompanyDocuments({ partners = [], initialPartner = "", initialTemplate = "partner_agreement", orderFields = {}, orderUnavailable = false, partnersUnavailable = false, partnersTruncated = false, b2b = null }) {
+export default function CompanyDocuments({ partners = [], initialPartner = "", initialTemplate = "distributor_agreement", orderFields = {}, orderUnavailable = false, partnersUnavailable = false, partnersTruncated = false, b2b = null }) {
   const initial = partners.find(partner => partner.id === initialPartner);
   const [templateId, setTemplateId] = useState(initialTemplate);
-  const [draft, setDraft] = useState(() => createDocumentDraft(initialTemplate, initialTemplate === "partner_agreement" && initial ? prefillPartner(initial) : orderFields));
+  const [draft, setDraft] = useState(() => createDocumentDraft(initialTemplate, ["distributor_agreement", "distributor_settlement", "partner_agreement"].includes(initialTemplate) && initial ? prefillPartner(initial) : orderFields));
   const [selectedPartner, setSelectedPartner] = useState(initial?.id || "");
   const [commissionTier, setCommissionTier] = useState(() => initial ? getMatchingCommissionTier(prefillPartner(initial)) : "custom");
   const [reviewed, setReviewed] = useState(false);

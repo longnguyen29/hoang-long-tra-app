@@ -59,10 +59,11 @@ export default async function CompanyDocumentsPage({ searchParams }) {
     else context.partners = context.partners.map(partner => ({...partner,classic_agreement:data?.find(row => row.partner_id === partner.id) || null}));
   }
   const initialPartner = typeof query?.partner === "string" && /^[0-9a-f-]{36}$/i.test(query.partner) ? query.partner : "";
-  const initialTemplate = TEA_ORDER_DOCUMENTS.includes(query?.template) ? query.template : "partner_agreement";
+  const PARTNER_TEMPLATES = ["distributor_agreement", "distributor_settlement", "partner_agreement", "commission_minutes", "mutual_nda"];
+  const initialTemplate = TEA_ORDER_DOCUMENTS.includes(query?.template) || PARTNER_TEMPLATES.includes(query?.template) ? query.template : "distributor_agreement";
   const orderId = typeof query?.order === "string" && /^[a-z0-9._-]{1,160}$/i.test(query.order) ? query.order : "";
   let orderFields = {};
-  if (initialTemplate !== "partner_agreement" && orderId) {
+  if (TEA_ORDER_DOCUMENTS.includes(initialTemplate) && orderId) {
     const columns = initialTemplate === "tea_order_confirmation"
       ? "id,customer_name,address,lines,estimated_total,payment_method"
       : "id,lines";
@@ -70,7 +71,7 @@ export default async function CompanyDocumentsPage({ searchParams }) {
     orderFields = prefillTeaOrderDocument(initialTemplate, data);
   }
   return <CompanyDocuments key={JSON.stringify([initialTemplate, orderId, initialPartner])}
-    initialTemplate={initialTemplate} orderFields={orderFields} orderUnavailable={Boolean(orderId && initialTemplate !== "partner_agreement" && !orderFields.tea_order_ref)}
+    initialTemplate={initialTemplate} orderFields={orderFields} orderUnavailable={Boolean(orderId && TEA_ORDER_DOCUMENTS.includes(initialTemplate) && !orderFields.tea_order_ref)}
     partners={context.partners} initialPartner={initialPartner}
     partnersUnavailable={context.partnersUnavailable} partnersTruncated={context.partnersTruncated} />;
 }
