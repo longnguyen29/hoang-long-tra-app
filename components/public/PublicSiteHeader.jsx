@@ -12,7 +12,9 @@ const GROUPS = [
   {
     id: "about", label: { vi: "Doanh nghiệp", en: "Company" },
     links: [
+      { href: "/thuong-hieu", label: { vi: "Nhà làm trà Hoàng Long", en: "The house" } },
       { href: "/company", label: { vi: "Hồ sơ doanh nghiệp", en: "Company profile" } },
+      { href: "/xuc-tien", label: { vi: "Cổng hợp tác & xúc tiến", en: "Cooperation portal" } },
       { href: "/company#products", label: { vi: "Sản phẩm & hồ sơ xuất khẩu", en: "Export products & profiles" } },
       { href: "/company#cooperation", label: { vi: "Định hướng hợp tác", en: "Partnership priorities" } },
       { href: "/company#documents", label: { vi: "Tài liệu giao thương", en: "Trade documents" } },

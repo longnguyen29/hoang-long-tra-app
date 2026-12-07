@@ -40,7 +40,8 @@ export default function PortalLayout({ children }) {
         </nav>
         <nav aria-label="Trà Hoàng Long">
           <h2>Trà Hoàng Long</h2>
-          <Link href="/">Trang chủ doanh nghiệp</Link>
+          <Link href="/">Trang chủ trà Việt</Link>
+          <Link href="/thuong-hieu">Nhà làm trà Hoàng Long</Link>
           <Link href="/company">Hồ sơ doanh nghiệp</Link>
           <Link href="/catalog">Danh mục trà</Link>
           <Link href="/news">Bản tin ngành trà</Link>
