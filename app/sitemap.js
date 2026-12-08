@@ -14,6 +14,7 @@ export default async function sitemap() {
   } catch { /* Core pages remain discoverable if the catalogue is temporarily unavailable. */ }
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/thuong-hieu`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/cho-quan`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/meet`, changeFrequency: "monthly", priority: 0.5 },
     ...["/company", "/catalog", "/wholesale", "/shop", "/story", "/terms", "/shipping", "/returns"].map(path => ({url: `${base}${path}`, changeFrequency: "monthly", priority: 0.7})),
