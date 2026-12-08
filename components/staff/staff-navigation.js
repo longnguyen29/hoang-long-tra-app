@@ -109,6 +109,7 @@ export const STAFF_WORK_AREAS = [
   { id: "finance", label: "Tài chính", icon: BarChart3, links: [
     { module: "operations", label: "Công nợ", href: "/admin/operations?tab=finance" },
     { module: "operations", label: "Giá vốn & định giá", href: "/admin/operations/pricing" },
+    { module: "operations", label: "Sổ kế toán", href: "/admin/operations/accounting", description: "Sổ theo Thông tư 133 tự ghi từ đơn, thu, chi; xuất Excel theo tháng, quý, năm." },
     { module: "operations", label: "Chi phí", href: "/admin/operations/expenses" },
     { module: "operations", label: "Ngân sách", href: "/admin/operations/budget" },
     { module: "control", label: "Báo cáo kinh doanh", href: "/admin/control?tab=reports" },
