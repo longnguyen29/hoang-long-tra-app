@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+const adminUrl='data:text/javascript,'+encodeURIComponent('let client;export function setClient(value){client=value}export function createAdminClient(){return client}');
+registerHooks({resolve(specifier,context,next){if(specifier==='@/lib/supabase/admin')return{url:adminUrl,shortCircuit:true};if(specifier.startsWith('@/'))return next(pathToFileURL(path.resolve(specifier.slice(2)+'.js')).href,context);return next(specifier,context);}});
+const {setClient}=await import(adminUrl);
+const {POST}=await import('../app/api/quick-enquiries/route.js');
+const {quickEnquiryVisible}=await import('../lib/quick-enquiry.js');
+const raw={requestId:'12345678-1234-4123-8123-123456789abc',need:'gift',scale:'20-100',name:'Chị Lan',phone:'0901234567',website:'',consent:true,page:'/xuc-tien'};
+const send=(body,origin='https://www.hoanglongtra.com')=>POST(new Request('https://www.hoanglongtra.com/api/quick-enquiries',{method:'POST',headers:{origin,'content-type':'application/json','x-vercel-forwarded-for':'192.0.2.10'},body:JSON.stringify(body)}));
+
+test('three answers become one CRM enquiry with an idempotent receipt',async()=>{
+  process.env.NODE_ENV='production';process.env.SUPABASE_SERVICE_ROLE_KEY='test-only';process.env.NEXT_PUBLIC_SUPABASE_URL='https://database.example.test';
+  const calls=[];setClient({async rpc(name,args){calls.push({name,args});return{data:{request_id:args.p_request_id,is_new:calls.length===1},error:null};}});
+  const first=await send(raw),retry=await send(raw);
+  assert.equal(first.status,201);assert.equal(retry.status,200);
+  assert.deepEqual(await first.json(),{ok:true,reference:'HL-E-12345678',requestId:raw.requestId});
+  const args=calls[0].args;
+  assert.equal(calls[0].name,'submit_event_enquiry');
+  assert.equal(args.p_intent,'quote');assert.equal(args.p_contact,raw.phone);assert.equal(args.p_name,'Chị Lan');
+  assert.equal(args.p_note,'[hoi-nhanh] | Nhu cầu: Quà tặng cơ quan, doanh nghiệp | Quy mô: 20–100 hộp | Liên hệ qua Zalo | Trang: /xuc-tien');
+});
+
+test('bad answers, bots and foreign origins never reach the CRM',async()=>{
+  const calls=[];setClient({async rpc(...args){calls.push(args);return{};}});
+  assert.equal((await send(raw,'https://attacker.test')).status,403);
+  for(const patch of [{consent:false},{need:'other'},{scale:'gt50'},{phone:'abc'},{phone:'123'},{name:' '},{website:'bot'},{requestId:'bad'}])
+    assert.equal((await send({...raw,...patch})).status,400,JSON.stringify(patch));
+  const err=await (await send({...raw,phone:'abc'})).json();assert.equal(err.error,'invalid_contact');
+  assert.equal(calls.length,0);
+});
+
+test('widget stays off staff, checkout and pages with their own forms',()=>{
+  for(const p of ['/','/xuc-tien','/gioi-thieu','/en','/story/abc'])assert.equal(quickEnquiryVisible(p),true,p);
+  for(const p of ['/admin','/admin/work','/shop','/shop/123','/mua-rieng/x','/sample','/partners/portal'])assert.equal(quickEnquiryVisible(p),false,p);
+});
