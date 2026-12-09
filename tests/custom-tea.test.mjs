@@ -92,3 +92,8 @@ test('owner rules: spring and better leaf cost more; volume discount starts at 5
   assert.equal(price({ quantity: 499 }).lines.discountRate, 0);
   assert.ok(price({ quantity: 500 }).lines.discountRate > 0);
 });
+
+test('owner rule: magnolia tea starts at 250k/kg', () => {
+  const p = price({ style: 'green', oxidation: 3, tree: 'midland', grade: 'standard', season: 'any', drying: 'hotair', scent: 'magnolia', ratio: 10, infusions: 1, pack: 'bulk', size: 'bulk', quantity: 100 });
+  assert.equal(p.perKg - p.lines.packaging, 250000);
+});
