@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import PublicSiteHeader from "./PublicSiteHeader";
 import {
-  TEA_STYLES, PLUCKS, TREES, SEASONS, SHAPES, DRYING, SCENTS, PACKS, PACK_SIZES, LIMITS, DEFAULT_SPEC,
+  TEA_STYLES, PLUCKS, TREES, GRADES, SEASONS, SHAPES, DRYING, SCENTS, PACKS, PACK_SIZES, LIMITS, DEFAULT_SPEC,
   withStyle, teaVisual, specLabels,
 } from "@/lib/custom-tea";
 import { estimatePrice } from "@/lib/custom-tea-pricing";
@@ -15,7 +15,7 @@ import styles from "./CustomTeaBuilder.module.css";
 const PRESETS = [
   { id: "honey", vi: "Hồng trà mật cổ thụ", en: "Ancient-tree honey black", spec: { ...DEFAULT_SPEC } },
   { id: "bud", vi: "Lục trà búp Shan", en: "Shan bud green", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 3, pluck: "bud1", shape: "straight", drying: "pan", roast: 10, moisture: 4.5, pack: "tin" } },
-  { id: "white", vi: "Bạch trà tuyết", en: "Snow white tea", spec: { ...DEFAULT_SPEC, style: "white", oxidation: 12, pluck: "bud", shape: "straight", drying: "sun", roast: 0, moisture: 5, pack: "gift", size: "50g" } },
+  { id: "white", vi: "Bạch trà tuyết", en: "Snow white tea", spec: { ...DEFAULT_SPEC, style: "white", oxidation: 12, pluck: "bud", shape: "straight", drying: "hotair", sunDry: true, roast: 0, moisture: 5, pack: "gift", size: "50g" } },
   { id: "lotus", vi: "Lục trà ướp sen 3 lần", en: "Lotus green, 3 infusions", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 3, pluck: "bud2", shape: "curl", drying: "pan", roast: 10, scent: "lotus", ratio: 100, hours: 12, infusions: 3, pack: "gift", size: "100g", quantity: 5 } },
   { id: "magnolia", vi: "Lục trà ngọc lan", en: "Magnolia green", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 4, tree: "shan", pluck: "bud2", shape: "curl", drying: "hotair", roast: 15, scent: "magnolia", ratio: 30, hours: 12, infusions: 1, pack: "kraft", size: "250g", quantity: 30 } },
   { id: "smoke", vi: "Hồng trà khói", en: "Smoked black", spec: { ...DEFAULT_SPEC, oxidation: 96, drying: "wood", roast: 70, tree: "shan" } },
@@ -29,13 +29,13 @@ const T = {
     intro: "Chọn nguyên liệu, mức lên men, cách sấy, độ ẩm, hương ướp và quy cách đóng gói. Hình minh hoạ thay đổi theo từng lựa chọn. Nhà gửi mẫu thử và báo giá trước khi sản xuất.",
     presets: "Bắt đầu từ một cấu hình gợi ý",
     s1: "Nguyên liệu", s2: "Chế biến", s3: "Sấy & độ ẩm", s4: "Ướp hương", s5: "Đóng gói & số lượng", s6: "Gửi yêu cầu",
-    style: "Loại trà", oxidation: "Mức lên men", tree: "Nguồn cây", pluck: "Tiêu chuẩn hái", season: "Vụ hái",
-    shape: "Dáng cánh trà", drying: "Phương pháp sấy", roast: "Độ rang / hoả", moisture: "Độ ẩm thành phẩm",
-    light: "Nhẹ", heavy: "Đậm", scent: "Loại hoa ướp", ratio: "Tỉ lệ hoa / trà mỗi lần", hours: "Thời gian ủ mỗi lần", infusions: "Số lần ướp", hoursUnit: " giờ", timesUnit: " lần",
+    style: "Loại trà", oxidation: "Mức lên men", tree: "Nguồn cây", pluck: "Tiêu chuẩn hái", grade: "Phẩm cấp lá", season: "Vụ hái",
+    shape: "Dáng cánh trà", drying: "Phương pháp sấy", sunDry: "Phơi nắng tự nhiên", sunDryHint: "thêm bước phơi trên giàn trước khi sấy, cộng thêm 15% giá trà", roast: "Độ rang / hoả", moisture: "Độ ẩm thành phẩm",
+    light: "Nhẹ", heavy: "Đậm", scent: "Loại hoa ướp", ratio: "Tỉ lệ hoa / trà mỗi lần", hours: "Thời gian ủ mỗi lần", infusions: "Số lần ướp", hoursUnit: " giờ", timesUnit: " lần", minInf: "tối thiểu",
     scentHint: "Hoa càng nhiều, ủ càng lâu và ướp càng nhiều lần thì hương càng sâu và giá càng cao.",
     price: "Giá tham khảo", perKg: "/ kg", perPack: "/ gói", total: "Tổng đơn ước tính", priceNote: "Giá tham khảo theo cấu hình, chưa gồm vận chuyển. Nhà xác nhận giá chính thức trong báo giá.",
-    lineTea: "Trà nền (nguồn cây, hái, vụ, dáng, sấy)", lineScent: "Ướp hoa", linePack: "Bao bì", lineLabel: "In nhãn riêng", lineSetup: "Phí làm nhãn (một lần)", lineDiscount: "Chiết khấu số lượng", lineSmall: "Phụ thu gói nhỏ", lineLarge: "Giảm giá gói lớn", bulk: "bao lớn", floorNote: "Giá khởi điểm 150.000 ₫/kg", pack: "Bao bì", size: "Quy cách gói", quantity: "Số lượng",
-    kg: "kg", packs: "gói", sacks: "bao (ước tính)", label: "In nhãn / logo riêng (private label)",
+    lineTea: "Trà nền (nguồn cây, hái, vụ, dáng, sấy)", lineScent: "Ướp hoa", linePack: "Bao bì", lineLabel: "In nhãn riêng", lineSetup: "Phí làm nhãn (một lần)", lineDiscount: "Chiết khấu số lượng", lineSmall: "Phụ thu gói nhỏ", lineLarge: "Giảm giá gói lớn", bulk: "bao lớn", floorFrom: "Giá khởi điểm", pack: "Bao bì", size: "Quy cách gói", quantity: "Số lượng",
+    kg: "kg", packs: "gói", sacks: "bao (ước tính)", label: "In nhãn / logo riêng (private label)", exactQty: "Hoặc nhập số kg", volumeHint: "Đơn từ 500 kg trở lên được giảm giá theo bậc: 500 kg, 1.000 kg, 2.000 kg.",
     shelf: { long: "Giữ hương lâu nhất", normal: "Bảo quản tiêu chuẩn", short: "Nên dùng sớm, cần bảo quản kín" },
     fresh: "Búp tươi", dry: "Trà khô", cup: "Nước trà",
     flavour: { fresh: "Tươi mát", floral: "Hương hoa", honey: "Mật ngọt", roasted: "Rang / khói", body: "Hậu vị đậm" },
@@ -54,13 +54,13 @@ const T = {
     intro: "Choose the leaf, oxidation, drying, moisture, scenting and packing. The picture changes with every choice. We send a sample and a quote before production.",
     presets: "Start from a suggested profile",
     s1: "Leaf", s2: "Processing", s3: "Drying & moisture", s4: "Scenting", s5: "Packing & quantity", s6: "Send request",
-    style: "Tea type", oxidation: "Oxidation", tree: "Tree source", pluck: "Plucking standard", season: "Harvest",
-    shape: "Leaf shape", drying: "Drying method", roast: "Roast / firing", moisture: "Final moisture",
-    light: "Light", heavy: "Heavy", scent: "Scenting flower", ratio: "Flower : tea per infusion", hours: "Hours per infusion", infusions: "Number of infusions", hoursUnit: " h", timesUnit: "×",
+    style: "Tea type", oxidation: "Oxidation", tree: "Tree source", pluck: "Plucking standard", grade: "Leaf grade", season: "Harvest",
+    shape: "Leaf shape", drying: "Drying method", sunDry: "Natural sun-drying", sunDryHint: "an extra sun-drying step before drying, +15% on the tea", roast: "Roast / firing", moisture: "Final moisture",
+    light: "Light", heavy: "Heavy", scent: "Scenting flower", ratio: "Flower : tea per infusion", hours: "Hours per infusion", infusions: "Number of infusions", hoursUnit: " h", timesUnit: "×", minInf: "minimum",
     scentHint: "More flowers, longer and repeated infusions give a deeper scent and a higher price.",
     price: "Reference price", perKg: "/ kg", perPack: "/ pack", total: "Estimated order total", priceNote: "Reference price for this spec, excluding shipping. The final price is confirmed in our quote.",
-    lineTea: "Base tea (source, pick, season, shape, drying)", lineScent: "Flower scenting", linePack: "Packaging", lineLabel: "Private label", lineSetup: "Label setup (one-off)", lineDiscount: "Volume discount", lineSmall: "Small-pack surcharge", lineLarge: "Large-pack saving", bulk: "bulk", floorNote: "Starting price 150,000 ₫/kg", pack: "Packaging", size: "Pack size", quantity: "Quantity",
-    kg: "kg", packs: "packs", sacks: "sacks (est.)", label: "Print my own label / logo (private label)",
+    lineTea: "Base tea (source, pick, season, shape, drying)", lineScent: "Flower scenting", linePack: "Packaging", lineLabel: "Private label", lineSetup: "Label setup (one-off)", lineDiscount: "Volume discount", lineSmall: "Small-pack surcharge", lineLarge: "Large-pack saving", bulk: "bulk", floorFrom: "Starting price", pack: "Packaging", size: "Pack size", quantity: "Quantity",
+    kg: "kg", packs: "packs", sacks: "sacks (est.)", label: "Print my own label / logo (private label)", exactQty: "Or type kg", volumeHint: "Orders from 500 kg get tiered discounts at 500, 1,000 and 2,000 kg.",
     shelf: { long: "Keeps aroma longest", normal: "Standard storage", short: "Use sooner; store airtight" },
     fresh: "Fresh shoot", dry: "Dry leaf", cup: "In the cup",
     flavour: { fresh: "Fresh", floral: "Floral", honey: "Honeyed", roasted: "Roast / smoke", body: "Body" },
@@ -247,7 +247,7 @@ export default function CustomTeaBuilder() {
             <TeaScene spec={spec} visual={visual} t={t} />
             <div className={styles.previewTitle}>
               <strong>{labels.style} · {spec.oxidation}%</strong>
-              <span>{labels.tree} · {labels.pluck}</span>
+              <span>{labels.tree} · {labels.pluck} · {labels.grade}</span>
             </div>
             <div className={styles.packRow}>
               <svg viewBox="-45 -45 90 90" className={styles.packArt} role="img" aria-label={labels.pack}><Pack pack={spec.pack} size={spec.size} label={spec.label} /></svg>
@@ -257,7 +257,7 @@ export default function CustomTeaBuilder() {
               <span className={styles.meterLabel}>{t.price}</span>
               <strong>{vnd(price.perKg)}<small> {t.perKg}</small></strong>
               {price.perPack && <span>{vnd(price.perPack)} {t.perPack} · {spec.size}</span>}
-              {price.lines.floor && <span>{t.floorNote}</span>}
+              {price.lines.floor > 0 && <span>{t.floorFrom} {vnd(price.lines.floor)}/kg</span>}
             </div>
             <div className={styles.meter}>
               <span className={styles.meterLabel}>{t.oxidation}</span>
@@ -284,6 +284,8 @@ export default function CustomTeaBuilder() {
               <Choice name={t.tree} items={TREES} value={spec.tree} onChange={id => set({ tree: id })} lang={lang} hint />
               <h3>{t.pluck}</h3>
               <Choice name={t.pluck} items={PLUCKS} value={spec.pluck} onChange={id => set({ pluck: id })} lang={lang} />
+              <h3>{t.grade}</h3>
+              <Choice name={t.grade} items={GRADES} value={spec.grade} onChange={id => set({ grade: id })} lang={lang} hint />
               <h3>{t.season}</h3>
               <Choice name={t.season} items={SEASONS} value={spec.season} onChange={id => set({ season: id })} lang={lang} />
             </section>
@@ -302,6 +304,7 @@ export default function CustomTeaBuilder() {
               <h2><span>03</span>{t.s3}</h2>
               <h3>{t.drying}</h3>
               <Choice name={t.drying} items={DRYING} value={spec.drying} onChange={id => set({ drying: id })} lang={lang} />
+              <label className={styles.check}><input type="checkbox" checked={spec.sunDry} onChange={e => set({ sunDry: e.target.checked })} /><span><b>{t.sunDry}</b> · {t.sunDryHint}</span></label>
               <Slider label={t.roast} value={spec.roast} min={LIMITS.roast[0]} max={LIMITS.roast[1]} onChange={v => set({ roast: v })} ends={[t.light, t.heavy]} />
               <Slider label={t.moisture} value={spec.moisture} min={LIMITS.moisture[0]} max={LIMITS.moisture[1]} step={0.5} unit="%" onChange={v => set({ moisture: v })} ends={["3%", "8%"]} />
             </section>
@@ -309,13 +312,13 @@ export default function CustomTeaBuilder() {
             <section className={styles.step}>
               <h2><span>04</span>{t.s4}</h2>
               <h3>{t.scent}</h3>
-              <Choice name={t.scent} items={SCENTS} value={spec.scent} onChange={id => set({ scent: id, ratio: SCENTS.find(x => x.id === id)?.ratio || spec.ratio })} lang={lang} />
+              <Choice name={t.scent} items={SCENTS} value={spec.scent} onChange={id => { const f = SCENTS.find(x => x.id === id); set({ scent: id, ratio: f?.ratio || spec.ratio, infusions: Math.max(f?.minInfusions || 1, spec.infusions) }); }} lang={lang} />
               {spec.scent !== "none" && (<>
                 <p className={styles.note}>{t.scentHint}</p>
                 <Slider label={t.ratio} value={spec.ratio} min={LIMITS.ratio[0]} max={LIMITS.ratio[1]} step={5} unit="%" onChange={v => set({ ratio: v })} ends={["10%", "150%"]} />
                 <Slider label={t.hours} value={spec.hours} min={LIMITS.hours[0]} max={LIMITS.hours[1]} unit={t.hoursUnit} onChange={v => set({ hours: v })} ends={[`4${t.hoursUnit}`, `24${t.hoursUnit}`]} />
-                <h3>{t.infusions}</h3>
-                <Choice name={t.infusions} items={[1, 2, 3, 4, 5, 6, 7].map(n => ({ id: n, vi: `${n} lần`, en: `${n}×` }))} value={spec.infusions} onChange={n => set({ infusions: n })} lang={lang} />
+                <h3>{t.infusions}{scentDef?.minInfusions ? ` · ${t.minInf} ${scentDef.minInfusions}` : ""}</h3>
+                <Choice name={t.infusions} items={[1, 2, 3, 4, 5, 6, 7].filter(n => n >= (scentDef?.minInfusions || 1)).map(n => ({ id: n, vi: `${n} lần`, en: `${n}×` }))} value={spec.infusions} onChange={n => set({ infusions: n })} lang={lang} />
               </>)}
             </section>
 
@@ -327,7 +330,9 @@ export default function CustomTeaBuilder() {
                 <h3>{t.size}</h3>
                 <Choice name={t.size} items={PACK_SIZES.map(s => ({ id: s, vi: s, en: s }))} value={spec.size} onChange={id => set({ size: id })} lang={lang} />
               </>)}
-              <Slider label={t.quantity} value={spec.quantity} min={1} max={500} onChange={v => set({ quantity: v })} unit={` ${t.kg}`} ends={["1 kg", "500+ kg"]} />
+              <Slider label={t.quantity} value={Math.min(spec.quantity, 2000)} min={1} max={2000} step={spec.quantity >= 100 ? 10 : 1} onChange={v => set({ quantity: v })} unit={` ${t.kg}`} ends={["1 kg", "2.000 kg"]} />
+              <label className={styles.qty}><span>{t.exactQty}</span><input type="number" inputMode="numeric" min={1} max={5000} value={spec.quantity} onChange={e => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 5000) set({ quantity: n }); }} /><span>{t.kg}</span></label>
+              <p className={styles.note}>{t.volumeHint}</p>
               <label className={styles.check}><input type="checkbox" checked={spec.label} onChange={e => set({ label: e.target.checked })} /><span>{t.label}</span></label>
             </section>
 
@@ -335,9 +340,9 @@ export default function CustomTeaBuilder() {
               <h2><span>06</span>{t.s6}</h2>
               <dl className={styles.sheet}>
                 <div><dt>{t.style}</dt><dd>{labels.style}, {spec.oxidation}%</dd></div>
-                <div><dt>{t.tree}</dt><dd>{labels.tree} · {labels.pluck} · {labels.season}</dd></div>
+                <div><dt>{t.tree}</dt><dd>{labels.tree} · {labels.pluck} · {labels.grade} · {labels.season}</dd></div>
                 <div><dt>{t.shape}</dt><dd>{labels.shape}</dd></div>
-                <div><dt>{t.drying}</dt><dd>{labels.drying} · {t.roast.toLowerCase()} {spec.roast}/100 · {t.moisture.toLowerCase()} {spec.moisture}%</dd></div>
+                <div><dt>{t.drying}</dt><dd>{labels.drying}{spec.sunDry ? ` + ${t.sunDry.toLowerCase()}` : ""} · {t.roast.toLowerCase()} {spec.roast}/100 · {t.moisture.toLowerCase()} {spec.moisture}%</dd></div>
                 <div><dt>{t.scent}</dt><dd>{labels.scent}{spec.scent !== "none" ? ` · ${spec.ratio}% · ${spec.hours}${t.hoursUnit} · ${spec.infusions}${t.timesUnit}` : ""}</dd></div>
                 <div><dt>{t.pack}</dt><dd>{labels.pack}{spec.pack !== "bulk" ? ` · ${spec.size}` : ""}{spec.label ? ` · ${t.label.split(" (")[0]}` : ""} · {spec.quantity} {t.kg}</dd></div>
               </dl>

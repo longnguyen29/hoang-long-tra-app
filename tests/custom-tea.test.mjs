@@ -57,10 +57,38 @@ test('small packs cost more per kg, large packs less', () => {
 
 test('scenting scales with ratio, hours and infusions; lotus 3x lands near the retail anchor', () => {
   const base = { style: 'green', oxidation: 3, scent: 'lotus', ratio: 100, hours: 12, pack: 'kraft', size: '250g', quantity: 5 };
-  const one = price({ ...base, infusions: 1 }), three = price({ ...base, infusions: 3 }), seven = price({ ...base, infusions: 7 });
-  assert.ok(one.perKg < three.perKg && three.perKg < seven.perKg);
+  const three = price({ ...base, infusions: 3 }), seven = price({ ...base, infusions: 7 });
+  assert.ok(three.perKg < seven.perKg);
+  const mag = n => price({ ...base, scent: 'magnolia', ratio: 30, infusions: n }).perKg;
+  assert.ok(mag(1) < mag(3));
   assert.ok(three.perKg > 12e6 && three.perKg < 18e6, String(three.perKg)); // retail 3-times lotus ≈ 15M/kg
   assert.ok(price({ ...base, infusions: 3, ratio: 150 }).perKg > three.perKg);
   assert.ok(price({ ...base, infusions: 3, hours: 24 }).perKg > three.perKg);
   assert.match(specNote(normalizeSpec({ ...DEFAULT_SPEC, ...base, infusions: 3 }), '/dat-tra-rieng', three), /Sen Tây Hồ 100% hoa\/trà, 12h\/lần, 3 lần.*Giá tham khảo/);
+});
+
+test('owner rules: lotus from 1.5M, sun-drying costs extra, machine drying is cheapest', () => {
+  const lotusLow = price({ style: 'green', oxidation: 3, tree: 'midland', scent: 'lotus', ratio: 10, hours: 4, infusions: 1, pack: 'kraft', size: '250g' });
+  assert.ok(lotusLow.perKg >= 1500000 && lotusLow.perKg < 1600000, String(lotusLow.perKg));
+  assert.ok(price({ sunDry: true }).perKg > price({ sunDry: false }).perKg);
+  const by = drying => price({ drying }).lines.tea;
+  for (const other of ['charcoal', 'pan', 'wood']) assert.ok(by('hotair') < by(other), other);
+  assert.throws(() => normalizeSpec({ ...DEFAULT_SPEC, drying: 'sun' }), /invalid_request/);
+});
+
+test('owner rules: jasmine/lotus at least 3 infusions; jasmine 850k for small orders, cheaper from 500 kg', () => {
+  assert.equal(normalizeSpec({ ...DEFAULT_SPEC, scent: 'jasmine', infusions: 1 }).infusions, 3);
+  assert.equal(normalizeSpec({ ...DEFAULT_SPEC, scent: 'lotus', infusions: 2 }).infusions, 3);
+  assert.equal(normalizeSpec({ ...DEFAULT_SPEC, scent: 'magnolia', infusions: 1 }).infusions, 1);
+  const jas = quantity => price({ style: 'green', oxidation: 3, tree: 'midland', grade: 'standard', season: 'any', scent: 'jasmine', ratio: 60, infusions: 3, pack: 'bulk', size: 'bulk', quantity });
+  assert.equal(jas(100).perKg - jas(100).lines.packaging, 850000);
+  assert.ok(jas(500).perKg < jas(100).perKg && jas(1000).perKg < jas(500).perKg && jas(2000).perKg < jas(1000).perKg);
+});
+
+test('owner rules: spring and better leaf cost more; volume discount starts at 500 kg', () => {
+  assert.ok(price({ season: 'spring' }).lines.tea > price({ season: 'summer' }).lines.tea);
+  assert.ok(price({ grade: 'premium' }).lines.tea > price({ grade: 'grade1' }).lines.tea && price({ grade: 'grade1' }).lines.tea > price({ grade: 'standard' }).lines.tea);
+  assert.ok(price({ pluck: 'bud' }).lines.tea > price({ pluck: 'bud1' }).lines.tea && price({ pluck: 'bud1' }).lines.tea > price({ pluck: 'bud2' }).lines.tea);
+  assert.equal(price({ quantity: 499 }).lines.discountRate, 0);
+  assert.ok(price({ quantity: 500 }).lines.discountRate > 0);
 });
