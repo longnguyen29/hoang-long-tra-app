@@ -2,6 +2,7 @@ import "./globals.css";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import LocaleProvider from "@/components/i18n/LocaleProvider";
 import RetailCartProvider from "@/components/public/RetailCartProvider";
+import QuickEnquiry from "@/components/public/QuickEnquiry";
 
 export const metadata = {
   title: "Hoàng Long — Trà Việt, sản xuất & phát triển thị trường",
@@ -42,7 +43,7 @@ export default function RootLayout({ children }) {
           }
         `}</style>
       </head>
-      <body><LocaleProvider><RetailCartProvider>{children}<MetaPixel /></RetailCartProvider></LocaleProvider></body>
+      <body><LocaleProvider><RetailCartProvider>{children}<QuickEnquiry /><MetaPixel /></RetailCartProvider></LocaleProvider></body>
     </html>
   );
 }
