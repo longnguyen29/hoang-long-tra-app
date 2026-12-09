@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import Link from "next/link";
 import { ArrowLeft, Download, Printer } from "lucide-react";
@@ -9,7 +10,7 @@ export default function EventQrCard() {
   return <main className={styles.page} data-no-translate>
     <header className={styles.toolbar}><Link href="/meet"><ArrowLeft size={17} aria-hidden="true"/>Trang liên hệ</Link><button type="button" onClick={() => window.print()}><Printer size={17} aria-hidden="true"/>In thẻ QR</button></header>
     <section className={styles.card} aria-labelledby="qr-title">
-      <span className={styles.seal} aria-hidden="true">皇龍</span>
+      <span className={styles.seal} aria-hidden="true"><BrandMark/></span>
       <p className={styles.brand}>Trà Hoàng Long</p>
       <h1 id="qr-title">Gặp nhau bên trà.<br/>Giữ liên hệ từ đây.</h1>
       <p className={styles.translation}>Vietnamese tea. A conversation worth continuing.</p>

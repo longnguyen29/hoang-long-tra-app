@@ -43,13 +43,16 @@ export default function BrandSeal({ TOKENS }) {
           cx="60" cy="60" r="54" fill="none" stroke={TOKENS.brass} strokeWidth="2"
           style={{ strokeDasharray: 340, strokeDashoffset: 340, animation: "hlDrawRing 1500ms cubic-bezier(0.77,0,0.175,1) forwards", animationDelay: "400ms" }}
         />
-        <text
+        <g
           className="hl-seal-char"
-          x="60" y="76" textAnchor="middle" fontFamily="'Noto Serif SC', serif" fontSize="40" fill={TOKENS.brass}
+          transform="translate(32 32) scale(2.333)" fill={TOKENS.brass}
           style={{ opacity: 0, animation: "hlFadeChar 880ms cubic-bezier(0.22,1,0.36,1) forwards", animationDelay: "1450ms" }}
         >
-          皇龍
-        </text>
+          <path d="M12 1.8c1.7 2.3 2.4 4.8 1.8 7.4-.3 1.3-.9 2.4-1.8 3.3-.9-.9-1.5-2-1.8-3.3-.6-2.6.1-5.1 1.8-7.4z" />
+          <path d="M11.4 15.4C10.3 11.8 7.4 9.7 3.3 9.6c.6 3.9 3.6 6.2 8.1 5.8z" />
+          <path d="M12.6 18.4c1.1-3.6 4-5.7 8.1-5.8-.6 3.9-3.6 6.2-8.1 5.8z" />
+          <path d="M12 12.6v9.2" stroke={TOKENS.brass} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        </g>
       </svg>
 
       <h1

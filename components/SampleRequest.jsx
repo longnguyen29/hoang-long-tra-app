@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 import PolicyLinks from "@/components/PolicyLinks";
 import { safeReferrer, campaignAttributionNote } from "@/lib/public-attribution";
 
@@ -293,7 +294,7 @@ export default function SampleRequest({ variant = "control" }) {
     <main className={styles.page} data-sample-page data-cafe-entry={cafeEntry} data-experiment-variant={variant}>
       <header className={styles.header}>
         <a className={styles.wordmark} href="/" aria-label={t.backHome}>
-          <span className={styles.seal}>皇龍</span><span className={styles.brandName}>{t.backHome}</span>
+          <span className={styles.seal}><BrandMark/></span><span className={styles.brandName}>{t.backHome}</span>
         </a>
         <button className={styles.language} type="button" onClick={toggleLocale}
           aria-label={lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}>{lang === "vi" ? "EN" : "VI"}</button>

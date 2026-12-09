@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 import { paymentQrUrl } from "@/lib/payment-qr";
 import { formatMassKg } from "@/lib/format-mass";
 import { catalogSellingUnit, sellingUnitLabel, formatLineQuantities } from "@/lib/selling-units";
@@ -326,7 +327,7 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
   const lineLabel = (l) => (l === "reserve" ? t.reserveLine : l === "sample" ? t.sampleOption : t.everydayLine);
   const formatVND = (n) => n.toLocaleString("vi-VN") + "đ";
 
-  // Decorative 皇龍 mark used as a quiet anchor at the end of a few sections. Deliberately
+  // Decorative brand mark used as a quiet anchor at the end of a few sections. Deliberately
   // sparse — it stops meaning anything if it's on every block.
   const sealMark = (size = 26) => (
     <div aria-hidden="true" style={{ display: "flex", justifyContent: "center", padding: "26px 0 6px" }}>
@@ -336,7 +337,7 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
         fontFamily: "'Noto Serif SC', serif", fontSize: size * 0.5, color: `${TOKENS.brass}99`,
         background: TOKENS.sealGlow,
       }}>
-        皇龍
+        <BrandMark/>
       </div>
     </div>
   );
@@ -1719,7 +1720,7 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
                 display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12,
                 fontFamily: "'Noto Serif SC', serif", fontSize: 15, color: TOKENS.brass,
               }}>
-                皇龍
+                <BrandMark/>
               </div>
               <div style={{ fontFamily: "Lora, Georgia, serif", fontSize: 14.5, fontWeight: 600, letterSpacing: 0.2, whiteSpace: "nowrap" }}>House of Hoàng Long</div>
             </div>
@@ -1834,7 +1835,7 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
               padding: "5px 10px 5px 8px", boxShadow: "0 0 14px rgba(176,141,87,0.28)",
             }}
           >
-            <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 13, color: TOKENS.brass, lineHeight: 1 }}>皇龍</span>
+            <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 13, color: TOKENS.brass, lineHeight: 1 }}><BrandMark/></span>
             <span className="brand-wordmark-text" style={{ fontFamily: "TMCOngDo, Lora, Georgia, serif", fontSize: 13, color: TOKENS.brass, whiteSpace: "nowrap", letterSpacing: 0.2 }}>
               House of Hoàng Long
             </span>
@@ -2394,7 +2395,7 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
                   marginTop: 4, fontFamily: "'Noto Serif SC', serif", fontSize: 15,
                   color: `${TOKENS.brass}77`, letterSpacing: 4, textAlign: "center",
                 }}>
-                  皇龍
+                  <BrandMark/>
                 </div>
               </div>
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -201,7 +202,7 @@ export default function EventContact() {
 
   return <main className={styles.page} data-no-translate>
     <header className={styles.header}>
-      <Link href="/" className={styles.brand}><span aria-hidden="true">皇龍</span><span>Hoàng Long<small>{t.home}</small></span></Link>
+      <Link href="/" className={styles.brand}><span aria-hidden="true"><BrandMark/></span><span>Hoàng Long<small>{t.home}</small></span></Link>
       <button type="button" onClick={toggleLocale} aria-label={locale === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}>{locale === "vi" ? "EN" : "VI"}</button>
     </header>
 

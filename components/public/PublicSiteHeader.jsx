@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
@@ -165,7 +166,7 @@ export default function PublicSiteHeader({ children }) {
           onClick={closeNavigation}
           translate="no"
         >
-          <span className={styles.seal} aria-hidden="true">皇龍</span>
+          <span className={styles.seal} aria-hidden="true"><BrandMark/></span>
           <span className={styles.brandFull}>Trà Hoàng Long</span>
           <span className={styles.brandShort}>Trà Hoàng Long</span>
         </Link>

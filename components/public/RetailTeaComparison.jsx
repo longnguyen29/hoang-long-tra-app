@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useId, useState } from "react";
 import Link from "next/link";
@@ -20,7 +21,7 @@ function SuggestedTea({ entry, current, locale, copy }) {
   const contents = <>
     {product.photoUrl && failedImage !== product.photoUrl
       ? <img className={styles.photo} src={product.photoUrl} alt={facts.name} loading="lazy" style={{ objectPosition: product.photoPosition || "center" }} onError={() => setFailedImage(product.photoUrl)}/>
-      : <span className={styles.photoPlaceholder} aria-hidden="true">皇龍</span>}
+      : <span className={styles.photoPlaceholder} aria-hidden="true"><BrandMark/></span>}
     <div className={styles.teaCopy}>
       <span className={styles.group}>{facts.groupLabel}</span>
       <h4>{facts.name}</h4>

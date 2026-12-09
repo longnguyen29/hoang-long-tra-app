@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -115,7 +116,7 @@ export default function TaiwanExportDesk({ initialTeaIds = EXPORT_TEAS.map(tea =
   return (
     <main className={styles.page} lang={language} data-no-translate>
       <header className={styles.header}>
-        <Link href={companyHref} className={styles.wordmark}><span className={styles.seal} aria-hidden="true">皇龍</span><span>Hoàng Long<span className={styles.wordmarkNote}>Nguồn trà Việt · B2B</span></span></Link>
+        <Link href={companyHref} className={styles.wordmark}><span className={styles.seal} aria-hidden="true"><BrandMark/></span><span>Hoàng Long<span className={styles.wordmarkNote}>Nguồn trà Việt · B2B</span></span></Link>
         <nav className={styles.nav} aria-label="Nội dung trang"><a href="#export-prices">{t.nav.prices}</a><a href="#export-process">Quy trình</a><a href="#export-contact">{t.nav.contact}</a></nav>
       </header>
       <section className={styles.hero} aria-labelledby="export-title">

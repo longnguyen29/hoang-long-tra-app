@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { artworkForDay, fetchArtwork } from "@/lib/artworks";
@@ -284,7 +285,7 @@ export default function IdleScreen() {
           fontFamily: "'Noto Serif SC', serif", fontSize: 15, letterSpacing: 3,
           color: `${TOKENS.brass}70`,
         }}>
-          皇龍
+          <BrandMark/>
         </div>
       )}
 
@@ -294,7 +295,7 @@ export default function IdleScreen() {
           fontFamily: "'Noto Serif SC', serif", fontSize: 30, letterSpacing: 8,
           color: `${TOKENS.brass}88`,
         }}>
-          皇龍
+          <BrandMark/>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import BrandMark from "@/components/BrandMark";
 import { paymentQrUrl } from "@/lib/payment-qr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -109,7 +110,7 @@ export default async function PublicOrderJourneyPage({ params }) {
     <main className={styles.shell}>
       <header className={styles.topbar}>
         <Link href="/" className={styles.brand} aria-label="Về trang chủ Hoàng Long Trà">
-          <span aria-hidden="true">皇龍</span>
+          <span aria-hidden="true"><BrandMark/></span>
           <b>Hoàng Long Trà</b>
         </Link>
         <Link href="/" className={styles.back}><ArrowLeft aria-hidden="true"/>Về Nhà</Link>

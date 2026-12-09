@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -99,7 +100,7 @@ function BundleLine({ line, cartQty, locale, copy }) {
     <Link href={retailProductHref(line.product.id, locale)} className={styles.itemLink}>
       {photoUrl && failedPhoto !== photoUrl
         ? <img className={styles.photo} src={photoUrl} alt="" loading="lazy" style={{ objectPosition: line.product.photoPosition || "center" }} onError={() => setFailedPhoto(photoUrl)}/>
-        : <span className={styles.photoFallback} aria-hidden="true">皇龍</span>}
+        : <span className={styles.photoFallback} aria-hidden="true"><BrandMark/></span>}
       <span className={styles.itemCopy}>
         <strong>{facts.name}</strong>
         <span>{line.qty} {unit}{showWeight ? ` · ${weight}` : ""}</span>

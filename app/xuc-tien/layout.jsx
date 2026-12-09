@@ -1,3 +1,4 @@
+import BrandMark from "@/components/BrandMark";
 import Link from "next/link";
 import { PORTAL_NAV, CONTACT, COMPANY } from "@/lib/trade-promotion";
 import PortalNav from "./PortalNav";
@@ -19,7 +20,7 @@ export default function PortalLayout({ children }) {
     </div>
     <header className={styles.header}>
       <Link href="/xuc-tien" className={styles.brand} aria-label="Cổng hợp tác & xúc tiến Trà Hoàng Long — trang chủ">
-        <span className={styles.seal} aria-hidden="true">皇龍</span>
+        <span className={styles.seal} aria-hidden="true"><BrandMark/></span>
         <span><b>TRÀ HOÀNG LONG</b><small>Cổng hợp tác &amp; xúc tiến trà Việt</small></span>
       </Link>
       <PortalNav items={PORTAL_NAV}/>
@@ -28,7 +29,7 @@ export default function PortalLayout({ children }) {
     <footer className={styles.footer}>
       <div className={styles.footerGrid}>
         <div>
-          <p className={styles.footerSeal} aria-hidden="true">皇龍</p>
+          <p className={styles.footerSeal} aria-hidden="true"><BrandMark/></p>
           <p className={styles.footerName}>{COMPANY.legal.name}</p>
           <p>Mã số thuế {COMPANY.legal.taxNumber}</p>
           <p>{CONTACT.address}</p>

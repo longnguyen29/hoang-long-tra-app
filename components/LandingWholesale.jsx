@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useState } from "react";
 import { Check, Loader2, Leaf, Phone } from "lucide-react";
@@ -317,7 +318,7 @@ export default function LandingWholesale() {
 
         {/* Mark only. No navigation: the page has one job. */}
         <div style={{ padding: "26px 0 8px", textAlign: "center" }}>
-          <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 17, letterSpacing: 4, color: TOKENS.brassOnPaper }}>皇龍</span>
+          <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 17, letterSpacing: 4, color: TOKENS.brassOnPaper }}><BrandMark/></span>
         </div>
 
         {/* Headline */}

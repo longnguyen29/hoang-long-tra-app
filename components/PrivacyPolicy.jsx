@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 import PolicyLinks from "@/components/PolicyLinks";
 
 import { TOKENS } from "@/lib/constants";
@@ -224,7 +225,7 @@ export default function PrivacyPolicy() {
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "0 20px 70px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 0" }}>
           <a href="/" style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none" }}>
-            <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 15, letterSpacing: 3, color: TOKENS.brassOnPaper }}>皇龍</span>
+            <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: 15, letterSpacing: 3, color: TOKENS.brassOnPaper }}><BrandMark/></span>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: TOKENS.jadeSoft }}>
               {lang === "vi" ? "Về trang chủ" : "House of Hoàng Long"}
             </span>
