@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -220,7 +221,7 @@ export default function PartnerNetworkPortal({ allowRegistration = false, public
   const totals = commissions.reduce((sum, row) => ({ eligible: sum.eligible + (row.status === "void" ? 0 : numeric(row.current_eligible)), approved: sum.approved + numeric(row.approved_amount), paid: sum.paid + numeric(row.paid_amount) }), { eligible: 0, approved: 0, paid: 0 });
 
   return <main className={styles.page} data-no-translate lang="vi">
-    <header className={styles.header}><Link className={styles.brand} href={publicRegistration ? "/partners" : "/partners/network"}><span className={styles.seal} aria-hidden="true">皇龍</span><span>Hoàng Long · Đối tác B2B & B2C</span></Link>{user ? <button type="button" className={styles.iconButton} onClick={logout}><LogOut size={17} aria-hidden="true" /><span>Đăng xuất</span></button> : <Link href={publicRegistration ? "/partners" : "/"} className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" />{publicRegistration ? "Chương trình" : "Nhà Hoàng Long"}</Link>}</header>
+    <header className={styles.header}><Link className={styles.brand} href={publicRegistration ? "/partners" : "/partners/network"}><span className={styles.seal} aria-hidden="true"><BrandMark/></span><span>Hoàng Long · Đối tác B2B & B2C</span></Link>{user ? <button type="button" className={styles.iconButton} onClick={logout}><LogOut size={17} aria-hidden="true" /><span>Đăng xuất</span></button> : <Link href={publicRegistration ? "/partners" : "/"} className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" />{publicRegistration ? "Chương trình" : "Nhà Hoàng Long"}</Link>}</header>
     <div className={styles.content}>
       <div className={styles.titleRow}><div><p className={styles.eyebrow}>Mạng lưới giới thiệu khách hàng</p><h1>Bàn đối tác.</h1><p className={styles.subtitle}>{partner?.business_name || "Theo dõi hồ sơ, khách giới thiệu và hoa hồng tại một nơi."}</p></div>{verified && <button type="button" className={styles.button} onClick={load} disabled={loading}><RefreshCw size={17} className={loading ? styles.spinner : undefined} aria-hidden="true" />{loading ? "Đang tải…" : "Cập nhật"}</button>}</div>
       {error && <p className={styles.error} role="alert">{error}</p>}

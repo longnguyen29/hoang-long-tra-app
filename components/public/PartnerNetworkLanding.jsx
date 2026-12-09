@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -154,7 +155,7 @@ export default function PartnerNetworkLanding({ allowRegistration = false, publi
 
   return <main className={styles.page} data-no-translate lang="vi">
     <header className={styles.header}>
-      <Link className={styles.wordmark} href="/"><span className={styles.seal} aria-hidden="true">皇龍</span><span>House of Hoàng Long</span></Link>
+      <Link className={styles.wordmark} href="/"><span className={styles.seal} aria-hidden="true"><BrandMark/></span><span>House of Hoàng Long</span></Link>
       <Link className={styles.portalLink} href="/partners/network">Bàn đối tác<ArrowRight size={17} aria-hidden="true" /></Link>
     </header>
     <section className={styles.hero} aria-labelledby="partner-network-title">

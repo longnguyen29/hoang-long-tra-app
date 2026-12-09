@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 import { safeReferrer } from "@/lib/public-attribution";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -158,7 +159,7 @@ export default function TeaTasteSelector() {
     <main className={styles.page}>
       <header className={styles.nav}>
         <Link className={styles.wordmark} href="/" aria-label="Về trang chủ House of Hoang Long" translate="no">
-          <span className={styles.seal} aria-hidden="true">皇龍</span>
+          <span className={styles.seal} aria-hidden="true"><BrandMark/></span>
           <span className="notranslate" translate="no">House of Hoang Long</span>
         </Link>
         <Link className={styles.shopLink} href="/shop">Xem toàn bộ trà<ArrowRight aria-hidden="true" /></Link>
@@ -236,7 +237,7 @@ export default function TeaTasteSelector() {
               return (
                 <article className={styles.product} key={product.id}>
                   <figure>
-                    {product.photoUrl ? <img src={product.photoUrl} alt={name} width="1200" height="900" loading="lazy" style={{ objectPosition: product.photoPosition || "50% 50%" }} /> : <span aria-hidden="true">皇龍</span>}
+                    {product.photoUrl ? <img src={product.photoUrl} alt={name} width="1200" height="900" loading="lazy" style={{ objectPosition: product.photoPosition || "50% 50%" }} /> : <span aria-hidden="true"><BrandMark/></span>}
                   </figure>
                   <div><h3>{name}</h3><p>{notes}</p><strong>{product.price ? `${money.format(product.price)} / kg` : "Liên hệ báo giá"}</strong></div>
                 </article>

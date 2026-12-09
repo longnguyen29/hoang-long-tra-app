@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import {useState} from "react";
 import {readSensoryProfile,presentSensoryNotes} from "@/lib/tea-sensory-profile";
@@ -80,7 +81,7 @@ export default function ProductSensoryProfile({flavors,locale="vi",productName="
         </div>
       </div>:
       <div className={styles.unrecorded}>
-        <div className={styles.unrecordedIcon} aria-hidden="true"><span>皇龍</span></div>
+        <div className={styles.unrecordedIcon} aria-hidden="true"><span><BrandMark/></span></div>
         <div><strong>{isEnglish?"This tea's sensory portrait is being refined.":"Hồ sơ cảm quan đang được hoàn thiện."}</strong>
           <p>{isEnglish?"We'll share its aroma and finish profile after the tasting notes are verified.":"Nhà sẽ bổ sung bánh xe hương vị khi các ghi chú nếm được xác nhận."}</p>
           {!!oldNotes.length&&<div className={styles.legacy}><span>{isEnglish?"Existing catalogue notes":"Ghi chú hiện có"}</span><p>{oldNotes.join(" · ")}</p></div>}

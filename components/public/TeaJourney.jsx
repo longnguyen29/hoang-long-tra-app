@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 import { safeReferrer } from "@/lib/public-attribution";
 
 import { useEffect, useRef, useState } from "react";
@@ -115,7 +116,7 @@ export default function TeaJourney() {
       <header className={styles.masthead}>
         <p className={styles.issueLine}>Hà Giang · từ năm 1995 · bản thử nghiệm 01</p>
         <Link className={styles.wordmark} href="/" aria-label="Về trang chủ House of Hoàng Long" translate="no">
-          <span className={styles.seal} aria-hidden="true">皇龍</span>
+          <span className={styles.seal} aria-hidden="true"><BrandMark/></span>
           <span className="notranslate" translate="no">House of Hoang Long</span>
         </Link>
         <nav aria-label="Hành trình của lá trà">

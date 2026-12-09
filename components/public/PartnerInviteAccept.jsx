@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default function PartnerInviteAccept() {
   }, []);
 
   return <main className={styles.page} lang="vi" data-no-translate>
-    <header className={styles.header}><Link className={styles.brand} href="/"><span className={styles.seal} aria-hidden="true">皇龍</span>Hoàng Long · Đối tác B2B</Link></header>
+    <header className={styles.header}><Link className={styles.brand} href="/"><span className={styles.seal} aria-hidden="true"><BrandMark/></span>Hoàng Long · Đối tác B2B</Link></header>
     <div className={styles.content}><div className={styles.titleRow}><div><p className={styles.eyebrow}>Lời mời riêng</p><h1>{failed ? "Mở lại thư mời." : "Đang xác nhận lời mời…"}</h1></div></div>
       {failed ? <section className={styles.empty} role="alert"><p>Liên kết chưa hợp lệ hoặc đã hết hạn. Nếu đã nhận lời mời trước đó, đăng nhập bằng đúng email được mời. Nếu chưa, liên hệ Hoàng Long để nhận lại thư mời.</p><Link className={styles.textLink} href="/partners/network">Đăng nhập bàn đối tác</Link></section> : <p className={styles.subtitle} role="status">Sau khi xác minh email, bạn hoàn tất hồ sơ. Hoàng Long sẽ xét duyệt trước khi bạn được gửi khách giới thiệu.</p>}
     </div>

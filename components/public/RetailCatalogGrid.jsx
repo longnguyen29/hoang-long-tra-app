@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -68,7 +69,7 @@ function ProductCard({ product, locale, cart, quantity, vendors, isGoods, index,
       {product.photoUrl && failedPhoto !== product.photoUrl
         ? <img src={product.photoUrl} alt="" loading={index > 3 ? "lazy" : undefined} decoding="async"
             style={{ objectPosition: product.photoPosition || "50% 50%" }} onError={() => setFailedPhoto(product.photoUrl)}/>
-        : <div className={styles.photoPlaceholder}><span aria-hidden="true">皇龍</span><small>{t.photo}</small></div>}
+        : <div className={styles.photoPlaceholder}><span aria-hidden="true"><BrandMark/></span><small>{t.photo}</small></div>}
       {stockBadge && <span className={styles.stockBadge}>{stockBadge.label}</span>}
     </figure>
     <div className={styles.copy}>

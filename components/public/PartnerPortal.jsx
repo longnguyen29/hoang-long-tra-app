@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -436,7 +437,7 @@ export default function PartnerPortal() {
     <main className={styles.portal}>
       <aside>
         <Link href="/" className={styles.brand}>
-          <span>皇龍</span>
+          <span><BrandMark/></span>
           <b>Hoàng Long</b>
         </Link>
         <div className={styles.account}>

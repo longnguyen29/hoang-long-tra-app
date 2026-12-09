@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -85,7 +86,7 @@ export default function EventCatalogue() {
   return <main className={styles.page} data-no-translate>
     <header className={styles.header}>
       <Link href={eventLink("/meet", search)} className={styles.back}><ArrowLeft size={17} aria-hidden="true"/>{t.back}</Link>
-      <span className={styles.brand}><span aria-hidden="true">皇龍</span>Hoàng Long</span>
+      <span className={styles.brand}><span aria-hidden="true"><BrandMark/></span>Hoàng Long</span>
       <button type="button" onClick={toggleLocale} aria-label={locale === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}>{locale === "vi" ? "EN" : "VI"}</button>
     </header>
     <section className={styles.intro} aria-labelledby="catalogue-title"><p className={styles.eyebrow}>{t.eyebrow}</p><h1 id="catalogue-title">{t.title}</h1><p>{t.intro}</p></section>
