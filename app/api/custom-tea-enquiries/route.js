@@ -1,6 +1,7 @@
 import { POST as submitContactEnquiry } from "../event-enquiries/route.js";
 import { allowedEventEnquiryOrigin, readEventEnquiryBody } from "@/lib/event-enquiry";
-import { normalizeSpec, specNote } from "@/lib/custom-tea";
+import { normalizeSpec, specNote, SCENTS } from "@/lib/custom-tea";
+import { estimatePrice } from "@/lib/custom-tea-pricing";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,7 @@ export async function POST(request) {
   catch { return fail("invalid_request"); }
   const input = {
     requestId: raw.requestId, name: raw.name, business: raw.business ?? "", contact: raw.contact,
-    intent: "quote", note: specNote(spec), consent: raw.consent, website: raw.website ?? "",
+    intent: "quote", note: specNote(spec, "/dat-tra-rieng", estimatePrice(spec, SCENTS.find(x => x.id === spec.scent)?.ratio || 100)), consent: raw.consent, website: raw.website ?? "",
     attribution: { source: "website", medium: "owned", campaign: "event_contact_v1" },
   };
   const headers = new Headers(request.headers);

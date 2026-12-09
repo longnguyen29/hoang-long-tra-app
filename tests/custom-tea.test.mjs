@@ -31,6 +31,36 @@ test('visual darkens with oxidation and warns on high moisture', () => {
 test('CRM note stays under the 700-character enquiry limit', () => {
   const note = specNote(normalizeSpec({ ...DEFAULT_SPEC, scent: 'magnolia', label: true, pack: 'gift', size: '250g' }));
   assert.ok(note.startsWith('[tra-theo-yeu-cau]'));
-  assert.match(note, /Ướp ngọc lan/);
+  assert.match(note, /Ướp: Hoa ngọc lan/);
   assert.ok(note.length < 700, String(note.length));
+});
+
+import { estimatePrice, STARTING_PRICE_PER_KG } from '../lib/custom-tea-pricing.js';
+import { SCENTS } from '../lib/custom-tea.js';
+const price = patch => { const spec = normalizeSpec({ ...DEFAULT_SPEC, ...patch }); return estimatePrice(spec, SCENTS.find(x => x.id === spec.scent)?.ratio || 100); };
+
+test('only green, white and black remain', () => {
+  assert.deepEqual(TEA_STYLES.map(s => s.id), ['green', 'white', 'black']);
+});
+
+test('no configuration goes below the 150k starting price', () => {
+  for (const style of ['green', 'white', 'black']) {
+    const p = price({ style, oxidation: TEA_STYLES.find(s => s.id === style).default, tree: 'midland', pluck: 'bud3', season: 'any', shape: 'fannings', drying: 'hotair', pack: 'bulk', size: 'bulk', quantity: 2000 });
+    assert.ok(p.perKg >= STARTING_PRICE_PER_KG, `${style} ${p.perKg}`);
+  }
+});
+
+test('small packs cost more per kg, large packs less', () => {
+  const at = size => price({ pack: 'kraft', size }).perKg;
+  assert.ok(at('50g') > at('100g') && at('100g') > at('250g') && at('250g') > at('500g') && at('500g') > at('1kg'));
+});
+
+test('scenting scales with ratio, hours and infusions; lotus 3x lands near the retail anchor', () => {
+  const base = { style: 'green', oxidation: 3, scent: 'lotus', ratio: 100, hours: 12, pack: 'kraft', size: '250g', quantity: 5 };
+  const one = price({ ...base, infusions: 1 }), three = price({ ...base, infusions: 3 }), seven = price({ ...base, infusions: 7 });
+  assert.ok(one.perKg < three.perKg && three.perKg < seven.perKg);
+  assert.ok(three.perKg > 12e6 && three.perKg < 18e6, String(three.perKg)); // retail 3-times lotus ≈ 15M/kg
+  assert.ok(price({ ...base, infusions: 3, ratio: 150 }).perKg > three.perKg);
+  assert.ok(price({ ...base, infusions: 3, hours: 24 }).perKg > three.perKg);
+  assert.match(specNote(normalizeSpec({ ...DEFAULT_SPEC, ...base, infusions: 3 }), '/dat-tra-rieng', three), /Sen Tây Hồ 100% hoa\/trà, 12h\/lần, 3 lần.*Giá tham khảo/);
 });
