@@ -27,6 +27,7 @@
     "test:partners": "node --test lib/partner-network.test.mjs lib/partner-network-draft.test.mjs tests/partner-network-routes.test.mjs",
     "test:partners:db": "node tests/partner-network-db.mjs",
     "test:retail": "node --test lib/retail-campaign-media.test.mjs lib/retail-campaign-selection.test.mjs lib/retail-cart.test.mjs lib/retail-catalog.test.mjs lib/retail-checkout.test.mjs lib/retail-address.test.mjs lib/meta-pixel.test.mjs tests/retail-order-route.test.mjs",
+    "test:gifts": "node --test lib/gift-sets.test.mjs",
     "test:bundles": "node --test lib/retail-bundles.test.mjs tests/retail-bundle-enquiry-route.test.mjs"
   },
   "dependencies": {
