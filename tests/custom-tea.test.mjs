@@ -7,7 +7,7 @@ test('spec is validated and clamped to the chosen style', () => {
   assert.equal(spec.oxidation, 10);
   assert.equal(spec.moisture, 8);
   assert.equal(spec.quantity, 5000);
-  for (const bad of [null, [], { ...DEFAULT_SPEC, style: 'x' }, { ...DEFAULT_SPEC, shape: 'cube' }, { ...DEFAULT_SPEC, size: '7g' }, { ...DEFAULT_SPEC, roast: 'hot' }])
+  for (const bad of [null, [], { ...DEFAULT_SPEC, style: 'x' }, { ...DEFAULT_SPEC, shape: 'cube' }, { ...DEFAULT_SPEC, size: '7g' }, { ...DEFAULT_SPEC, temp: 'hot' }, { ...DEFAULT_SPEC, drying: 'charcoal' }])
     assert.throws(() => normalizeSpec(bad), /invalid_request/);
   assert.equal(normalizeSpec({ ...DEFAULT_SPEC, pack: 'bulk', size: 'whatever' }).size, 'bulk');
 });
@@ -20,8 +20,8 @@ test('switching style keeps oxidation in range', () => {
 });
 
 test('visual darkens with oxidation and warns on high moisture', () => {
-  const green = teaVisual(normalizeSpec({ ...DEFAULT_SPEC, style: 'green', oxidation: 2, roast: 0 }));
-  const black = teaVisual(normalizeSpec({ ...DEFAULT_SPEC, style: 'black', oxidation: 100, roast: 60 }));
+  const green = teaVisual(normalizeSpec({ ...DEFAULT_SPEC, style: 'green', oxidation: 2, drying: 'sun', dryHours: 12 }));
+  const black = teaVisual(normalizeSpec({ ...DEFAULT_SPEC, style: 'black', oxidation: 100, drying: 'machine', temp: 115, dryHours: 6 }));
   const lightness = c => Number(/oklch\(([\d.]+)%/.exec(c)[1]);
   assert.ok(lightness(green.cup) > lightness(black.cup));
   assert.ok(green.flavour.fresh > black.flavour.fresh);
@@ -45,7 +45,7 @@ test('only green, white and black remain', () => {
 
 test('no configuration goes below the 150k starting price', () => {
   for (const style of ['green', 'white', 'black']) {
-    const p = price({ style, oxidation: TEA_STYLES.find(s => s.id === style).default, tree: 'midland', pluck: 'bud3', season: 'any', shape: 'fannings', drying: 'hotair', pack: 'bulk', size: 'bulk', quantity: 2000 });
+    const p = price({ style, oxidation: TEA_STYLES.find(s => s.id === style).default, tree: 'midland', pluck: 'bud3', season: 'any', shape: 'curl', leafSize: 'dust', drying: 'machine', pack: 'bulk', size: 'bulk', quantity: 2000 });
     assert.ok(p.perKg >= STARTING_PRICE_PER_KG, `${style} ${p.perKg}`);
   }
 });
@@ -67,13 +67,15 @@ test('scenting scales with ratio, hours and infusions; lotus 3x lands near the r
   assert.match(specNote(normalizeSpec({ ...DEFAULT_SPEC, ...base, infusions: 3 }), '/dat-tra-rieng', three), /Sen Tây Hồ 100% hoa\/trà, 12h\/lần, 3 lần.*Giá tham khảo/);
 });
 
-test('owner rules: lotus from 1.5M, sun-drying costs extra, machine drying is cheapest', () => {
+test('owner rules: lotus from 1.5M; only machine (temp + time) or sun (time) drying; sun costs more', () => {
   const lotusLow = price({ style: 'green', oxidation: 3, tree: 'midland', scent: 'lotus', ratio: 10, hours: 4, infusions: 1, pack: 'kraft', size: '250g' });
   assert.ok(lotusLow.perKg >= 1500000 && lotusLow.perKg < 1600000, String(lotusLow.perKg));
-  assert.ok(price({ sunDry: true }).perKg > price({ sunDry: false }).perKg);
-  const by = drying => price({ drying }).lines.tea;
-  for (const other of ['charcoal', 'pan', 'wood']) assert.ok(by('hotair') < by(other), other);
-  assert.throws(() => normalizeSpec({ ...DEFAULT_SPEC, drying: 'sun' }), /invalid_request/);
+  assert.ok(price({ drying: 'sun', dryHours: 12 }).lines.tea > price({ drying: 'machine', temp: 90, dryHours: 3 }).lines.tea);
+  for (const d of ['charcoal', 'pan', 'wood', 'hotair']) assert.throws(() => normalizeSpec({ ...DEFAULT_SPEC, drying: d }), /invalid_request/, d);
+  assert.equal(normalizeSpec({ ...DEFAULT_SPEC, drying: 'sun', dryHours: 24 }).temp, null);
+  assert.equal(normalizeSpec({ ...DEFAULT_SPEC, drying: 'machine', temp: 200, dryHours: 20 }).temp, 120);
+  assert.equal(normalizeSpec({ ...DEFAULT_SPEC, drying: 'machine', temp: 90, dryHours: 20 }).dryHours, 8);
+  assert.ok(teaVisual({ ...DEFAULT_SPEC, temp: 120, dryHours: 6 }).flavour.roasted > teaVisual({ ...DEFAULT_SPEC, temp: 60, dryHours: 1 }).flavour.roasted);
 });
 
 test('owner rules: jasmine/lotus at least 3 infusions; jasmine 850k for small orders, cheaper from 500 kg', () => {
@@ -94,6 +96,15 @@ test('owner rules: spring and better leaf cost more; volume discount starts at 5
 });
 
 test('owner rule: magnolia tea starts at 250k/kg', () => {
-  const p = price({ style: 'green', oxidation: 3, tree: 'midland', grade: 'standard', season: 'any', drying: 'hotair', scent: 'magnolia', ratio: 10, infusions: 1, pack: 'bulk', size: 'bulk', quantity: 100 });
+  const p = price({ style: 'green', oxidation: 3, tree: 'midland', grade: 'standard', season: 'any', drying: 'machine', scent: 'magnolia', ratio: 10, infusions: 1, pack: 'bulk', size: 'bulk', quantity: 100 });
   assert.equal(p.perKg - p.lines.packaging, 250000);
+});
+
+test('owner rules: pyramid bags +25k/kg, dust bags +20k/kg; smaller leaf cheaper, larger dearer', () => {
+  assert.equal(price({ pack: 'pyramid', size: '100g' }).lines.packaging, 25000);
+  assert.equal(price({ pack: 'dustbag', size: '100g' }).lines.packaging, 20000);
+  const tea = leafSize => price({ leafSize }).lines.tea;
+  assert.ok(tea('large') > tea('medium') && tea('medium') > tea('small') && tea('small') > tea('broken') && tea('broken') > tea('dust'));
+  assert.throws(() => normalizeSpec({ ...DEFAULT_SPEC, pack: 'teabag' }), /invalid_request/);
+  assert.throws(() => normalizeSpec({ ...DEFAULT_SPEC, shape: 'fannings' }), /invalid_request/);
 });

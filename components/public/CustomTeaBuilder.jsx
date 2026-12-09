@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import PublicSiteHeader from "./PublicSiteHeader";
 import {
-  TEA_STYLES, PLUCKS, TREES, GRADES, SEASONS, SHAPES, DRYING, SCENTS, PACKS, PACK_SIZES, LIMITS, DEFAULT_SPEC,
+  TEA_STYLES, PLUCKS, TREES, GRADES, SEASONS, SHAPES, LEAF_SIZES, DRYING, SCENTS, PACKS, PACK_SIZES, LIMITS, DEFAULT_SPEC,
   withStyle, teaVisual, specLabels,
 } from "@/lib/custom-tea";
 import { estimatePrice } from "@/lib/custom-tea-pricing";
@@ -14,12 +14,13 @@ import styles from "./CustomTeaBuilder.module.css";
 
 const PRESETS = [
   { id: "honey", vi: "Hồng trà mật cổ thụ", en: "Ancient-tree honey black", spec: { ...DEFAULT_SPEC } },
-  { id: "bud", vi: "Lục trà búp Shan", en: "Shan bud green", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 3, pluck: "bud1", shape: "straight", drying: "pan", roast: 10, moisture: 4.5, pack: "tin" } },
-  { id: "white", vi: "Bạch trà tuyết", en: "Snow white tea", spec: { ...DEFAULT_SPEC, style: "white", oxidation: 12, pluck: "bud", shape: "straight", drying: "hotair", sunDry: true, roast: 0, moisture: 5, pack: "gift", size: "50g" } },
-  { id: "lotus", vi: "Lục trà ướp sen 3 lần", en: "Lotus green, 3 infusions", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 3, pluck: "bud2", shape: "curl", drying: "pan", roast: 10, scent: "lotus", ratio: 100, hours: 12, infusions: 3, pack: "gift", size: "100g", quantity: 5 } },
-  { id: "magnolia", vi: "Lục trà ngọc lan", en: "Magnolia green", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 4, tree: "shan", pluck: "bud2", shape: "curl", drying: "hotair", roast: 15, scent: "magnolia", ratio: 30, hours: 12, infusions: 1, pack: "kraft", size: "250g", quantity: 30 } },
-  { id: "smoke", vi: "Hồng trà khói", en: "Smoked black", spec: { ...DEFAULT_SPEC, oxidation: 96, drying: "wood", roast: 70, tree: "shan" } },
-  { id: "bar", vi: "Trà nền pha chế", en: "Brewing-bar base", spec: { ...DEFAULT_SPEC, tree: "midland", pluck: "bud3", shape: "broken", drying: "hotair", roast: 40, season: "any", pack: "bulk", size: "bulk", quantity: 100 } },
+  { id: "bud", vi: "Lục trà búp Shan", en: "Shan bud green", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 3, pluck: "bud1", shape: "straight", drying: "machine", temp: 80, dryHours: 2, moisture: 4.5, pack: "tin" } },
+  { id: "white", vi: "Bạch trà tuyết", en: "Snow white tea", spec: { ...DEFAULT_SPEC, style: "white", oxidation: 12, pluck: "bud", shape: "straight", drying: "sun", temp: null, dryHours: 24, moisture: 5, pack: "gift", size: "50g" } },
+  { id: "lotus", vi: "Lục trà ướp sen 3 lần", en: "Lotus green, 3 infusions", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 3, pluck: "bud2", shape: "curl", drying: "machine", temp: 80, dryHours: 2, scent: "lotus", ratio: 100, hours: 12, infusions: 3, pack: "gift", size: "100g", quantity: 5 } },
+  { id: "magnolia", vi: "Lục trà ngọc lan", en: "Magnolia green", spec: { ...DEFAULT_SPEC, style: "green", oxidation: 4, tree: "shan", pluck: "bud2", shape: "curl", drying: "machine", temp: 85, dryHours: 3, scent: "magnolia", ratio: 30, hours: 12, infusions: 1, pack: "kraft", size: "250g", quantity: 30 } },
+  { id: "sunblack", vi: "Hồng trà phơi nắng", en: "Sun-dried black", spec: { ...DEFAULT_SPEC, oxidation: 95, drying: "sun", temp: null, dryHours: 36, tree: "shan" } },
+  { id: "toasty", vi: "Hồng trà hỏa cao", en: "High-fired black", spec: { ...DEFAULT_SPEC, oxidation: 96, drying: "machine", temp: 115, dryHours: 5, tree: "shan" } },
+  { id: "bar", vi: "Trà nền pha chế", en: "Brewing-bar base", spec: { ...DEFAULT_SPEC, tree: "midland", pluck: "bud3", shape: "curl", leafSize: "broken", drying: "machine", temp: 95, dryHours: 2, season: "any", pack: "bulk", size: "bulk", quantity: 100 } },
 ];
 
 const T = {
@@ -30,7 +31,7 @@ const T = {
     presets: "Bắt đầu từ một cấu hình gợi ý",
     s1: "Nguyên liệu", s2: "Chế biến", s3: "Sấy & độ ẩm", s4: "Ướp hương", s5: "Đóng gói & số lượng", s6: "Gửi yêu cầu",
     style: "Loại trà", oxidation: "Mức lên men", tree: "Nguồn cây", pluck: "Tiêu chuẩn hái", grade: "Phẩm cấp lá", season: "Vụ hái",
-    shape: "Dáng cánh trà", drying: "Phương pháp sấy", sunDry: "Phơi nắng tự nhiên", sunDryHint: "thêm bước phơi trên giàn trước khi sấy, cộng thêm 15% giá trà", roast: "Độ rang / hoả", moisture: "Độ ẩm thành phẩm",
+    shape: "Dáng cánh trà", leafSize: "Kích cỡ cánh trà", drying: "Phương pháp sấy", temp: "Nhiệt độ sấy", dryHours: "Thời gian sấy", sunHours: "Thời gian phơi", dryHint: { machine: "Sấy máy giá mềm hơn. Nhiệt cao cho hương rang, vị đậm; nhiệt thấp giữ hương tươi.", sun: "Phơi nắng tự nhiên, vị ngọt mềm, giá cao hơn. Thời gian phơi phụ thuộc thời tiết." }, lowTemp: "Hương tươi", highTemp: "Hương rang", moisture: "Độ ẩm thành phẩm",
     light: "Nhẹ", heavy: "Đậm", scent: "Loại hoa ướp", ratio: "Tỉ lệ hoa / trà mỗi lần", hours: "Thời gian ủ mỗi lần", infusions: "Số lần ướp", hoursUnit: " giờ", timesUnit: " lần", minInf: "tối thiểu",
     scentHint: "Hoa càng nhiều, ủ càng lâu và ướp càng nhiều lần thì hương càng sâu và giá càng cao.",
     price: "Giá tham khảo", perKg: "/ kg", perPack: "/ gói", total: "Tổng đơn ước tính", priceNote: "Giá tham khảo theo cấu hình, chưa gồm vận chuyển. Nhà xác nhận giá chính thức trong báo giá.",
@@ -38,7 +39,7 @@ const T = {
     kg: "kg", packs: "gói", sacks: "bao (ước tính)", label: "In nhãn / logo riêng (private label)", exactQty: "Hoặc nhập số kg", volumeHint: "Đơn từ 500 kg trở lên được giảm giá theo bậc: 500 kg, 1.000 kg, 2.000 kg.",
     shelf: { long: "Giữ hương lâu nhất", normal: "Bảo quản tiêu chuẩn", short: "Nên dùng sớm, cần bảo quản kín" },
     fresh: "Búp tươi", dry: "Trà khô", cup: "Nước trà",
-    flavour: { fresh: "Tươi mát", floral: "Hương hoa", honey: "Mật ngọt", roasted: "Rang / khói", body: "Hậu vị đậm" },
+    flavour: { fresh: "Tươi mát", floral: "Hương hoa", honey: "Mật ngọt", roasted: "Hương rang", body: "Hậu vị đậm" },
     profile: "Hồ sơ hương vị dự kiến", estimate: "Minh hoạ tham khảo; mẫu thử thực tế sẽ được gửi để duyệt.",
     summary: "Phiếu cấu hình",
     name: "Tên anh/chị", business: "Đơn vị / cửa hàng (không bắt buộc)", contact: "Số Zalo hoặc email",
@@ -55,7 +56,7 @@ const T = {
     presets: "Start from a suggested profile",
     s1: "Leaf", s2: "Processing", s3: "Drying & moisture", s4: "Scenting", s5: "Packing & quantity", s6: "Send request",
     style: "Tea type", oxidation: "Oxidation", tree: "Tree source", pluck: "Plucking standard", grade: "Leaf grade", season: "Harvest",
-    shape: "Leaf shape", drying: "Drying method", sunDry: "Natural sun-drying", sunDryHint: "an extra sun-drying step before drying, +15% on the tea", roast: "Roast / firing", moisture: "Final moisture",
+    shape: "Leaf shape", leafSize: "Leaf size", drying: "Drying method", temp: "Drying temperature", dryHours: "Drying time", sunHours: "Sun-drying time", dryHint: { machine: "Machine drying costs less. Higher heat gives toasty, bolder notes; lower heat keeps it fresh.", sun: "Natural sun-drying: soft, sweet and priced higher. Timing depends on the weather." }, lowTemp: "Fresher", highTemp: "Toastier", moisture: "Final moisture",
     light: "Light", heavy: "Heavy", scent: "Scenting flower", ratio: "Flower : tea per infusion", hours: "Hours per infusion", infusions: "Number of infusions", hoursUnit: " h", timesUnit: "×", minInf: "minimum",
     scentHint: "More flowers, longer and repeated infusions give a deeper scent and a higher price.",
     price: "Reference price", perKg: "/ kg", perPack: "/ pack", total: "Estimated order total", priceNote: "Reference price for this spec, excluding shipping. The final price is confirmed in our quote.",
@@ -63,7 +64,7 @@ const T = {
     kg: "kg", packs: "packs", sacks: "sacks (est.)", label: "Print my own label / logo (private label)", exactQty: "Or type kg", volumeHint: "Orders from 500 kg get tiered discounts at 500, 1,000 and 2,000 kg.",
     shelf: { long: "Keeps aroma longest", normal: "Standard storage", short: "Use sooner; store airtight" },
     fresh: "Fresh shoot", dry: "Dry leaf", cup: "In the cup",
-    flavour: { fresh: "Fresh", floral: "Floral", honey: "Honeyed", roasted: "Roast / smoke", body: "Body" },
+    flavour: { fresh: "Fresh", floral: "Floral", honey: "Honeyed", roasted: "Toasty", body: "Body" },
     profile: "Expected flavour profile", estimate: "Illustration only; a real sample is sent for approval.",
     summary: "Spec sheet",
     name: "Your name", business: "Company / shop (optional)", contact: "Zalo number or email",
@@ -100,13 +101,14 @@ function Slider({ label, value, min, max, step = 1, unit = "", onChange, ends, g
 // Deterministic positions so the picture doesn't jitter between renders.
 const SPOTS = [[-38, -18, -25], [-8, -30, 15], [24, -20, 60], [40, 6, -40], [12, 10, 100], [-22, 14, 35], [-44, 22, 75], [28, 30, -10], [-4, 34, 140]];
 
-function DryLeaf({ shape, fill, edge, downy }) {
+const LEAF_SCALE = { large: 1.3, medium: 1, small: 0.72 };
+function DryLeaf({ shape, leafSize, fill, edge, downy }) {
   const pieces = SPOTS.map(([x, y, r], i) => {
-    const t = `translate(${x} ${y}) rotate(${r})`;
+    const t = `translate(${x} ${y}) rotate(${r}) scale(${LEAF_SCALE[leafSize] ?? 1})`;
     if (shape === "ball") return <g key={i} transform={`translate(${x * 0.8} ${y * 0.8})`}><circle r="9" fill={fill} stroke={edge} strokeWidth="1.5" /><path d="M-5 -2 q5 -5 9 1" stroke={edge} strokeWidth="1.2" fill="none" /></g>;
     if (shape === "straight") return <path key={i} transform={t} d="M-20 0 q20 -4 40 0 q-20 3 -40 0z" fill={fill} stroke={edge} strokeWidth="1.2" />;
-    if (shape === "broken") return <path key={i} transform={t} d="M-7 -4 l9 -2 l6 6 l-5 6 l-9 -1z" fill={fill} stroke={edge} strokeWidth="1" />;
-    if (shape === "fannings") return <g key={i} transform={`translate(${x} ${y})`}>{[[0, 0], [6, 3], [-5, 4], [3, -5]].map(([a, b], j) => <circle key={j} cx={a} cy={b} r="2.2" fill={fill} />)}</g>;
+    if (leafSize === "broken") return <path key={i} transform={t} d="M-7 -4 l9 -2 l6 6 l-5 6 l-9 -1z" fill={fill} stroke={edge} strokeWidth="1" />;
+    if (leafSize === "dust") return <g key={i} transform={`translate(${x} ${y})`}>{[[0, 0], [6, 3], [-5, 4], [3, -5]].map(([a, b], j) => <circle key={j} cx={a} cy={b} r="2.2" fill={fill} />)}</g>;
     return <path key={i} transform={t} d="M-16 4 C-10 -10 8 -12 14 -2 C10 -6 2 -4 -2 2 C-6 6 -12 8 -16 4z" fill={fill} stroke={edge} strokeWidth="1.2" />;
   });
   return <g>{pieces}{downy && SPOTS.slice(0, 6).map(([x, y], i) => <circle key={`d${i}`} cx={x + 3} cy={y - 2} r="1.4" fill="oklch(97% 0.01 90)" opacity="0.85" />)}</g>;
@@ -138,7 +140,8 @@ function Pack({ pack, size, label }) {
   if (pack === "bulk") return <g><path d="M-34 -36 q34 -8 68 0 l6 72 q-40 8 -80 0z" fill="oklch(90% 0.02 90)" stroke="oklch(70% 0.02 90)" />{[-20, -6, 8, 22].map(y => <path key={y} d={`M-36 ${y} h72`} stroke="oklch(80% 0.02 90)" strokeWidth="0.8" />)}<g transform="translate(0 0)">{tag}</g></g>;
   if (pack === "tin") return <g><rect x="-24" y="-34" width="48" height="70" rx="4" fill="oklch(36% 0.035 155)" /><rect x="-26" y="-40" width="52" height="10" rx="3" fill="oklch(52% 0.115 72)" /><rect x="-20" y="-10" width="40" height="26" rx="2" fill="oklch(96% 0.012 82)" /><g transform="translate(0 0)">{tag}</g></g>;
   if (pack === "gift") return <g><rect x="-36" y="-24" width="72" height="56" rx="3" fill="oklch(42% 0.11 30)" /><rect x="-38" y="-32" width="76" height="12" rx="2" fill="oklch(48% 0.12 30)" /><rect x="-5" y="-32" width="10" height="64" fill="oklch(78% 0.1 85)" /><path d="M0 -32 c-14 -14 -20 0 0 0 c14 -14 20 0 0 0" fill="none" stroke="oklch(78% 0.1 85)" strokeWidth="3" /><g transform="translate(0 14)"><rect x="-18" y="-6" width="36" height="14" rx="2" fill="oklch(96% 0.012 82)" />{tag}</g></g>;
-  if (pack === "teabag") return <g>{[-22, 0, 22].map((x, i) => <g key={x} transform={`translate(${x} ${i === 1 ? -6 : 4}) rotate(${(i - 1) * 8})`}><rect x="-11" y="-16" width="22" height="30" rx="2" fill="oklch(97% 0.008 90)" stroke="oklch(78% 0.022 90)" /><path d="M0 -16 v-12" stroke="oklch(70% 0.01 90)" /><rect x="-5" y="-34" width="10" height="7" fill="oklch(52% 0.115 72)" /></g>)}<g transform="translate(0 30)">{tag}</g></g>;
+  if (pack === "pyramid") return <g>{[-20, 0, 20].map((x, i) => <g key={x} transform={`translate(${x} ${i === 1 ? -8 : 4})`}><path d="M0 -18 L15 12 L-15 12z" fill="oklch(97% 0.008 90 / 0.85)" stroke="oklch(72% 0.03 90)" /><path d="M-8 6 l4 -3 l5 2 l3 -4" stroke="oklch(45% 0.08 50)" strokeWidth="2.5" fill="none" /><path d="M0 -18 v-10" stroke="oklch(70% 0.01 90)" /><rect x="-4" y="-34" width="8" height="6" fill="oklch(52% 0.115 72)" /></g>)}<g transform="translate(0 30)">{tag}</g></g>;
+  if (pack === "dustbag") return <g>{[-22, 0, 22].map((x, i) => <g key={x} transform={`translate(${x} ${i === 1 ? -6 : 4}) rotate(${(i - 1) * 8})`}><rect x="-11" y="-16" width="22" height="30" rx="2" fill="oklch(97% 0.008 90)" stroke="oklch(78% 0.022 90)" /><path d="M0 -16 v-12" stroke="oklch(70% 0.01 90)" /><rect x="-5" y="-34" width="10" height="7" fill="oklch(52% 0.115 72)" /></g>)}<g transform="translate(0 30)">{tag}</g></g>;
   return <g><path d="M-28 -36 h56 l4 72 h-64z" fill="oklch(70% 0.07 70)" stroke="oklch(55% 0.06 65)" /><rect x="-28" y="-40" width="56" height="6" fill="oklch(62% 0.07 68)" /><path d="M-26 -28 h52" stroke="oklch(55% 0.06 65)" strokeDasharray="3 2" /><rect x="-20" y="-6" width="40" height="22" rx="2" fill="oklch(96% 0.012 82)" /><g transform="translate(0 4)">{tag}</g></g>;
 }
 
@@ -152,7 +155,7 @@ function TeaScene({ spec, visual, t }) {
       <g transform="translate(70 100)"><FreshShoot leaves={leaves} downy={visual.downy} /></g>
       <g transform="translate(210 100)">
         <ellipse cx="0" cy="44" rx="62" ry="10" fill="oklch(88% 0.021 82)" />
-        <DryLeaf shape={spec.shape} fill={visual.leaf} edge={visual.leafEdge} downy={visual.downy} />
+        <DryLeaf shape={spec.shape} leafSize={spec.leafSize} fill={visual.leaf} edge={visual.leafEdge} downy={visual.downy} />
         {visual.blossoms > 0 && BLOSSOM_SPOTS.slice(0, visual.blossoms).map(([x, y, r], i) => <Blossom key={i} x={x} y={y} color={visual.blossomColor} r={r} />)}
       </g>
       <g transform="translate(345 110)">
@@ -198,7 +201,9 @@ export default function CustomTeaBuilder() {
   const vnd = n => `${Math.round(n).toLocaleString("vi-VN")} ₫`;
 
   const set = patch => { setSpec(s => ({ ...s, ...patch })); setPreset(""); requestId.current = ""; setError(""); };
-  const setPack = id => set({ pack: id, size: id === "bulk" ? "bulk" : (spec.size === "bulk" ? "100g" : spec.size) });
+  // Tea bags take broken leaf (pyramid) or dust (dust bags); the buyer can still change it.
+  const setPack = id => set({ pack: id, size: id === "bulk" ? "bulk" : (spec.size === "bulk" ? "100g" : spec.size),
+    ...(id === "dustbag" ? { leafSize: "dust" } : id === "pyramid" && ["large", "medium"].includes(spec.leafSize) ? { leafSize: "broken" } : {}) });
 
   async function submit(event) {
     event.preventDefault();
@@ -298,14 +303,22 @@ export default function CustomTeaBuilder() {
               <Slider label={t.oxidation} value={spec.oxidation} min={style.oxidation[0]} max={style.oxidation[1]} unit="%" onChange={v => set({ oxidation: v })} ends={[`${style.oxidation[0]}%`, `${style.oxidation[1]}%`]} gradient={oxGradient} />
               <h3>{t.shape}</h3>
               <Choice name={t.shape} items={SHAPES} value={spec.shape} onChange={id => set({ shape: id })} lang={lang} />
+              <h3>{t.leafSize}</h3>
+              <Choice name={t.leafSize} items={LEAF_SIZES} value={spec.leafSize} onChange={id => set({ leafSize: id })} lang={lang} hint />
             </section>
 
             <section className={styles.step}>
               <h2><span>03</span>{t.s3}</h2>
               <h3>{t.drying}</h3>
-              <Choice name={t.drying} items={DRYING} value={spec.drying} onChange={id => set({ drying: id })} lang={lang} />
-              <label className={styles.check}><input type="checkbox" checked={spec.sunDry} onChange={e => set({ sunDry: e.target.checked })} /><span><b>{t.sunDry}</b> · {t.sunDryHint}</span></label>
-              <Slider label={t.roast} value={spec.roast} min={LIMITS.roast[0]} max={LIMITS.roast[1]} onChange={v => set({ roast: v })} ends={[t.light, t.heavy]} />
+              <Choice name={t.drying} items={DRYING} value={spec.drying} lang={lang} hint
+                onChange={id => set(id === "machine" ? { drying: id, temp: spec.temp ?? 90, dryHours: 3 } : { drying: id, temp: null, dryHours: 12 })} />
+              <p className={styles.note}>{t.dryHint[spec.drying]}</p>
+              {spec.drying === "machine" ? (<>
+                <Slider label={t.temp} value={spec.temp} min={LIMITS.temp[0]} max={LIMITS.temp[1]} step={5} unit="°C" onChange={v => set({ temp: v })} ends={[`60°C · ${t.lowTemp}`, `120°C · ${t.highTemp}`]} gradient="linear-gradient(90deg, oklch(70% 0.1 140), oklch(70% 0.13 80), oklch(55% 0.16 40))" />
+                <Slider label={t.dryHours} value={spec.dryHours} min={LIMITS.machineHours[0]} max={LIMITS.machineHours[1]} unit={t.hoursUnit} onChange={v => set({ dryHours: v })} ends={[`1${t.hoursUnit}`, `8${t.hoursUnit}`]} />
+              </>) : (
+                <Slider label={t.sunHours} value={spec.dryHours} min={LIMITS.sunHours[0]} max={LIMITS.sunHours[1]} step={2} unit={t.hoursUnit} onChange={v => set({ dryHours: v })} ends={[`4${t.hoursUnit}`, `48${t.hoursUnit}`]} gradient="linear-gradient(90deg, oklch(90% 0.08 95), oklch(78% 0.15 75))" />
+              )}
               <Slider label={t.moisture} value={spec.moisture} min={LIMITS.moisture[0]} max={LIMITS.moisture[1]} step={0.5} unit="%" onChange={v => set({ moisture: v })} ends={["3%", "8%"]} />
             </section>
 
@@ -325,7 +338,7 @@ export default function CustomTeaBuilder() {
             <section className={styles.step}>
               <h2><span>05</span>{t.s5}</h2>
               <h3>{t.pack}</h3>
-              <Choice name={t.pack} items={PACKS} value={spec.pack} onChange={setPack} lang={lang} />
+              <Choice name={t.pack} items={PACKS} value={spec.pack} onChange={setPack} lang={lang} hint />
               {spec.pack !== "bulk" && (<>
                 <h3>{t.size}</h3>
                 <Choice name={t.size} items={PACK_SIZES.map(s => ({ id: s, vi: s, en: s }))} value={spec.size} onChange={id => set({ size: id })} lang={lang} />
@@ -341,8 +354,8 @@ export default function CustomTeaBuilder() {
               <dl className={styles.sheet}>
                 <div><dt>{t.style}</dt><dd>{labels.style}, {spec.oxidation}%</dd></div>
                 <div><dt>{t.tree}</dt><dd>{labels.tree} · {labels.pluck} · {labels.grade} · {labels.season}</dd></div>
-                <div><dt>{t.shape}</dt><dd>{labels.shape}</dd></div>
-                <div><dt>{t.drying}</dt><dd>{labels.drying}{spec.sunDry ? ` + ${t.sunDry.toLowerCase()}` : ""} · {t.roast.toLowerCase()} {spec.roast}/100 · {t.moisture.toLowerCase()} {spec.moisture}%</dd></div>
+                <div><dt>{t.shape}</dt><dd>{labels.shape} · {labels.leafSize}</dd></div>
+                <div><dt>{t.drying}</dt><dd>{labels.drying}{spec.drying === "machine" ? ` · ${spec.temp}°C` : ""} · {spec.dryHours}{t.hoursUnit} · {t.moisture.toLowerCase()} {spec.moisture}%</dd></div>
                 <div><dt>{t.scent}</dt><dd>{labels.scent}{spec.scent !== "none" ? ` · ${spec.ratio}% · ${spec.hours}${t.hoursUnit} · ${spec.infusions}${t.timesUnit}` : ""}</dd></div>
                 <div><dt>{t.pack}</dt><dd>{labels.pack}{spec.pack !== "bulk" ? ` · ${spec.size}` : ""}{spec.label ? ` · ${t.label.split(" (")[0]}` : ""} · {spec.quantity} {t.kg}</dd></div>
               </dl>
