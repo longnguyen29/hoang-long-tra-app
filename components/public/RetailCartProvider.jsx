@@ -2,10 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import { loadPublicCatalog } from './publicCatalog';
 import { publicRetailPartner, RETAIL_PARTNER_STORAGE_KEY } from '@/lib/retail-partner';
 import { fromCatalogRow, fromVariantRow } from '@/lib/mappers';
-import { RETAIL_PRODUCT_FIELDS, RETAIL_VARIANT_FIELDS, retailOptions } from '@/lib/retail-catalog';
+import { retailOptions } from '@/lib/retail-catalog';
 import { RETAIL_CART_STORAGE_KEY, RETAIL_LEGACY_CART_STORAGE_KEY, RETAIL_CART_MAX, changeRetailQuantity, parseRetailCart, restoreRetailCart, reconcileRetailCart } from '@/lib/retail-cart';
 import { RETAIL_BUNDLES, addRetailBundleToCart } from '@/lib/retail-bundles';
 import { campaignSelection } from '@/lib/retail-campaign-selection';
@@ -101,17 +101,11 @@ export default function RetailCartProvider({ children }) {
     if (!active) { setCartOpen(false); return; }
     let live = true;
     setCatalogStatus('loading');
-    const supabase = createClient();
-    Promise.all([
-      supabase.from('catalog_products').select(RETAIL_PRODUCT_FIELDS).eq('available', true).order('id'),
-      supabase.from('catalog_variants').select(RETAIL_VARIANT_FIELDS),
-      supabase.rpc('list_public_vendors'),
-    ]).then(([catalogResult, variantResult, vendorResult]) => {
+    loadPublicCatalog().then(catalog => {
       if (!live) return;
-      if (catalogResult.error || variantResult.error) { setCatalogStatus('error'); return; }
-      const variants = variantResult.data || [];
-      setProducts((catalogResult.data || []).map(row => ({ ...fromCatalogRow(row), variants: variants.filter(v => v.product_id === row.id).map(fromVariantRow) })));
-      setVendors(vendorResult.error ? [] : vendorResult.data || []);
+      const variants = catalog.variants;
+      setProducts(catalog.products.map(row => ({ ...fromCatalogRow(row), variants: variants.filter(v => v.product_id === row.id).map(fromVariantRow) })));
+      setVendors(catalog.vendors || []);
       setCatalogStatus('ready');
     }).catch(() => { if (live) setCatalogStatus('error'); });
     return () => { live = false; };
