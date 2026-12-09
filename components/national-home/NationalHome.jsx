@@ -31,9 +31,25 @@ export default function NationalHome() {
           <p className={styles.heroLead}>{HOME_HERO.lead}</p>
           <div className={styles.heroActions}>
             <Link className={styles.primary} href="/xuc-tien">Cổng hợp tác &amp; xúc tiến <ArrowRight aria-hidden="true"/></Link>
-            <a className={styles.secondary} href="#lich-su">Lịch sử trà Việt</a>
+            <a className={styles.secondary} href="#loi-vao">Báo giá · mẫu thử · mua lẻ</a>
           </div>
+          <p className={styles.heroContact}>Hotline <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneLabel}</a> · <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">Zalo</a> · {CONTACT.hours}</p>
           <p className={styles.heroNote}>{HOME_HERO.note}</p>
+        </div>
+      </section>
+
+      <section id="loi-vao" className={styles.doors} aria-labelledby="doors-title">
+        <header className={styles.sectionHead}>
+          <p className={styles.eyebrow}>Bạn cần gì?</p>
+          <h2 id="doors-title">Chọn đúng lối vào,<br/><em>đi thẳng tới thông tin cần.</em></h2>
+        </header>
+        <div className={styles.doorGrid}>
+          {AUDIENCE_DOORS.map(door => <Link key={door.id} href={door.href} className={styles.door} data-primary={door.primary || undefined}>
+            <span className={styles.doorKicker}>{door.kicker}</span>
+            <strong>{door.title}</strong>
+            <span>{door.body}</span>
+            <ArrowUpRight className={styles.doorArrow} aria-hidden="true"/>
+          </Link>)}
         </div>
       </section>
 
@@ -117,23 +133,8 @@ export default function NationalHome() {
         </div>
       </section>
 
-      <section className={styles.doors} aria-labelledby="doors-title">
-        <header className={styles.sectionHead}>
-          <p className={styles.eyebrow}>Dành cho bạn</p>
-          <h2 id="doors-title">Mỗi đối tác,<br/><em>một lối vào riêng.</em></h2>
-        </header>
-        <div className={styles.doorGrid}>
-          {AUDIENCE_DOORS.map(door => <Link key={door.id} href={door.href} className={styles.door} data-primary={door.primary || undefined}>
-            <span className={styles.doorKicker}>{door.kicker}</span>
-            <strong>{door.title}</strong>
-            <span>{door.body}</span>
-            <ArrowUpRight className={styles.doorArrow} aria-hidden="true"/>
-          </Link>)}
-        </div>
-      </section>
 
       <section className={styles.house} aria-labelledby="house-title">
-        <span className={styles.seal} aria-hidden="true">皇龍</span>
         <div>
           <p className={styles.eyebrow}>{HOUSE_ROLE.eyebrow}</p>
           <h2 id="house-title">{HOUSE_ROLE.title}<br/><em>{HOUSE_ROLE.titleEm}</em></h2>
