@@ -15,7 +15,7 @@ export function useRetailCart() { return useContext(Context); }
 
 export default function RetailCartProvider({ children }) {
   const pathname = usePathname();
-  const active = pathname === '/shop' || pathname.startsWith('/shop/') || pathname === '/goods';
+  const active = pathname === '/shop' || pathname.startsWith('/shop/') || pathname === '/goods' || pathname === '/qua-tang';
   const [cart, setCartState] = useState({});
   const cartRef = useRef({});
   // All cart writers use the same synchronous snapshot. Two quick bundle clicks
