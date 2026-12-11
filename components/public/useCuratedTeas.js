@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { normalizeCuratedSelections } from './curatedSelection';
+import { loadPublicCatalog } from './publicCatalog';
 
 export default function useCuratedTeas(enabled = true) {
   const [state, setState] = useState({ status: 'loading', entries: [] });
@@ -11,9 +12,14 @@ export default function useCuratedTeas(enabled = true) {
     let active = true;
     async function load() {
       try {
-        const { data, error } = await createClient().rpc('list_public_curated_teas');
-        if (!active) return;
-        setState(error ? { status: 'unavailable', entries: [] } : { status: 'ready', entries: normalizeCuratedSelections(data) });
+        let data = null;
+        try { data = (await loadPublicCatalog()).curated; } catch { /* fall through to the direct read */ }
+        if (!Array.isArray(data)) {
+          const result = await createClient().rpc('list_public_curated_teas');
+          if (result.error) throw result.error;
+          data = result.data;
+        }
+        if (active) setState({ status: 'ready', entries: normalizeCuratedSelections(data) });
       } catch {
         if (active) setState({ status: 'unavailable', entries: [] });
       }
