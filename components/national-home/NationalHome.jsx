@@ -4,9 +4,11 @@ import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import PolicyLinks from "@/components/PolicyLinks";
 import { TEA_REGIONS, CONTACT, COMPANY } from "@/lib/trade-promotion";
 import {
-  HOME_HERO, HOME_FIGURES, ORIGIN, TIMELINE, CULTURE, VALUE_CHALLENGE,
+  HOME_FIGURES, ORIGIN, TIMELINE, CULTURE, VALUE_CHALLENGE,
   AUDIENCE_DOORS, HOUSE_ROLE, HOME_SOURCES, HOME_REVIEWED,
 } from "@/lib/national-home";
+import { tradeEnquiryHref } from "@/lib/trade-catalog";
+import honey from "./honey.module.css";
 import styles from "./national.module.css";
 
 function Cite({ source }) {
@@ -14,34 +16,72 @@ function Cite({ source }) {
   return <a className={styles.cite} href={source.url} target="_blank" rel="noopener noreferrer">Nguồn: {source.label}</a>;
 }
 
-// National homepage. Server-rendered: everything here is static, sourced copy.
+const teas = [
+  ["hong-tra-shan-mat", "Hồng Trà Mật", "Hương mật · Trà sữa, trà lạnh"],
+  ["hong-tra-shan-khoi", "Hồng Trà Khói", "Hương khói · Trà sữa đậm vị"],
+  ["luc-tra-lai-tieu-chuan", "Lục Trà Lài", "Hương hoa · Trà trái cây"],
+];
 export default function NationalHome() {
-  return <div className={styles.page}>
+  return <div className={[styles.page, honey.home].join(" ")}>
     <PublicSiteHeader/>
     <main>
-      <section className={styles.hero} aria-labelledby="home-title">
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/hero-study/tea-still-life-small.webp"/>
-          <img className={styles.heroImage} src="/hero-study/tea-still-life-large.webp" alt="" width="1672" height="941" fetchPriority="high"/>
-        </picture>
-        <div className={styles.heroShade}/>
-        <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>{HOME_HERO.eyebrow}</p>
-          <h1 id="home-title">{HOME_HERO.title}<br/><em>{HOME_HERO.titleEm}</em></h1>
-          <p className={styles.heroLead}>{HOME_HERO.lead}</p>
-          <div className={styles.heroActions}>
-            <Link className={styles.primary} href="/xuc-tien">Cổng hợp tác &amp; xúc tiến <ArrowRight aria-hidden="true"/></Link>
-            <a className={styles.secondary} href="#loi-vao">Báo giá · mẫu thử · mua lẻ</a>
+      <section className={honey.hero} aria-labelledby="home-title">
+        <div className={honey.copy}>
+          <b>Trà Shan Tuyết · Hà Giang</b>
+          <h1 id="home-title">Trà nguyên liệu<br/>cho pha chế</h1>
+          <p>Từ xưởng Trà Hoàng Long đến quầy pha chế của bạn.</p>
+          <div className={honey.actions}>
+            <Link href="/cho-quan">Xem bộ mẫu cho quán <ArrowRight size={18}/></Link>
+            <a href="#tra-pha-che">Xem các dòng trà ↓</a>
           </div>
-          <p className={styles.heroContact}>Hotline <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneLabel}</a> · <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">Zalo</a> · {CONTACT.hours}</p>
-          <p className={styles.heroNote}>{HOME_HERO.note}</p>
+        </div>
+        <div className={honey.visual} role="img" aria-label="Minh họa Hồng Trà Mật và ly trà đá"/>
+      </section>
+
+      <section className={honey.range} id="tra-pha-che" aria-labelledby="range-title">
+        <div className={honey.line}>
+          <h2 id="range-title">Trà cho quán</h2>
+          <Link href={tradeEnquiryHref(null, "quote", "", "vi")}>Báo giá sỉ <ArrowUpRight size={18}/></Link>
+        </div>
+        <div className={honey.grid}>
+          {teas.map(([id, name, note]) => <article key={id}>
+            <div className={honey.crop} aria-hidden="true"/>
+            <h3>{name}</h3>
+            <p>{note}</p>
+            <Link href={tradeEnquiryHref(id, "sample", "", "vi")} aria-label={"Hỏi mẫu " + name}>Hỏi mẫu <ArrowUpRight size={17}/></Link>
+            <Link href={tradeEnquiryHref(id, "quote", "", "vi")} aria-label={"Báo giá " + name}>Báo giá <ArrowUpRight size={17}/></Link>
+          </article>)}
+        </div>
+        <div className={honey.line}>
+          <Link href="/catalog">Danh mục cung ứng <ArrowRight size={18}/></Link>
+          <Link href="/shop">Cửa hàng bán lẻ <ArrowRight size={18}/></Link>
         </div>
       </section>
+
+      <section className={honey.mill} aria-labelledby="mill-title">
+        <img src="/landing/1.jpg" loading="lazy" alt="Cây trà trong thư viện ảnh Trà Hoàng Long"/>
+        <div className={honey.copy}>
+          <b>Nghề trà gia đình · Từ 1995</b>
+          <h2 id="mill-title">Từ Hà Giang đến quầy pha chế</h2>
+          <p>Gia đình chúng tôi chế biến trà tại nhà máy Tân Lập, Hà Giang. Hãy cho chúng tôi biết món bạn đang pha, lượng trà mỗi tháng và quy cách đóng gói để cùng chọn mẫu phù hợp.</p>
+          <div className={honey.actions}>
+            <Link href="/xuc-tien/nang-luc">Năng lực sản xuất <ArrowRight size={18}/></Link>
+            <Link href="/company#contact">Trao đổi gia công</Link>
+            <Link href="/story">Chuyện trà Shan Tuyết</Link>
+          </div>
+        </div>
+      </section>
+      <div className={honey.contact}>
+        <a href={`tel:${CONTACT.phone}`}>Hotline {CONTACT.phoneLabel}</a>
+        <a href={CONTACT.zaloUrl}>Zalo</a>
+        <span>{CONTACT.hours}</span>
+        <Link href="/xuc-tien">Cổng hợp tác &amp; xúc tiến</Link>
+      </div>
 
       <section id="loi-vao" className={styles.doors} aria-labelledby="doors-title">
         <header className={styles.sectionHead}>
           <p className={styles.eyebrow}>Bạn cần gì?</p>
-          <h2 id="doors-title">Chọn đúng lối vào,<br/><em>đi thẳng tới thông tin cần.</em></h2>
+          <h2 id="doors-title">Hợp tác cùng Hoàng Long</h2>
         </header>
         <div className={styles.doorGrid}>
           {AUDIENCE_DOORS.map(door => <Link key={door.id} href={door.href} className={styles.door} data-primary={door.primary || undefined}>
@@ -159,7 +199,7 @@ export default function NationalHome() {
       </div>
       <nav aria-label="Lối vào theo đối tượng">
         {AUDIENCE_DOORS.map(door => <Link key={door.id} href={door.href}>{door.title}</Link>)}
-        <Link href="/thuong-hieu">Nhà làm trà Hoàng Long</Link>
+        <Link href="/thuong-hieu">Trà Hoàng Long</Link>
       </nav>
       <div className={styles.footerUtility}>
         <Link href="/news">Bản tin ngành trà</Link>

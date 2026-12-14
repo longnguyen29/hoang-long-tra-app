@@ -1,12 +1,12 @@
 export const metadata = {
-  "title": "Trà Việt · Văn hóa, lịch sử và vị thế quốc gia | Trà Hoàng Long",
+  "title": "Trà pha chế, mẫu thử và báo giá sỉ | Trà Hoàng Long",
   "description": "Trà Hoàng Long: chè Shan Tuyết cổ thụ Hà Giang, chế biến tại nhà máy Tân Lập theo công nghệ Nhật Bản từ 1995. Báo giá sỉ EXW, mẫu thử cho quán, chương trình phân phối, mua lẻ giao toàn quốc. Hotline 0903 333 841.",
   "alternates": {
     "canonical": "https://www.hoanglongtra.com/",
     "languages": { vi: "https://www.hoanglongtra.com/", en: "https://www.hoanglongtra.com/en", ja: "https://www.hoanglongtra.com/ja", "zh-Hans": "https://www.hoanglongtra.com/zh", ru: "https://www.hoanglongtra.com/ru", "x-default": "https://www.hoanglongtra.com/" }
   },
   "openGraph": {
-    "title": "Trà Việt · Văn hóa, lịch sử và vị thế quốc gia | Trà Hoàng Long",
+    "title": "Trà pha chế, mẫu thử và báo giá sỉ | Trà Hoàng Long",
     "description": "Trà Hoàng Long: chè Shan Tuyết cổ thụ Hà Giang, chế biến tại nhà máy Tân Lập theo công nghệ Nhật Bản từ 1995. Báo giá sỉ EXW, mẫu thử cho quán, chương trình phân phối, mua lẻ giao toàn quốc. Hotline 0903 333 841.",
     "url": "https://www.hoanglongtra.com/",
     "type": "website",
