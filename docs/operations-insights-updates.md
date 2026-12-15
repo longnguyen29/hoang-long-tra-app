@@ -132,3 +132,4 @@ Remaining manual behavior checks:
   thể tra trong Tất cả. Đổi bộ lọc chỉ thay đổi góc xem.
 
 - Vật tư trong đơn mở được đối chiếu theo sản phẩm và quy cách. Khi thiếu định mức hoặc dùng vật tư đã ngừng, danh sách mua chỉ là ước tính một phần. Quản lý có thể mở đúng định mức ngay từ cảnh báo. Đơn đã giao sang vận chuyển được loại khỏi nhu cầu.
+- Phân bổ lô từ thẻ lô để điền sẵn mã lô và sản phẩm. Nhân viên chọn đơn đích và thấy số kg khả dụng trước khi lưu. Database vẫn kiểm tra lại lượng còn lại khi ghi nhận.
