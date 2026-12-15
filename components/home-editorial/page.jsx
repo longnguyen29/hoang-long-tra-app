@@ -86,6 +86,7 @@ export default function HeroStudy() {
       <Link href={`/news${campaign}`}>Bản tin ngành trà</Link>
       <Link href={`/cho-quan${campaign}`}>Mẫu trà cho quán</Link>
       <Link href="/shop">Cửa hàng</Link>
+      <Link href="/kien-thuc">Kiến thức trà</Link>
     </nav>
     <div className={styles.footerUtility}>
       <Link href="/meet">Liên hệ</Link>

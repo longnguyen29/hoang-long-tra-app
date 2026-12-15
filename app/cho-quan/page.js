@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import CafeEntry from "@/components/public/CafeEntry";
 
 const title = "Trà pha chế và bộ mẫu trà cho quán | Hoàng Long";
@@ -13,5 +14,5 @@ export const metadata = {
 };
 
 export default function CafeEntryPage() {
-  return <CafeEntry />;
+  return <><CafeEntry /><nav aria-label="Hướng dẫn chọn trà" style={{maxWidth:1080,margin:"0 auto",padding:"24px 20px",display:"flex",flexWrap:"wrap",gap:16}}><Link href="/kien-thuc">Kiến thức trà</Link><Link href="/kien-thuc/chon-tra-den-pha-tra-sua">Chọn trà đen pha trà sữa</Link><Link href="/kien-thuc/tinh-chi-phi-tra-moi-ly">Tính chi phí trà mỗi ly</Link></nav></>;
 }

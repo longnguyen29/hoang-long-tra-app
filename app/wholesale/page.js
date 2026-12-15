@@ -14,5 +14,6 @@ export const metadata = {
   }
 };
 
+import Link from 'next/link';
 import TradeDesk from "@/components/public/TradeDesk";
-export default function WholesalePage() { return <TradeDesk/>; }
+export default function WholesalePage() { return <><TradeDesk/><nav aria-label="Hướng dẫn mua trà sỉ" style={{maxWidth:1080,margin:"0 auto",padding:"24px 20px"}}><Link href="/kien-thuc/mua-tra-nguyen-lieu-so-luong-lon">Hướng dẫn mua trà nguyên liệu số lượng lớn</Link></nav></>; }
