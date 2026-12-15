@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X, MapPin, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X, MapPin, ChevronRight, Gift } from "lucide-react";
+import { GIFT_LIMITS, composeGiftNote, isGiftProduct } from "@/lib/gift-sets";
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { retailOptions } from "@/lib/retail-catalog";
@@ -17,6 +18,7 @@ import styles from "./TeaShop.module.css";
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 const money = value => currency.format(value);
 const emptyAddress = { province: "", ward: "", street: "", legacy: "" };
+const emptyGift = { message: "", sender: "", forSomeoneElse: false, recipientName: "", recipientPhone: "", deliveryDate: "", hidePrice: true };
 const emptyCustomer = { name: "", contact: "", address: "", tax: "", note: "", payment: "qr", consent: false };
 
 function CartLine({ line, locale, changeQuantity, selected, toggle }) {
@@ -81,6 +83,9 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
   const selectedCount = lines.reduce((sum,line) => sum + line.qty, 0);
   const toggleLine = key => setExcluded(current => current.includes(key) ? current.filter(item => item !== key) : [...current,key]);
   const [customer, setCustomer] = useState(emptyCustomer);
+  const [gift, setGift] = useState(emptyGift);
+  const hasGift = lines.some(line => isGiftProduct(line.product));
+  const setGiftField = (key, value) => setGift(current => ({ ...current, [key]: value }));
   const [addressMode, setAddressMode] = useState(vi ? "structured" : "manual");
   const [addressDraft, setAddressDraft] = useState(emptyAddress);
   const [addressSnapshot, setAddressSnapshot] = useState(null);
@@ -193,6 +198,11 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
       setError(vi ? "Nhập số điện thoại hoặc email hợp lệ để Hoàng Long liên hệ giao hàng." : "Enter a valid phone number or email for delivery.");
       return;
     }
+    let giftNote = "";
+    if (hasGift) {
+      try { giftNote = composeGiftNote(gift, customer.note); }
+      catch { setError(vi ? "Kiểm tra lại lời chúc và ngày giao quà." : "Check the gift message and delivery date."); return; }
+    }
     inFlight.current = true;
     setSending(true);
     setError("");
@@ -200,7 +210,7 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
       cart,
       expectedTotal: benefits.total,
       expectedLines: lines.map(line => ({ key: line.key, price: line.price, unit: line.unit, weight: line.weight, packing: line.product.packSize || "" })),
-      customer: { ...customer, address },
+      customer: { ...customer, address, note: hasGift ? giftNote : customer.note },
       partner: retailPartner ? { slug: retailPartner.slug, revision: retailPartner.revision, consent: partnerConsent } : null,
     };
     const signature = JSON.stringify(checkout);
@@ -288,6 +298,22 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
               {embedded ? addressFields : <button type="button" className={styles.addressSummary} onClick={editAddress}><MapPin size={22} aria-hidden="true"/><span>{addressReady ? <><b>{customer.name} <small>{customer.contact}</small></b><span>{address}</span></> : <><b>{vi ? "Thêm địa chỉ nhận hàng" : "Add delivery address"}</b><small>{vi ? "Họ tên, số điện thoại và địa chỉ" : "Name, contact and address"}</small></>}</span><ChevronRight size={19} aria-hidden="true"/></button>}
               <p className={styles.addressHint}>{vi ? "Chưa cần thanh toán lúc gửi đơn. Hoàng Long sẽ xác nhận phí giao và cách thanh toán." : "Hoàng Long confirms your address, delivery method and costs before payment."}</p>
             </section>
+            {hasGift && <section className={`${styles.checkoutSection} ${styles.giftSection}`}>
+              <h3 className={styles.sectionTitle}><Gift size={18} aria-hidden="true"/>{vi ? "Gửi quà" : "Gift details"}</h3>
+              <label>{vi ? "Lời chúc gửi kèm hộp quà" : "Card message sent with the box"}
+                <textarea rows={3} maxLength={GIFT_LIMITS.message} value={gift.message} placeholder={vi ? "Vd. Kính chúc gia đình năm mới an khang." : "e.g. Wishing you a peaceful new year."} onChange={event => setGiftField("message", event.target.value)} />
+                <small>{gift.message.length}/{GIFT_LIMITS.message}</small></label>
+              <label>{vi ? "Ký tên" : "Signed by"}<input maxLength={GIFT_LIMITS.sender} value={gift.sender} onChange={event => setGiftField("sender", event.target.value)} /></label>
+              <label className={styles.giftCheck}><input type="checkbox" checked={gift.forSomeoneElse} onChange={event => setGiftField("forSomeoneElse", event.target.checked)} />
+                <span>{vi ? "Giao thẳng tới người nhận (địa chỉ ở trên là của người nhận)" : "Deliver straight to the recipient (the address above is theirs)"}</span></label>
+              {gift.forSomeoneElse && <div className={styles.giftPair}>
+                <label>{vi ? "Tên người nhận" : "Recipient name"}<input maxLength={GIFT_LIMITS.recipientName} value={gift.recipientName} onChange={event => setGiftField("recipientName", event.target.value)} /></label>
+                <label>{vi ? "SĐT người nhận" : "Recipient phone"}<input inputMode="tel" maxLength={GIFT_LIMITS.recipientPhone} value={gift.recipientPhone} onChange={event => setGiftField("recipientPhone", event.target.value)} /></label>
+              </div>}
+              <label>{vi ? "Ngày muốn giao (không bắt buộc)" : "Preferred delivery date (optional)"}<input type="date" min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} value={gift.deliveryDate} onChange={event => setGiftField("deliveryDate", event.target.value)} /></label>
+              <label className={styles.giftCheck}><input type="checkbox" checked={gift.hidePrice} onChange={event => setGiftField("hidePrice", event.target.checked)} />
+                <span>{vi ? "Không ghi giá trên phiếu giao" : "No prices on the delivery slip"}</span></label>
+            </section>}
             <section className={styles.checkoutSection}>
               <h3 className={styles.sectionTitle}><ShoppingBag size={18} aria-hidden="true"/>Trà Hoàng Long</h3>
               <ul className={styles.checkoutProducts}>{lines.map(line => <li key={line.key}>

@@ -42,6 +42,7 @@ const GROUPS = [
     id: "shop", label: { vi: "Mua trà", en: "Shop tea" },
     links: [
       { href: "/shop", label: { vi: "Mua trà lẻ", en: "Loose-leaf tea" } },
+      { href: "/qua-tang", label: { vi: "Hộp quà tặng", en: "Gift boxes" } },
       { href: "/shop#tea-bundles", label: { vi: "Chọn bộ trà", en: "Tea sets" } },
       { href: "/goods", label: { vi: "Sản vật", en: "Regional goods" } },
     ],
@@ -65,7 +66,7 @@ export default function PublicSiteHeader({ children }) {
   const { locale, setLocale } = useLocale();
   const language = locale === "en" ? "en" : "vi";
   const pathname = usePathname() || "/";
-  const shopping = pathname === "/goods" || pathname === "/shop" || pathname.startsWith("/shop/");
+  const shopping = pathname === "/goods" || pathname === "/qua-tang" || pathname === "/shop" || pathname.startsWith("/shop/");
   const id = useId();
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);

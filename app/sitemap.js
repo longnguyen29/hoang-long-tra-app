@@ -17,7 +17,7 @@ export default async function sitemap() {
     { url: `${base}/thuong-hieu`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/cho-quan`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/meet`, changeFrequency: "monthly", priority: 0.5 },
-    ...["/company", "/catalog", "/wholesale", "/shop", "/story", "/terms", "/shipping", "/returns"].map(path => ({url: `${base}${path}`, changeFrequency: "monthly", priority: 0.7})),
+    ...["/company", "/catalog", "/wholesale", "/shop", "/qua-tang", "/story", "/terms", "/shipping", "/returns"].map(path => ({url: `${base}${path}`, changeFrequency: "monthly", priority: 0.7})),
     { url: `${base}/news`, changeFrequency: "weekly", priority: 0.8 },
     ...["", "/vung-che", "/hop-tac", "/nang-luc", "/tu-lieu", "/lien-he"].map(path => ({ url: `${base}/xuc-tien${path}`, changeFrequency: "monthly", priority: path ? 0.7 : 0.9 })),
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.3 },

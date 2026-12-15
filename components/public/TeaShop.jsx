@@ -33,7 +33,7 @@ function ShopFooter({ vi }) {
   </footer>;
 }
 
-function OrderReceived({ order, isGoods, locale, onContinue, campaign }) {
+export function OrderReceived({ order, isGoods, locale, onContinue, campaign, continueHref }) {
   const vi = locale === "vi";
   const heading = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -57,9 +57,9 @@ function OrderReceived({ order, isGoods, locale, onContinue, campaign }) {
       </dl>
       <section className={styles.receiptNext}><h2>{vi?"Tiếp theo là gì?":"What happens next?"}</h2><ol><li>{vi?"Hoàng Long kiểm tra đơn và liên hệ xác nhận hàng, phí giao.":"We review availability and confirm delivery costs with you."}</li><li>{vi?"Bạn xác nhận tổng tiền và phương thức thanh toán.":"You confirm the total and payment method."}</li><li>{vi?"Sau khi thống nhất, đơn hàng được chuẩn bị và bàn giao vận chuyển.":"After confirmation, we prepare and dispatch the order."}</li></ol><div><a href={"tel:"+EVENT_CONTACT.phone}><Phone size={16}/>{EVENT_CONTACT.phoneLabel}</a><a href={EVENT_CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/>{vi?"Trao đổi qua Zalo":"Chat on Zalo"}</a></div></section>
       {copied && <small role="status">{vi ? "Đã sao chép mã đơn" : "Order number copied"}</small>}
-      <Link className={styles.continue} href={campaign ? "/shop/uu-dai" : isGoods ? "/goods" : "/shop"} onClick={event => {
+      <Link className={styles.continue} href={continueHref || (campaign ? "/shop/uu-dai" : isGoods ? "/goods" : "/shop")} onClick={event => {
         // The listing can be the same route as the receipt.
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.location.pathname === (campaign ? "/shop/uu-dai" : isGoods ? "/goods" : "/shop")) {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.location.pathname === (continueHref || (campaign ? "/shop/uu-dai" : isGoods ? "/goods" : "/shop"))) {
           event.preventDefault();
           onContinue();
         }
@@ -76,7 +76,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
   const curated = useCuratedTeas(!isGoods);
   const { products: allProducts, vendors, cart, setCartOpen, catalogStatus, changeQuantity, buyNow } = useRetailCart();
   const [complete, setComplete] = useState(null);
-  const products = allProducts.filter(item => isGoods ? item.kind === "goods" : item.kind !== "goods" && item.line !== "sample");
+  const products = allProducts.filter(item => isGoods ? item.kind === "goods" : item.kind !== "goods" && item.line !== "sample" && item.line !== "gift");
   const lines = allProducts.flatMap(retailOptions).filter(option => cart[option.key] > 0).map(option => ({ ...option, qty: cart[option.key] }));
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
   const benefits = retailVolumeBenefits(lines);
@@ -116,6 +116,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
         </div>
         {!isGoods && <nav className={styles.shopChoices} aria-label={vi ? "Khám phá cửa hàng" : "Explore the shop"}>
           {campaign && <a href="#tea-selection">{vi ? "Chọn trà ngay" : "Shop tea"} <ArrowRight size={14} aria-hidden="true" /></a>}
+          <Link href="/qua-tang">{vi ? "Hộp quà tặng" : "Gift boxes"} <ArrowRight size={14} aria-hidden="true" /></Link>
           <a href="#tea-bundles">{vi ? "Bộ trà theo dịp" : "Tea sets"} <ArrowRight size={14} aria-hidden="true" /></a>
           <a href="#partner-teas">{vi ? "Trà tuyển chọn" : "Selected partner teas"} <ArrowRight size={14} aria-hidden="true" /></a>
         </nav>}

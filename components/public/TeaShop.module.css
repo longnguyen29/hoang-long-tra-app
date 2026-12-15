@@ -554,3 +554,13 @@
 .receiptNext li{padding:.25rem 0}
 .receiptNext>div{display:flex;flex-wrap:wrap;gap:.6rem}
 .receiptNext a{display:flex;align-items:center;gap:.35rem;font-size:.78rem;color:#08776e;text-decoration:none;border:1px solid #cfe4df;padding:.6rem .7rem}
+
+/* Gift step in checkout */
+.giftSection { display: grid; gap: var(--space-xs); }
+.giftSection > label { display: grid; gap: var(--space-3xs); font-size: var(--text-sm); font-weight: 600; }
+.giftSection > label small { justify-self: end; font-weight: 400; color: var(--color-ink-2); }
+.checkoutSection.giftSection label.giftCheck { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: var(--space-2xs); font-weight: 400; }
+.checkoutSection.giftSection label.giftCheck input { width: auto; min-height: 0; margin: .2em 0 0; }
+.giftPair { display: grid; gap: var(--space-xs); }
+.giftPair label { display: grid; gap: var(--space-3xs); font-size: var(--text-sm); font-weight: 600; }
+@media (min-width: 40rem) { .giftPair { grid-template-columns: 1fr 1fr; } }
