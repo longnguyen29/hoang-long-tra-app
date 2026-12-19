@@ -2,6 +2,8 @@ name: Hoang Long Android
 on:
   push:
     paths: ['android/**', '.github/workflows/hl-android.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/hl-android.yml']
   workflow_dispatch:
 permissions:
   contents: read

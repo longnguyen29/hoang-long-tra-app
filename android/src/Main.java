@@ -23,7 +23,7 @@ public class Main extends Activity {
   Button record;
   CheckBox consent;
   int revision=-1;
-  boolean waiting;
+  
   int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
   LinearLayout box(){LinearLayout b=new LinearLayout(this);b.setOrientation(LinearLayout.VERTICAL);return b;}
   TextView label(LinearLayout p,String s,int size){
@@ -65,10 +65,10 @@ public class Main extends Activity {
       return;
     }
     try{
-      waiting=true;record.setEnabled(false);
+      record.setEnabled(false);
       startForegroundService(new Intent(this,Capture.class));
-      ui.postDelayed(()->{waiting=false;record.setEnabled(true);},1000);
-    }catch(RuntimeException e){waiting=false;record.setEnabled(true);toast("Không mở được mic.");}
+      ui.postDelayed(()->{record.setEnabled(true);},1000);
+    }catch(RuntimeException e){record.setEnabled(true);toast("Không mở được mic.");}
   }
   public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
     super.onRequestPermissionsResult(request,permissions,results);
@@ -89,7 +89,7 @@ public class Main extends Activity {
       if(revision!=Capture.revision){
         revision=Capture.revision;
         consent.setEnabled(!active);
-        if(active)consent.setChecked(true);else if(revision>0)consent.setChecked(false);
+        consent.setChecked(active);
         record.setText(active?"Dừng và lưu":"Bắt đầu ghi");
         GradientDrawable bg=new GradientDrawable();bg.setColor(active?red:green);bg.setCornerRadius(dp(20));record.setBackground(bg);
         if(active)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
