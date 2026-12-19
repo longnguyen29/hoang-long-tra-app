@@ -90,22 +90,31 @@ export async function POST(request) {
     if(!locked)return reply({status:"pending"});
     const save=values=>checked(owned(calls().update(values)).eq("lease_until",lease).select("id").single());
     let transcript=row.transcript;
+    let blocked=false;
+    async function requireAI(input){
+      const res=await callAI(input);
+      if(!res.ok){
+        const {code}=await res.json().catch(()=>({}));
+        blocked=["quota","credentials","model","size"].includes(code);
+        throw Error();
+      }
+      return res.json();
+    }
     try{
       if(transcript==="Chưa chép lời"){
-        const response=await callAI(audio);
-        if(!response.ok)throw Error();
-        transcript=(await response.json()).text.trim();
+        transcript=(await requireAI(audio)).text.trim();
         if(!transcript || transcript.length>100000)throw Error();
         await save({transcript});
       }
-      const result=await callAI(transcript);
-      if(!result.ok)throw Error();
-      const digest=await result.json();
+      const digest=await requireAI(transcript);
       await save({digest,sync_state:"done",lease_until:null});
       return reply({status:"done"});
     }catch{
-      const status=attempts>=3?"manual":"pending";
-      await save({digest:waiting(status),sync_state:status,lease_until:null});
+      const status=blocked||attempts>=3?"manual":"pending";
+      const digest=waiting(status);
+      if(blocked)digest.summary="Bản gốc đã lưu. Kiểm tra hạn mức và cấu hình OpenAI trước khi chạy lại.";
+      if(status==="manual" && transcript && transcript!=="Chưa chép lời")digest.awaitingSummary=true;
+      await save({digest,sync_state:status,lease_until:null});
       return reply({status});
     }
   }catch(error){return fail(error instanceof SyntaxError?400:503);}

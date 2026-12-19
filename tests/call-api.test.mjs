@@ -24,3 +24,13 @@ test("restrict call processing and verify the audio-to-digest handoff offline",a
   assert.equal((await (await post(request(wav(new Float32Array(3))))).json()).text,"Thử");
   assert.equal((await (await post(request())).json()).summary,"Thử");
 });
+
+test("distinguish temporary rate limits from quota without forwarding private provider details",async()=>{
+  for(const [providerCode,expected,status] of [["insufficient_quota","quota",402],["api_key_spend_limit_exceeded","quota",402],["rate_limit_exceeded","rate",429],["slow_down","rate",429],["other","unknown_limit",429]]){
+    const post=route(async()=>({user:{},staff:{role:"admin"}}),digestOf,topics,async()=>Response.json(
+      {error:{code:providerCode,message:"private details"}},{status:429,headers:{"retry-after":"12"}}),{env:{OPENAI_API_KEY:"mock"}});
+    const result=await post(request());
+    assert.equal(result.status,status);
+    assert.deepEqual(await result.json(),{error:true,code:expected,retryAfter:expected==="rate"?12:0});
+  }
+});
