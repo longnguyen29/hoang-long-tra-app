@@ -9,7 +9,7 @@
 .page nav select{width:auto}
 .page label,.page audio{display:block;width:100%;margin:12px 0}
 .page button,.page a{display:inline-block;font:600 14px system-ui;cursor:pointer;border:1px solid #bfcabe;color:inherit;border-radius:12px;padding:12px;margin:3px;background:transparent}
-.page button[aria-pressed=true],.page header button,.page fieldset>button:last-child{background:#164732;color:white}
+.page button[aria-pressed=true],.page header button,.page button.archive{background:#164732;color:white}
 .page button:disabled{opacity:.55;cursor:default}
 .page input[type=checkbox]{width:18px;height:18px;margin-right:10px;accent-color:#164732;vertical-align:middle}
 .page summary{border-top:1px solid #ddd;padding-top:12px;cursor:pointer}

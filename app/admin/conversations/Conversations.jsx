@@ -163,8 +163,9 @@ export default function Conversations({userId}) {
     if (recording || busy || !consent) return;
     const form=new FormData(e.currentTarget);
     const onlySave=e.nativeEvent?.submitter?.value==="archive";
+    if(!onlySave && !draft && !confirm("Gửi nội dung cho OpenAI để xử lý? API tính phí riêng. Chọn Hủy để quay lại lưu bản gốc."))return;
     const wordsToSave=text.trim() || (checkpoint.lines.length?checkpoint.lines.join("\n"):"Chưa chép lời");
-    const finalDraft=onlySave?{resumeAt:!text.trim() && checkpoint.lines.length?checkpoint.next:0,awaitingSummary:!!text.trim(),summary:text.trim()?"Đã lưu lời thoại · chưa tóm tắt":"Đã lưu bản gốc · chưa chép xong",tags:[],decisions:[],check:[],tasks:[]}:draft;
+    const finalDraft=onlySave?{resumeAt:!text.trim() && checkpoint.lines.length?checkpoint.next:0,awaitingSummary:!!text.trim(),summary:text.trim()?"Đã lưu lời thoại · chưa tóm tắt":"Đã lưu bản gốc. Tải tệp để gửi vào ChatGPT khi cần.",tags:[],decisions:[],check:[],tasks:[]}:draft;
     run(async()=>{
       if (!onlySave && !text.trim() && file) {
         const words=await transcribe(file,setBusy,checkpoint);
@@ -214,13 +215,14 @@ export default function Conversations({userId}) {
     <header><div><small>HOÀNG LONG　/　RIÊNG TƯ</small><h1>Cuộc gọi</h1></div>
       <button disabled={!!busy || recording || !rows} onClick={()=>show(!open)}>{open?"Thu gọn":"+ Thêm cuộc gọi"}</button></header>
     <AndroidPair/>
+    <p>Bản ghi Android chỉ lưu vào kho riêng. Để phân tích trong ChatGPT, tải bản gốc rồi đính kèm vào cuộc trò chuyện.</p>
     {error && <div role="alert"><p>{error}</p>
       {checkpoint.next>0 && !text && <p>Đã giữ {Math.floor(checkpoint.next/16000)} giây trong trang này. Bấm tiếp tục để chép phần còn lại.</p>}
-      {file && keep && file.size<=50000000 && !draft && <p>Chọn “Lưu bản gốc trước” để nghe hoặc xử lý lại sau.</p>}
+      {file && keep && file.size<=50000000 && !draft && <p>Chọn “Lưu bản gốc” để nghe hoặc xử lý lại sau.</p>}
     </div>}
     <div role="status">{busy || (!rows && !error ? "Đang tải…":"")}</div>
     <form id="call-editor" key={session} hidden={!open} onSubmit={submit}>
-      <label><input type="checkbox" disabled={recording||!!busy} checked={consent} onChange={e=>agree(e.target.checked)}/> Tôi đã có sự đồng ý để ghi âm và xử lý bằng OpenAI. </label>
+      <label><input type="checkbox" disabled={recording||!!busy} checked={consent} onChange={e=>agree(e.target.checked)}/> Tôi đã có sự đồng ý để ghi âm và lưu nội dung. </label>
       {!file && !text && <Recorder consent={consent && !busy} lock={lock} onFile={selectFile}/>}
       <fieldset disabled={!!busy||recording}>
       <label>Người trao đổi<input name="contact" required maxLength={160} pattern=".*\S.*" placeholder="Tên hoặc công ty"/></label>
@@ -249,8 +251,8 @@ export default function Conversations({userId}) {
         if(!text.trim())write("Chưa chép lời");
         review({summary:"",tasks:[],tags:[],decisions:[],check:[]});
       }}>Tự nhập tóm tắt</button>}
-      {!draft && file && keep && file.size<=50000000 && <button type="submit" value="archive" disabled={!consent}>Lưu bản gốc trước</button>}
-      <button disabled={!consent || (!file&&!text.trim()) || (draft&&!draft.summary.trim())}>{draft?"Xác nhận và lưu":text.trim()?"Tóm tắt bằng AI":checkpoint.next?"Tiếp tục chép lời":"Chép lời và tóm tắt"}</button>
+      {!draft && file && keep && file.size<=50000000 && <button type="submit" value="archive" className={s.archive} disabled={!consent}>Lưu bản gốc</button>}
+      <button type="submit" className={draft?s.archive:undefined} disabled={!consent || (!file&&!text.trim()) || (draft&&!draft.summary.trim())}>{draft?"Xác nhận và lưu":text.trim()?"Tóm tắt bằng API có phí":checkpoint.next?"Tiếp tục chép bằng API có phí":"Chép lời bằng API có phí"}</button>
     </fieldset></form>
     {rows && <>
       <input type="search" aria-label="Tìm cuộc gọi" value={q} onChange={e=>query(e.target.value)} placeholder="Tìm tên, sản phẩm, lời thoại…"/>
@@ -267,11 +269,11 @@ export default function Conversations({userId}) {
         {r.digest.decisions.map((v,i)=><p key={i}><b>Đã thống nhất · </b>{v}</p>)}
         {r.digest.check.map((v,i)=><p key={i}><b>Cần xác minh · </b>{v}</p>)}
         {(r.audio_path || r.drive_id) && <div>
-          {r.audio_path && <Playback storage={storage} path={r.audio_path}/>}
+          {r.audio_path && <Playback storage={storage} path={r.audio_path} date={r.called_at}/>}
           {r.drive_id && <a target="_blank" rel="noreferrer" href={"https://drive.google.com/open?id="+encodeURIComponent(r.drive_id)}>Nghe trên Drive ↗</a>}
           <button disabled={!!busy || recording || !!file || !!text || open} onClick={()=>rescan(r)}>{r.digest.resumeAt?"Tiếp tục chép thành bản mới":"Chép lại thành bản mới"}</button>
         </div>}
-        {r.digest.awaitingSummary && <button disabled={!!busy} onClick={()=>run(async()=>{const d=await analyze(r.transcript,setBusy);const {error}=await db.from("private_conversations").update({digest:d}).eq("id",r.id).eq("owner_id",userId).select("id").single();if(error)throw Error("Chưa lưu được tóm tắt.");setRows(old=>old.map(v=>v.id===r.id?{...v,digest:d}:v));})}>Tóm tắt lời thoại đã lưu</button>}
+        {r.digest.awaitingSummary && <button disabled={!!busy} onClick={()=>run(async()=>{const d=await analyze(r.transcript,setBusy);const {error}=await db.from("private_conversations").update({digest:d}).eq("id",r.id).eq("owner_id",userId).select("id").single();if(error)throw Error("Chưa lưu được tóm tắt.");setRows(old=>old.map(v=>v.id===r.id?{...v,digest:d}:v));})}>Tóm tắt bằng API có phí</button>}
         <details><summary>Lời thoại</summary><p style={{whiteSpace:"pre-wrap"}}>{r.transcript}</p>
           <button disabled={!!busy} onClick={()=>{if(confirm("Xóa âm thanh trong kho riêng, lời thoại và ghi chú này? Bản gốc trên Drive vẫn được giữ."))change(r,null);}}>Xóa cuộc gọi</button></details>
       </article>)}
@@ -279,17 +281,29 @@ export default function Conversations({userId}) {
   </main>;
 }
 
-function Playback({storage,path}) {
+function Playback({storage,path,date}) {
   const [url,setUrl]=useState("");
   const [status,setStatus]=useState("");
+  const suffix=path.split(".").pop();
+  const filename="HoangLong-"+new Date(date).toISOString().replace(/[:.]/g,"-")+"."+suffix;
   useEffect(()=>()=>{if(url)URL.revokeObjectURL(url);},[url]);
-  async function listen(){
+  async function load(download){
     setStatus("Đang tải…");
     try{
       const {data,error}=await storage.download(path);
       if(error)throw error;
-      setUrl(URL.createObjectURL(data));setStatus("");
-    }catch{setStatus("Thử tải lại");}
+      const href=URL.createObjectURL(data);
+      setUrl(href);setStatus("");
+      if(download){
+        const link=document.createElement("a");
+        link.href=href;link.download=filename;
+        document.body.append(link);link.click();link.remove();
+      }
+    }catch{setStatus("Không tải được. Kiểm tra mạng rồi thử lại.");}
   }
-  return url?<audio controls src={url}/>:<button type="button" disabled={status==="Đang tải…"} onClick={listen}>{status||"Nghe bản gốc"}</button>;
+  return url?<><audio controls src={url}/><a download={filename} href={url}>Tải bản gốc</a></>:<>
+    <button type="button" disabled={status==="Đang tải…"} onClick={()=>load(false)}>Nghe bản gốc</button>
+    <button type="button" disabled={status==="Đang tải…"} onClick={()=>load(true)}>Tải bản gốc</button>
+    {status && <span role="status">{status}</span>}
+  </>;
 }
