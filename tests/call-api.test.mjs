@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {wav,digestOf,topics} from "../lib/call-digest.mjs";
 const code=fs.readFileSync(new URL("../app/api/admin/conversations/route.js", import.meta.url),"utf8").replace(/^import .*$/gm,"").replaceAll("export ","");
-const route=Function("staffPageSession","digestOf","topics","fetch","process",code+"\nreturn POST;");
+const ai=fs.readFileSync(new URL("../lib/call-ai.mjs",import.meta.url),"utf8").replace(/^import .*$/gm,"").replaceAll("export ","");
+const route=(session,digest,labels,fetch,env)=>Function("staffPageSession","callAI",code+"\nreturn POST;")(
+  session,Function("digestOf","topics","fetch","process",ai+"\nreturn callAI;")(digest,labels,fetch,env));
 const request=(body="Trà",consent="yes",origin="https://example.com")=>new Request("https://example.com/api/admin/conversations",{method:"POST",headers:{origin,"x-call-consent":consent},body});
 test("restrict call processing and verify the audio-to-digest handoff offline",async()=>{
   let role="manager";
