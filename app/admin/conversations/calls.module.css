@@ -1,0 +1,17 @@
+.page{max-width:760px;margin:auto;padding:26px 16px 120px;color:#203c30;font:16px/1.55 system-ui;overflow-wrap:anywhere}
+.page header,.page nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.page h1,.page h2{font-family:Georgia,serif;margin:4px 0;line-height:1.2}
+.page h1{font-size:36px}
+.page small{font-size:12px;color:#74603c;letter-spacing:.04em}
+.page article,.page form{padding:18px;border:1px solid #deded3;background:#fffef9;border-radius:16px;margin:16px 0}
+.page fieldset{border:0;padding:0;min-width:0}
+.page input:not([type=checkbox]),.page select,.page textarea{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;border:1px solid #cecfc4;border-radius:10px;padding:11px;color:inherit;background:white;font:16px system-ui}
+.page nav select{width:auto}
+.page label,.page audio{display:block;width:100%;margin:12px 0}
+.page button,.page a{display:inline-block;font:600 14px system-ui;cursor:pointer;border:1px solid #bfcabe;color:inherit;border-radius:12px;padding:12px;margin:3px;background:transparent}
+.page button[aria-pressed=true],.page header button,.page fieldset>button:last-child{background:#164732;color:white}
+.page button:disabled{opacity:.55;cursor:default}
+.page input[type=checkbox]{width:18px;height:18px;margin-right:10px;accent-color:#164732;vertical-align:middle}
+.page summary{border-top:1px solid #ddd;padding-top:12px;cursor:pointer}
+.page [role=alert]{color:#9f3020}
+.page [hidden]{display:none}
