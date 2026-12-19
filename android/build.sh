@@ -14,5 +14,5 @@ javac --release 8 -cp "$jar" -encoding UTF-8 -d out/classes src/*.java
 if [[ ! -f out/debug.jks ]]; then
   keytool -genkeypair -keystore out/debug.jks -storepass android -keypass android -alias hl -keyalg RSA -validity 3650 -dname "CN=Hoang Long Test"
 fi
-"$bt/apksigner" sign --ks out/debug.jks --ks-pass pass:android --out out/HoangLong.apk out/aligned.apk
-"$bt/apksigner" verify --verbose out/HoangLong.apk
+"$bt/apksigner" sign --ks out/debug.jks --ks-pass pass:android --out out/HoangLongSync.apk out/aligned.apk
+"$bt/apksigner" verify --verbose out/HoangLongSync.apk

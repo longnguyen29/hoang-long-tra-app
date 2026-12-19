@@ -27,6 +27,6 @@ jobs:
           bash android/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: HoangLong-Recorder
-          path: android/out/HoangLong.apk
+          name: HoangLong-Sync
+          path: android/out/HoangLongSync.apk
           if-no-files-found: error

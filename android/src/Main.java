@@ -121,14 +121,14 @@ public class Main extends Activity {
           (Capture.result.isEmpty()?"Sẵn sàng · AAC 96 kb/giây":Capture.result));
       if(revision!=Capture.revision){
         revision=Capture.revision;
-        boolean paired=!SyncJob.key(this).isEmpty();
+        boolean paired=!SyncJob.key(Main.this).isEmpty();
         pair.setText(paired?"Đã ghép · Dừng đồng bộ":"Ghép Android để tự đồng bộ");
         consent.setText(paired?"Mọi người đồng ý ghi âm, lưu lên Hoàng Long và xử lý bằng OpenAI":"Mọi người đã đồng ý ghi âm trên máy");
         options.setVisibility(active?View.GONE:View.VISIBLE);
         if(active)contact.setText("");
         if(!active && !consent.isEnabled())consent.setChecked(false);
         consent.setEnabled(!active);
-        if(active||!consent.isEnabled())consent.setChecked(active);
+        if(active)consent.setChecked(true);
         record.setText(active?"Dừng và lưu":"Bắt đầu ghi");
         GradientDrawable bg=new GradientDrawable();bg.setColor(active?red:green);bg.setCornerRadius(dp(20));record.setBackground(bg);
         if(active)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -147,7 +147,7 @@ public class Main extends Activity {
       while(c!=null && c.moveToNext()){
         Uri u=ContentUris.withAppendedId(base,c.getLong(0));
         String name=c.getString(1);
-        if(!name.startsWith("HL-"))continue;
+        if(!name.startsWith("HL-Sync-"))continue;
         label(list,name+String.format(Locale.US,"   %.1f MB",c.getLong(2)/1000000.0),15);
         label(list,SyncJob.state(this,name),13);
         LinearLayout row=new LinearLayout(this);list.addView(row);

@@ -85,7 +85,7 @@ public class SyncJob extends JobService {
         }
       }
       int code=h.getResponseCode();
-      if(code/100!=2 && code!=409 && code!=400)throw new IOException();
+      if(code/100!=2 && code!=409)throw new IOException();
       // A lost response may leave an existing object. The server checks length before accepting it.
     }finally{h.disconnect();}
   }
