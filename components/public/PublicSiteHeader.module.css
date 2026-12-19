@@ -127,6 +127,9 @@
   display: flex;
   align-items: center;
   min-height: var(--control-height);
+  /* Text sits on the gutter line with the headings and seal; the hover/active
+     surface hangs into the margin instead of pushing the text in. */
+  margin-inline: calc(-1 * var(--space-2xs));
   padding: var(--space-xs) var(--space-2xs);
   border-block-end: var(--rule-thin) solid var(--color-rule-2);
   color: var(--color-ink-2);
@@ -161,6 +164,13 @@
 
   .brandShort {
     display: none;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  /* The menu glyph, not its tap area, lands on the right gutter line. */
+  .actions {
+    margin-inline-end: calc(-1 * var(--space-2xs));
   }
 }
 
@@ -227,10 +237,12 @@
     transform: rotate(180deg);
   }
 
+  /* Shift the panel so its link text starts on the same line as the menu title. */
   .dropdown {
+    --dropdown-shift: calc(-1 * (var(--space-2xs) + var(--rule-thin)));
     position: absolute;
     z-index: var(--z-dropdown);
-    inset: 100% auto auto 0;
+    inset: 100% auto auto var(--dropdown-shift);
     width: max-content;
     min-width: 15rem;
     max-width: calc(100vw - var(--page-gutter) * 2);
@@ -246,6 +258,7 @@
   }
 
   .dropdown .navLink {
+    margin-inline: 0;
     border-block-end: 0;
     border-radius: var(--radius-control);
     padding-inline: var(--space-xs);
