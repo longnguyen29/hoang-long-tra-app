@@ -88,6 +88,7 @@ export const STAFF_APP_LIST = STAFF_APP_GROUPS.flatMap((group) => group.keys.map
 export const STAFF_WORK_AREAS = [
   { id: "sales", label: "Bán hàng", icon: Handshake, links: [
     { module: "pipeline" }, { module: "orders" },
+    { label: "Cuộc gọi", href: "/admin/conversations", accessAdminOnly: true },
     { module: "orders", label: "Trang mua riêng", href: "/admin/orders/private" },
     { module: "orders", label: "Hỏi thăm sau mẫu", href: "/admin/orders#sample-followups" },
     { module: "customerMemory" }, { module: "discovery" }, { module: "partnerNetwork" },
