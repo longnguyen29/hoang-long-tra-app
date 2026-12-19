@@ -9,13 +9,31 @@ import Recorder from "./Recorder";
 import {archive, retrieve, clientId} from "./drive";
 import s from "./calls.module.css";
 
-async function analyze(body) {
-  const res = await fetch("/api/admin/conversations", { method:"POST", body, headers:{"X-Call-Consent":"yes"} });
-  if (!res.ok) throw Error(({403:"Đăng nhập lại bằng tài khoản quản trị.",503:"Chưa cấu hình OpenAI.",429:"AI đang quá tải hoặc hết hạn mức."})[res.status] || "Không xử lý được nội dung. Hãy thử lại.");
-  return res.json();
+async function analyze(body,progress,attempt=0) {
+  const stage=typeof body==="string"?"Tóm tắt":"Chép lời";
+  const res=await fetch("/api/admin/conversations",{method:"POST",body,headers:{"X-Call-Consent":"yes"}})
+    .catch(()=>{throw Error(stage+" bị gián đoạn. Kiểm tra mạng rồi thử lại.");});
+  if(res.ok)return res.json();
+  const {code,retryAfter}=await res.json().catch(()=>({}));
+  if(code==="rate" && retryAfter>0 && retryAfter<=15 && attempt<2){
+    progress(stage+" tạm giới hạn. Tự thử lại sau "+retryAfter+" giây…");
+    await new Promise(resolve=>setTimeout(resolve,retryAfter*1000));
+    progress("Đang thử lại…");
+    return analyze(body,progress,attempt+1);
+  }
+  const reason={
+    quota:"OpenAI API đã hết hạn mức hoặc chạm giới hạn chi tiêu. Kiểm tra Billing và Limits của dự án trước khi thử lại.",
+    rate:"Đang giới hạn tốc độ. Thử lại sau "+retryAfter+" giây.",
+    unknown_limit:"OpenAI trả lỗi 429 chưa rõ nguyên nhân. Hãy lưu bản ghi trước.",
+    credentials:"Cần kiểm tra khóa và quyền truy cập OpenAI của máy chủ.",
+    model:"Máy chủ chưa truy cập được mô hình AI đã chọn.",
+    size:"Tệp vượt giới hạn xử lý của AI.",
+    invalid:"OpenAI từ chối dữ liệu. Kiểm tra định dạng và thời lượng."
+  }[code] || ({403:"Đăng nhập lại bằng tài khoản quản trị.",503:"Chưa cấu hình OpenAI."})[res.status];
+  throw Error(stage+" chưa xong. "+(reason||"Dịch vụ chưa phản hồi. Thử lại sau."));
 }
 
-async function transcribe(file, progress) {
+async function transcribe(file,progress,checkpoint) {
   if (file.size > 80000000) throw Error("Vui lòng chia tệp dưới 80 MB.");
   const ctx = new OfflineAudioContext(1, 1, 16000);
   const buffer = await ctx.decodeAudioData(await file.arrayBuffer()).catch(() => null);
@@ -26,8 +44,9 @@ async function transcribe(file, progress) {
     const channel = buffer.getChannelData(c);
     for (let i=0; i<mono.length; i++) mono[i] += channel[i];
   }
-  const lines = [];
-  for (let start=0; start<mono.length;) {
+  if(checkpoint.next>=mono.length){checkpoint.next=0;checkpoint.lines=[];}
+  const lines = checkpoint.lines;
+  for (let start=checkpoint.next; start<mono.length;) {
     let end = Math.min(start + 90*16000, mono.length);
     if (end < mono.length) {
       // Prefer a quiet boundary in the last five seconds.
@@ -42,12 +61,13 @@ async function transcribe(file, progress) {
     progress("Đang chép lời · " + Math.floor(100*start/mono.length) + "%");
     const samples = mono.subarray(start,end);
     if (buffer.numberOfChannels>1) samples.forEach((v,i)=>{samples[i]=v/buffer.numberOfChannels;});
-    const {text} = await analyze(wav(samples));
+    const {text} = await analyze(wav(samples),progress);
     const seconds = Math.floor(start/16000);
     if (text.trim()) lines.push("["+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+"] "+text.trim());
+    checkpoint.next=end;
     start = end;
   }
-  if (!lines.length) throw Error("Không nhận ra lời nói.");
+  if (!lines.length) {checkpoint.next=0;throw Error("Không nhận ra lời nói.");}
   return lines.join("\n");
 }
 
@@ -61,11 +81,12 @@ export default function Conversations({userId}) {
   const [draft,review] = useState(null), [consent,agree] = useState(false);
   const [recording,lock]=useState(false), [driveId,link]=useState("");
   const [session,reset]=useState(0);
+  const [checkpoint,resetCheckpoint]=useState({next:0,lines:[]});
   const [keep,setKeep]=useState(true);
   const storage=db.storage.from("hl-call-audio");
   function selectFile(f) {
-    pick(f);write("");review(null);link("");setKeep(true);
-    const match=f?.name?.match(/^HL-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);
+    resetCheckpoint({next:0,lines:[]});pick(f);write("");review(null);link("");setKeep(true);
+    const match=f?.name?.match(/^HL-(?:Sync-)?(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);
     if(match)document.getElementById("call-editor").elements.time.value=match[1]+"-"+match[2]+"-"+match[3]+"T"+match[4]+":"+match[5];
   }
   async function original(r) {
@@ -78,6 +99,9 @@ export default function Conversations({userId}) {
     run(async()=>{
       const audio=await original(r);
       selectFile(audio);link(r.drive_id||"");agree(false);show(true);
+      if(Number.isInteger(r.digest.resumeAt) && r.digest.resumeAt>0){
+        resetCheckpoint({next:r.digest.resumeAt,lines:r.transcript==="Chưa chép lời"?[]:[r.transcript]});
+      }
       const form=document.getElementById("call-editor");
       form.elements.contact.value=r.contact;
       form.elements.source.value=r.source;
@@ -138,36 +162,39 @@ export default function Conversations({userId}) {
     e.preventDefault();
     if (recording || busy || !consent) return;
     const form=new FormData(e.currentTarget);
+    const onlySave=e.nativeEvent?.submitter?.value==="archive";
+    const wordsToSave=text.trim() || (checkpoint.lines.length?checkpoint.lines.join("\n"):"Chưa chép lời");
+    const finalDraft=onlySave?{resumeAt:!text.trim() && checkpoint.lines.length?checkpoint.next:0,awaitingSummary:!!text.trim(),summary:text.trim()?"Đã lưu lời thoại · chưa tóm tắt":"Đã lưu bản gốc · chưa chép xong",tags:[],decisions:[],check:[],tasks:[]}:draft;
     run(async()=>{
-      if (!text.trim() && file) {
-        const words=await transcribe(file,setBusy);
+      if (!onlySave && !text.trim() && file) {
+        const words=await transcribe(file,setBusy,checkpoint);
         write(words);
         setBusy("Đang tóm tắt và phân loại…");
-        review(await analyze(words));
+        review(await analyze(words,setBusy));
         return;
       }
-      if (!text.trim() || text.length>100000) throw Error("Cần lời thoại từ 1 đến 100.000 ký tự.");
-      if (!draft) {setBusy("Đang tóm tắt…");review(await analyze(text));return;}
+      if ((!onlySave && !text.trim()) || wordsToSave.length>100000) throw Error("Cần lời thoại từ 1 đến 100.000 ký tự.");
+      if (!finalDraft) {setBusy("Đang tóm tắt…");review(await analyze(text,setBusy));return;}
       let path=null;
       if (file && keep) {
         if(file.size>50000000)throw Error("Kho riêng nhận tối đa 50 MB. Lưu bản gốc trên máy rồi bỏ chọn lưu âm thanh để tiếp tục.");
         setBusy("Đang lưu bản ghi vào kho riêng…");
         const ext=file.name?.split(".").pop().toLowerCase();
-        const type=file.type.split(";")[0] || ({m4a:"audio/mp4",wav:"audio/wav",mp3:"audio/mpeg"})[ext];
+        const type=file.type.split(";")[0] || ({mp4:"video/mp4",m4a:"audio/mp4",wav:"audio/wav",mp3:"audio/mpeg"})[ext];
         path=userId+"/"+crypto.randomUUID()+"."+(/^[a-z0-9]{2,5}$/.test(ext||"")?ext:"m4a");
         const upload=await storage.upload(path,file.slice(0,file.size,type),{contentType:type,upsert:false});
         if(upload.error)throw Error("Chưa lưu được âm thanh. Giữ bản gốc trên máy, thử lại hoặc bỏ chọn lưu âm thanh.");
       }
       const row={audio_path:path,owner_id:userId,contact:form.get("contact").trim(),source:form.get("source"),
-        called_at:new Date(form.get("time")).toISOString(),transcript:text,drive_id:driveId||null,digest:{...draft,
-          tasks:draft.tasks.filter(t=>t.text.trim()), decisions:draft.decisions.filter(Boolean),check:draft.check.filter(Boolean)}};
+        called_at:new Date(form.get("time")).toISOString(),transcript:wordsToSave,drive_id:driveId||null,digest:{...finalDraft,
+          tasks:finalDraft.tasks.filter(t=>t.text.trim()), decisions:finalDraft.decisions.filter(Boolean),check:finalDraft.check.filter(Boolean)}};
       const {data,error}=await db.from("private_conversations").insert(row).select().single();
       if (error) {
         if(path && error.code) await storage.remove([path]);
         throw Error("Không xác nhận được việc lưu. Kiểm tra tên người gọi và kết nối.");
       }
       setRows(old=>[data,...old].sort((a,b)=>Date.parse(b.called_at)-Date.parse(a.called_at)));
-      reset(v=>v+1);link("");show(false);write("");pick(null);review(null);agree(false);query("");filter("");toggle(false);
+      reset(v=>v+1);show(false);selectFile(null);agree(false);query("");filter("");toggle(false);
     });
   }
   function change(row,digest) {
@@ -187,7 +214,10 @@ export default function Conversations({userId}) {
     <header><div><small>HOÀNG LONG　/　RIÊNG TƯ</small><h1>Cuộc gọi</h1></div>
       <button disabled={!!busy || recording || !rows} onClick={()=>show(!open)}>{open?"Thu gọn":"+ Thêm cuộc gọi"}</button></header>
     <AndroidPair/>
-    {error && <p role="alert">{error}</p>}
+    {error && <div role="alert"><p>{error}</p>
+      {checkpoint.next>0 && !text && <p>Đã giữ {Math.floor(checkpoint.next/16000)} giây trong trang này. Bấm tiếp tục để chép phần còn lại.</p>}
+      {file && keep && file.size<=50000000 && !draft && <p>Chọn “Lưu bản gốc trước” để nghe hoặc xử lý lại sau.</p>}
+    </div>}
     <div role="status">{busy || (!rows && !error ? "Đang tải…":"")}</div>
     <form id="call-editor" key={session} hidden={!open} onSubmit={submit}>
       <label><input type="checkbox" disabled={recording||!!busy} checked={consent} onChange={e=>agree(e.target.checked)}/> Tôi đã có sự đồng ý để ghi âm và xử lý bằng OpenAI. </label>
@@ -196,7 +226,7 @@ export default function Conversations({userId}) {
       <label>Người trao đổi<input name="contact" required maxLength={160} pattern=".*\S.*" placeholder="Tên hoặc công ty"/></label>
       <label>Kênh<select name="source"><option>Zalo</option><option>Điện thoại</option><option>Gặp trực tiếp</option><option>Khác</option></select></label>
       <label>Thời điểm<input required type="datetime-local" name="time" defaultValue={localTime()}/></label>
-      <label>Bản ghi · tối đa 30 phút và 80 MB<input type="file" accept="audio/*,.m4a,.mp3,.wav" onChange={e=>{selectFile(e.target.files[0]);}}/></label>
+      <label>Bản ghi · tối đa 30 phút và 80 MB<input type="file" accept="audio/*,video/mp4,.mp4,.m4a,.mp3,.wav" onChange={e=>{selectFile(e.target.files[0]);}}/></label>
       {file && <>
         <audio controls src={url}/>
         <a download={file.name||"call"} href={url}>Tải bản gốc</a>
@@ -219,7 +249,8 @@ export default function Conversations({userId}) {
         if(!text.trim())write("Chưa chép lời");
         review({summary:"",tasks:[],tags:[],decisions:[],check:[]});
       }}>Tự nhập tóm tắt</button>}
-      <button disabled={!consent || (!file&&!text.trim()) || (draft&&!draft.summary.trim())}>{draft?"Xác nhận và lưu":text.trim()?"Tóm tắt bằng AI":"Chép lời và tóm tắt"}</button>
+      {!draft && file && keep && file.size<=50000000 && <button type="submit" value="archive" disabled={!consent}>Lưu bản gốc trước</button>}
+      <button disabled={!consent || (!file&&!text.trim()) || (draft&&!draft.summary.trim())}>{draft?"Xác nhận và lưu":text.trim()?"Tóm tắt bằng AI":checkpoint.next?"Tiếp tục chép lời":"Chép lời và tóm tắt"}</button>
     </fieldset></form>
     {rows && <>
       <input type="search" aria-label="Tìm cuộc gọi" value={q} onChange={e=>query(e.target.value)} placeholder="Tìm tên, sản phẩm, lời thoại…"/>
@@ -238,8 +269,9 @@ export default function Conversations({userId}) {
         {(r.audio_path || r.drive_id) && <div>
           {r.audio_path && <Playback storage={storage} path={r.audio_path}/>}
           {r.drive_id && <a target="_blank" rel="noreferrer" href={"https://drive.google.com/open?id="+encodeURIComponent(r.drive_id)}>Nghe trên Drive ↗</a>}
-          <button disabled={!!busy || recording || !!file || !!text || open} onClick={()=>rescan(r)}>Chép lại thành bản mới</button>
+          <button disabled={!!busy || recording || !!file || !!text || open} onClick={()=>rescan(r)}>{r.digest.resumeAt?"Tiếp tục chép thành bản mới":"Chép lại thành bản mới"}</button>
         </div>}
+        {r.digest.awaitingSummary && <button disabled={!!busy} onClick={()=>run(async()=>{const d=await analyze(r.transcript,setBusy);const {error}=await db.from("private_conversations").update({digest:d}).eq("id",r.id).eq("owner_id",userId).select("id").single();if(error)throw Error("Chưa lưu được tóm tắt.");setRows(old=>old.map(v=>v.id===r.id?{...v,digest:d}:v));})}>Tóm tắt lời thoại đã lưu</button>}
         <details><summary>Lời thoại</summary><p style={{whiteSpace:"pre-wrap"}}>{r.transcript}</p>
           <button disabled={!!busy} onClick={()=>{if(confirm("Xóa âm thanh trong kho riêng, lời thoại và ghi chú này? Bản gốc trên Drive vẫn được giữ."))change(r,null);}}>Xóa cuộc gọi</button></details>
       </article>)}

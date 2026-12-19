@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/check-call-service.mjs",
     "start": "next start",
     "lint": "next lint",
     "test:pricing": "node --test lib/pricing.test.mjs",

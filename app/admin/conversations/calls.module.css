@@ -15,3 +15,7 @@
 .page summary{border-top:1px solid #ddd;padding-top:12px;cursor:pointer}
 .page [role=alert]{color:#9f3020}
 .page [hidden]{display:none}
+.page input[type=datetime-local]{appearance:none;-webkit-appearance:none;min-height:46px}
+.page input::-webkit-date-and-time-value{text-align:left}
+.page input[type=file]{overflow:hidden}
+.page form,.page fieldset,.page label{box-sizing:border-box;min-inline-size:0;max-inline-size:100%}
