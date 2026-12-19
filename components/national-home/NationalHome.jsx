@@ -48,8 +48,10 @@ export default function NationalHome() {
             <div className={honey.crop} aria-hidden="true"/>
             <h3>{name}</h3>
             <p>{note}</p>
-            <Link href={tradeEnquiryHref(id, "sample", "", "vi")} aria-label={"Hỏi mẫu " + name}>Hỏi mẫu <ArrowUpRight size={17}/></Link>
-            <Link href={tradeEnquiryHref(id, "quote", "", "vi")} aria-label={"Báo giá " + name}>Báo giá <ArrowUpRight size={17}/></Link>
+            <div className={honey.cardActions}>
+              <Link href={tradeEnquiryHref(id, "quote", "", "vi")} aria-label={"Báo giá " + name}>Báo giá <ArrowUpRight size={17}/></Link>
+              <Link href={tradeEnquiryHref(id, "sample", "", "vi")} aria-label={"Hỏi mẫu " + name}>Hỏi mẫu</Link>
+            </div>
           </article>)}
         </div>
         <div className={honey.line}>
@@ -64,6 +66,11 @@ export default function NationalHome() {
           <b>Nghề trà gia đình · Từ 1995</b>
           <h2 id="mill-title">Từ Hà Giang đến quầy pha chế</h2>
           <p>Gia đình chúng tôi chế biến trà tại nhà máy Tân Lập, Hà Giang. Hãy cho chúng tôi biết món bạn đang pha, lượng trà mỗi tháng và quy cách đóng gói để cùng chọn mẫu phù hợp.</p>
+          <dl className={honey.facts} aria-label="Thông tin doanh nghiệp công bố">
+            <div><dt>1995</dt><dd>Năm khởi nghề</dd></div>
+            <div><dt>EXW</dt><dd>Giá tại nhà máy</dd></div>
+            <div><dt>2</dt><dd>Nhà máy &amp; phòng trà</dd></div>
+          </dl>
           <div className={honey.actions}>
             <Link href="/xuc-tien/nang-luc">Năng lực sản xuất <ArrowRight size={18}/></Link>
             <Link href="/company#contact">Trao đổi gia công</Link>

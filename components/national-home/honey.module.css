@@ -20,10 +20,19 @@
 .grid article:nth-child(3) .crop { background-position:95.6% 89.7%; }
 .home .grid h3 { font-size:clamp(1.5rem,2.25vw,3rem); }
 .grid p { margin:0; }
-.grid a { margin-right:1rem; }
+.cardActions { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:.6rem; margin-top:1rem; }
+.home .cardActions a { justify-content:center; gap:.35rem; border-radius:999px; text-decoration:none; padding:.6rem 1rem; border:1px solid var(--black); }
+.home .cardActions a:first-child { background:var(--black); color:#fff; }
+.home .cardActions a:first-child:hover { background:#363120; }
+.home .cardActions a:last-child:hover { background:#16130e0d; }
+.facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 1.6rem; max-width:34rem; }
+.facts div { padding:0 .9rem; border-left:1px solid #fff9e833; }
+.facts div:first-child { padding-left:0; border-left:0; }
+.facts dt { font-family:var(--font-body); font-weight:700; font-size:clamp(1.5rem,2.4vw,2.25rem); letter-spacing:-.03em; line-height:1.1; color:var(--sun); }
+.facts dd { margin:.2rem 0 0; font-size:.82rem; line-height:1.3; opacity:.8; }
 .line:last-child { border-top:1px solid #16130e33; padding-top:1rem; }
 .mill { background:#172c23; color:#fff9e8; }
-.mill img { width:100%; height:100%; min-height:0; max-height:44rem; object-fit:cover; }
+.mill img { width:100%; height:100%; min-height:0; max-height:44rem; object-fit:cover; mask-image:linear-gradient(90deg,#000 78%,transparent); }
 .mill .copy { padding-right:5vw; }
 .mill b { color:var(--sun); }
 .home .mill h2 { margin-top:1rem; }
@@ -33,12 +42,22 @@
   .hero,.mill,.grid { grid-template-columns:minmax(0,1fr); }
   .copy { padding:2rem 5vw 1rem; }
   .home .copy h1 { font-size:10.6vw; }
-  .visual { mask-image:linear-gradient(transparent,#000 13%); }
+  /* Mobile hierarchy: zoom in on the glass + bag so the subject reads at phone size,
+     then fade the bottom into the range section instead of a hard edge. */
+  .visual {
+    aspect-ratio:1.14;
+    background-image:linear-gradient(to bottom,transparent 70%,#fffcf5 99%),url('/honey/tea-board.webp');
+    background-size:100% 100%,260% auto;
+    background-position:0 0,88.75% 18.9%;
+    mask-image:linear-gradient(transparent,#000 10%);
+  }
   .actions,.line,.contact { font-size:.9rem; gap:.35rem 1rem; }
   .home .actions a:first-child { padding:.65rem .9rem; }
   .range { padding:2rem 5vw; }
   .home .range h2 { font-size:clamp(1.65rem,7.8vw,2.5rem); }
-  .grid { gap:1.5rem; margin:1rem 0; }
-  .mill img { height:62vw; }
+  .grid { gap:2.75rem; margin:1.25rem 0 2rem; }
+  /* Lead tea gets the big card; the others stay compact. */
+  .grid article:first-child .crop { aspect-ratio:1.9; background-size:435% auto; background-position:13.5% 89.7%; }
+  .mill img { height:88vw; mask-image:linear-gradient(#000 62%,transparent); }
   .mill .copy { padding-bottom:2rem; }
 }
