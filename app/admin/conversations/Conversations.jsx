@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { topics, matches, wav } from "@/lib/call-digest.mjs";
 import Script from "next/script";
+import AndroidPair from "./AndroidPair";
 import Recorder from "./Recorder";
 import {archive, retrieve, clientId} from "./drive";
 import s from "./calls.module.css";
@@ -53,6 +54,7 @@ async function transcribe(file, progress) {
 const localTime = () => new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
 export default function Conversations({userId}) {
   const db = useMemo(()=>createClient(),[]);
+  const [version,refresh]=useState(0);
   const [rows,setRows] = useState(null), [error,setError] = useState(""), [busy,setBusy] = useState("");
   const [q,query] = useState(""), [tag,filter] = useState(""), [pending,toggle] = useState(false);
   const [open,show] = useState(false), [text,write] = useState(""), [file,pick] = useState(null);
@@ -106,7 +108,25 @@ export default function Conversations({userId}) {
     }
     load().catch(()=>{if(active)setError("Không tải được dữ liệu.");});
     return ()=>{active=false;};
-  },[db,userId]);
+  },[db,userId,version]);
+  useEffect(()=>{
+    if(!rows || busy || open)return;
+    let active=true,checking=false;
+    async function poll(){
+      if(checking||document.hidden)return;
+      checking=true;
+      try{
+        const {data,error}=await db.from("private_conversations").select("id,sync_state").eq("owner_id",userId)
+          .not("recorder_id","is",null).order("called_at",{ascending:false}).order("id").limit(100);
+        if(!active||error)return;
+        const known=rows.filter(r=>r.recorder_id).slice(0,100);
+        if(data.length!==known.length||data.some((r,i)=>r.id!==known[i].id||r.sync_state!==known[i].sync_state))refresh(x=>x+1);
+      }finally{checking=false;}
+    }
+    const timer=setInterval(poll,15000);
+    document.addEventListener("visibilitychange",poll);
+    return ()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",poll);};
+  },[rows,busy,open,db,userId]);
   const visible=useMemo(()=>(rows||[]).filter(r=>matches(r,q,tag,pending)),[rows,q,tag,pending]);
 
   async function run(job) {
@@ -166,6 +186,7 @@ export default function Conversations({userId}) {
     {clientId && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive"/>}
     <header><div><small>HOÀNG LONG　/　RIÊNG TƯ</small><h1>Cuộc gọi</h1></div>
       <button disabled={!!busy || recording || !rows} onClick={()=>show(!open)}>{open?"Thu gọn":"+ Thêm cuộc gọi"}</button></header>
+    <AndroidPair/>
     {error && <p role="alert">{error}</p>}
     <div role="status">{busy || (!rows && !error ? "Đang tải…":"")}</div>
     <form id="call-editor" key={session} hidden={!open} onSubmit={submit}>
@@ -207,9 +228,10 @@ export default function Conversations({userId}) {
       <p>{visible.length} cuộc gọi · {visible.flatMap(r=>r.digest.tasks).filter(t=>!t.done).length} việc chưa xong</p>
       {!visible.length && <article>{rows.length?"Không có kết quả phù hợp.":"Bấm “+ Thêm cuộc gọi” để ghi âm hoặc nhập tệp. Với máy Android, chọn Tệp → Music → HoangLong → bản ghi M4A. Trên iPhone, chia sẻ bản ghi từ Ghi chú vào Tệp rồi chọn tại đây."}</article>}
       {visible.map(r=><article key={r.id}>
-        <small>{new Date(r.called_at).toLocaleString("vi-VN")} · {r.source}</small>
+        <small>{new Date(r.called_at).toLocaleString("vi-VN")} · {r.source}{r.recorder_id?" · Android":""}</small>
         <h2>{r.contact}</h2><small>{r.digest.tags.join("　·　")}</small>
         <p>{r.digest.summary}</p>
+        {r.sync_state==="done" && <small>AI tóm tắt · Kiểm tra số lượng, đơn giá và cam kết trước khi sử dụng.</small>}
         {r.digest.tasks.map((t,i)=><label key={i}><input type="checkbox" disabled={!!busy} checked={t.done} onChange={()=>change(r,{...r.digest,tasks:r.digest.tasks.map((v,j)=>j===i?{...v,done:!v.done}:v)})}/>{t.done?<s>{t.text}</s>:t.text}</label>)}
         {r.digest.decisions.map((v,i)=><p key={i}><b>Đã thống nhất · </b>{v}</p>)}
         {r.digest.check.map((v,i)=><p key={i}><b>Cần xác minh · </b>{v}</p>)}
