@@ -13,7 +13,7 @@ test("recording metadata never trusts an owner or path from Android",()=>{
   assert.equal(recording({...clip,owner_id:"other"}).owner_id,undefined);
   assert.equal(recording({...clip,size:50000001}),null);
 });
-test("single-use pairing, private upload, duplicate delivery, AI retry, revocation",async()=>{
+test("single-use pairing, private upload, duplicate delivery, no AI calls, revocation",async()=>{
   const tables={staff_roles:[{role:"admin",user_id:"admin"}],hl_recorder_devices:[],private_conversations:[]};
   let files=[],transcribes=0,summaries=0;
   const db={storage:{from:()=>({
@@ -56,11 +56,11 @@ test("single-use pairing, private upload, duplicate delivery, AI retry, revocati
   assert.equal((await (await send(prepare,token)).json()).url,"signed/admin/android/"+clip.id+".m4a");
   files.push({name:clip.id+".m4a"});
   assert.equal((await (await send(prepare,token)).json()).status,"uploaded");
-  assert.equal((await (await send(finish,token)).json()).status,"pending");
-  assert.equal(tables.private_conversations[0].transcript,"Trà nhài");
-  for(let i=0;i<2;i++)assert.equal((await (await send(finish,token)).json()).status,"done");
-  assert.equal(transcribes,1);
-  assert.equal(summaries,2);
+
+  for(let i=0;i<2;i++)assert.equal((await (await send(finish,token)).json()).status,"manual");
+  assert.equal(transcribes,0);
+  assert.equal(tables.private_conversations[0].audio_path,"admin/android/"+clip.id+".m4a");
+  assert.equal(summaries,0);
   assert.equal(tables.private_conversations.length,1);
   await send({action:"revoke"});
   assert.equal((await send(prepare,token)).status,403);

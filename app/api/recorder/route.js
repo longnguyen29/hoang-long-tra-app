@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { staffPageSession } from "@/lib/staff-page-session";
-import { callAI } from "@/lib/call-ai.mjs";
-import { hash, secret, tokenOf, recording, waiting } from "@/lib/recorder-sync.mjs";
+import { hash, secret, tokenOf, recording } from "@/lib/recorder-sync.mjs";
 
 export const maxDuration=300;
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -62,7 +61,7 @@ export async function POST(request) {
     const owned=q=>q.eq("owner_id",owner).eq("recorder_id",meta.recorder_id);
     const bucket=db.storage.from("hl-call-audio");
     const path=owner+"/android/"+meta.recorder_id+".m4a";
-    let row=await checked(owned(calls().select("sync_state,sync_attempts,lease_until,transcript")).maybeSingle());
+    const row=await checked(owned(calls().select("sync_state")).maybeSingle());
     if(row?.sync_state==="done"||row?.sync_state==="manual")return reply({status:row.sync_state});
     if(action==="prepare"){
       if(row)return reply({status:"pending"});
@@ -72,50 +71,16 @@ export async function POST(request) {
       return reply({url:signedUrl});
     }
 
-    if(row?.lease_until && Date.parse(row.lease_until)>Date.now())return reply({status:"pending"});
-    const audio=await checked(bucket.download(path));
-    if(audio.size!==input.size || await audio.slice(4,8).text()!=="ftyp")return fail(422);
-    if(!row){
-      const state=audio.size>25000000?"manual":"pending";
+    // "manual" is the installed Android client's terminal state for saved audio without AI.
+    const digest={summary:"Đã lưu bản gốc. Tải tệp để gửi vào ChatGPT khi cần.",tags:[],tasks:[],decisions:[],check:[]};
+    if(row){
+      await checked(owned(calls().update({sync_state:"manual",lease_until:null,digest})).eq("sync_state","pending"));
+    }else{
+      const audio=await checked(bucket.download(path));
+      if(audio.size!==input.size || await audio.slice(4,8).text()!=="ftyp")return fail(422);
       await checked(calls().upsert({...meta,owner_id:owner,audio_path:path,transcript:"Chưa chép lời",
-        digest:waiting(state),sync_state:state},{onConflict:"recorder_id",ignoreDuplicates:true}));
-      row=await checked(owned(calls().select("sync_state,sync_attempts,lease_until,transcript")).single());
-      if(row.sync_state!=="pending")return reply({status:row.sync_state});
+        digest,sync_state:"manual"},{onConflict:"recorder_id",ignoreDuplicates:true}));
     }
-    const attempts=row.sync_attempts+1;
-    const lease=new Date(Date.now()+310000).toISOString();
-    const locked=await checked(owned(calls().update({sync_attempts:attempts,lease_until:lease}))
-      .eq("sync_state","pending").eq("sync_attempts",row.sync_attempts)
-      .or("lease_until.is.null,lease_until.lt."+new Date().toISOString()).select("id").maybeSingle());
-    if(!locked)return reply({status:"pending"});
-    const save=values=>checked(owned(calls().update(values)).eq("lease_until",lease).select("id").single());
-    let transcript=row.transcript;
-    let blocked=false;
-    async function requireAI(input){
-      const res=await callAI(input);
-      if(!res.ok){
-        const {code}=await res.json().catch(()=>({}));
-        blocked=["quota","credentials","model","size"].includes(code);
-        throw Error();
-      }
-      return res.json();
-    }
-    try{
-      if(transcript==="Chưa chép lời"){
-        transcript=(await requireAI(audio)).text.trim();
-        if(!transcript || transcript.length>100000)throw Error();
-        await save({transcript});
-      }
-      const digest=await requireAI(transcript);
-      await save({digest,sync_state:"done",lease_until:null});
-      return reply({status:"done"});
-    }catch{
-      const status=blocked||attempts>=3?"manual":"pending";
-      const digest=waiting(status);
-      if(blocked)digest.summary="Bản gốc đã lưu. Kiểm tra hạn mức và cấu hình OpenAI trước khi chạy lại.";
-      if(status==="manual" && transcript && transcript!=="Chưa chép lời")digest.awaitingSummary=true;
-      await save({digest,sync_state:status,lease_until:null});
-      return reply({status});
-    }
+    return reply({status:"manual"});
   }catch(error){return fail(error instanceof SyntaxError?400:503);}
 }

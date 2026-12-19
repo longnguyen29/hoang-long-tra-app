@@ -40,7 +40,7 @@ export default function AndroidPair(){
   }
   return <details>
     <summary>Ghép Android {device?.paired?"· Đã kết nối":""}</summary>
-    <p>Mở Hoàng Long Sync trên máy ghi âm, chọn Ghép Android rồi nhập mã dưới đây. Khi dừng ghi, máy tự gửi âm thanh qua Wi-Fi hoặc dữ liệu di động và tạo tóm tắt AI.</p>
+    <p>Mở Hoàng Long Sync trên máy ghi âm, chọn Ghép Android rồi nhập mã dưới đây. Khi dừng ghi, máy tự gửi âm thanh qua Wi-Fi hoặc dữ liệu di động vào kho riêng. Máy chủ không tự gọi API. Anh có thể tải bản gốc để gửi vào ChatGPT.</p>
     {device?.paired && <p>Đã ghép lúc {new Date(device.pairedAt).toLocaleString("vi-VN")}. Ghép máy mới sẽ thay thế máy này.</p>}
     {pending && <p role="status"><strong style={{fontSize:20,fontFamily:"monospace"}}>{pending.code}</strong><br/>Mã dùng một lần trong 10 phút. Chỉ nhập trên máy của anh.</p>}
     <button type="button" disabled={busy||!device} onClick={()=>action("issue")}>{pending?"Tạo mã mới":"Tạo mã"}</button>
