@@ -92,6 +92,7 @@ export const STAFF_WORK_AREAS = [
     { module: "orders", label: "Hỏi thăm sau mẫu", href: "/admin/orders#sample-followups" },
     { module: "customerMemory" }, { module: "discovery" }, { module: "partnerNetwork" },
     { module: "assistant" },
+    { label: "Cuộc gọi", href: "/admin/conversations", accessAdminOnly: true },
     { module: "control", label: "Ưu đãi & mã giảm giá", href: "/admin/control?tab=offers" },
     { module: "control", label: "Đánh giá khách hàng", href: "/admin/control?tab=reviews" },
   ] },
