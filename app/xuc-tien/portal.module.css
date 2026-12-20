@@ -228,10 +228,12 @@
 @media (min-width: 64rem) { .news { grid-template-columns: repeat(3, 1fr); } }
 
 /* Closing */
-.closing { padding: clamp(5rem, 11vw, 9rem) var(--page-gutter); background: var(--jade); color: var(--color-paper); text-align: center; }
-.closing h2 { max-width: 22ch; margin: 0 auto; font-size: clamp(2.25rem, 5.4vw, 4.6rem); line-height: 1.02; }
-.closing h2 em { color: oklch(80% 0.09 78); }
-.closingActions { justify-content: center; }
+/* One left anchor for label, headline and actions (centred text gave every line its own edges). */
+.closing { padding-block: clamp(5rem, 11vw, 9rem); padding-inline: calc(max(0px, (100% - var(--wide)) / 2) + var(--page-gutter)); background: var(--jade); color: var(--color-paper); text-align: start; }
+.closing h2 { max-width: 22ch; margin: 0; font-size: clamp(2.25rem, 5.4vw, 4.6rem); line-height: 1.02; text-wrap: balance; }
+.closing h2 em { display: block; color: oklch(80% 0.09 78); text-wrap: balance; }
+.closingActions { justify-content: flex-start; }
+@media (max-width: 47.99rem) { .closingActions > a { flex: 1 1 100%; justify-content: center; } }
 .closing .secondary { border-color: color-mix(in oklch, var(--color-paper) 45%, transparent); color: var(--color-paper) !important; }
 .closing .secondary:hover { background: var(--color-paper); color: var(--jade) !important; }
 
