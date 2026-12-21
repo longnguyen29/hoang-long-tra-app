@@ -4,9 +4,10 @@
 // 1. What do you need?  2. How big?  3. Name + Zalo number (asked last, once the visitor has started).
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MessageCircle, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { QUICK_ENQUIRY_NEEDS, QUICK_ENQUIRY_ZALO, quickEnquiryNeed, quickEnquiryVisible } from "@/lib/quick-enquiry";
+import { GIFT_NOTE_LIMIT, validGiftQuantity } from "@/lib/gift-boxes";
 import styles from "./QuickEnquiry.module.css";
 
 const COPY = {
@@ -45,14 +46,18 @@ const COPY = {
 };
 const FOREIGN = /^\/(en|ja|zh|ru)(\/|$)/;
 
-export default function QuickEnquiry() {
+export default function QuickEnquiry({ giftBox, giftTea, giftQuantity, giftTotal, buttonClass }) {
   const pathname = usePathname() || "/";
   const { locale } = useLocale();
   const lang = FOREIGN.test(pathname) || locale === "en" ? "en" : "vi";
   const t = COPY[lang];
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(1);
-  const [needId, setNeedId] = useState("");
+  const firstStep = giftBox ? 3 : 1;
+  const Panel = giftBox ? "dialog" : "div";
+  const [note, setNote] = useState("");
+  const vi = lang === "vi";
+  const [step, setStep] = useState(firstStep);
+  const [needId, setNeedId] = useState(giftBox ? "gift" : "");
   const [scale, setScale] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", website: "" });
   const [consent, setConsent] = useState(false);
@@ -65,18 +70,42 @@ export default function QuickEnquiry() {
   const need = quickEnquiryNeed(needId);
 
   useEffect(() => {
+    if (giftBox) {
+      requestId.current = "";
+      setConsent(false);
+      setError("");
+    }
+  }, [giftBox, giftTea, giftQuantity]);
+
+  useEffect(() => {
+    if (giftBox && open) {
+      dialog.current?.showModal();
+      dialog.current?.querySelector("input[name=name]")?.focus();
+      return;
+    }
     if (!open) return;
     const onKey = (event) => { if (event.key === "Escape") close(); };
     document.addEventListener("keydown", onKey);
     dialog.current?.querySelector("button, input")?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, step, saved]);
+  }, [open, step, saved, giftBox]);
 
-  if (!quickEnquiryVisible(pathname)) return null;
+  if (!giftBox && !quickEnquiryVisible(pathname)) return null;
 
   function close() {
+    if (giftBox && sending) return;
+    if (giftBox) dialog.current?.close();
     setOpen(false);
-    if (saved) { setSaved(null); setStep(1); setNeedId(""); setScale(""); setForm({ name: "", phone: "", website: "" }); setConsent(false); requestId.current = ""; }
+    if (saved) {
+      setNote("");
+      setSaved(null);
+      setStep(firstStep);
+      setNeedId(giftBox ? "gift" : "");
+      setScale("");
+      setForm({ name: "", phone: "", website: "" });
+      setConsent(false);
+      requestId.current = "";
+    }
     requestAnimationFrame(() => launcher.current?.focus());
   }
   function changed() { requestId.current = ""; setError(""); }
@@ -85,14 +114,17 @@ export default function QuickEnquiry() {
 
   async function submit(event) {
     event.preventDefault();
-    if (sending) return;
+    if (sending || (giftBox && !validGiftQuantity(giftQuantity))) return;
     if (!consent) { setError("consent_required"); return; }
     setSending(true); setError("");
     try {
       if (!requestId.current) requestId.current = crypto.randomUUID();
       const response = await fetch("/api/quick-enquiries", {
+        signal: giftBox && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(20000) : undefined,
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId: requestId.current, need: needId, scale, name: form.name, phone: form.phone,
+        body: JSON.stringify({ requestId: requestId.current, need: needId,
+          ...(giftBox ? { giftBox: giftBox.id, giftTea: giftTea.id, giftQuantity, giftNote: note } : { scale }),
+          name: form.name, phone: form.phone,
           website: form.website, consent: true, page: pathname }),
       });
       const result = await response.json().catch(() => ({}));
@@ -105,27 +137,39 @@ export default function QuickEnquiry() {
     finally { setSending(false); }
   }
 
-  const progress = saved ? 3 : step;
+  const progress = (step - firstStep + 1) / (4 - firstStep);
   return (
     <>
-      {!open && (
+      {giftBox ? (
+        <button ref={launcher} type="button" className={buttonClass} disabled={!validGiftQuantity(giftQuantity)} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+          {lang === "vi" ? "Hỏi giá hộp quà" : "Request a quote"} <ArrowRight size={18} aria-hidden="true"/>
+        </button>
+      ) : !open && (
         <button ref={launcher} type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-haspopup="dialog">
           <MessageCircle aria-hidden="true" /><span>{t.launcher}</span>
         </button>
       )}
       {open && (
-        <div ref={dialog} className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="quick-enquiry-title" lang={lang}>
+        <Panel ref={dialog} className={giftBox ? styles.giftDialog : styles.panel} role="dialog"
+          aria-modal={Boolean(giftBox)} onCancel={giftBox ? event => { event.preventDefault(); close(); } : undefined} aria-labelledby="quick-enquiry-title" lang={lang}>
           <header className={styles.head}>
-            {step > 1 && !saved ? (
+            {step > firstStep && !saved ? (
               <button type="button" className={styles.icon} onClick={() => setStep(step - 1)} aria-label={t.back}><ArrowLeft aria-hidden="true" /></button>
             ) : <span className={styles.iconSpacer} />}
             <div>
-              <strong id="quick-enquiry-title">{t.title}</strong>
-              <small>{saved ? t.doneTitle : t.step(step)}</small>
+              <strong id="quick-enquiry-title">{giftBox ? (vi ? "Báo giá hộp quà" : "Gift box quote") : t.title}</strong>
+              {!giftBox && <small>{saved ? t.doneTitle : t.step(step)}</small>}
             </div>
-            <button type="button" className={styles.icon} onClick={close} aria-label={t.close}><X aria-hidden="true" /></button>
+            <button type="button" className={styles.icon} disabled={Boolean(giftBox && sending)} onClick={close} aria-label={t.close}><X aria-hidden="true" /></button>
           </header>
-          <div className={styles.progress} aria-hidden="true"><span style={{ width: `${(progress / 3) * 100}%` }} /></div>
+          {giftBox ? <div className={styles.summary}>
+            <img src={`/gifts/${giftBox.id}.webp`} alt=""/>
+            <div>
+              <strong>{giftBox.name[lang]} × {giftQuantity}</strong>
+              <span>{giftTea.name[lang]}</span>
+              <span>{vi ? "Tạm tính tiền trà" : "Tea subtotal"} · {giftTotal}</span>
+            </div>
+          </div> : <div className={styles.progress} aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>}
 
           {saved ? (
             <div className={styles.body} aria-live="polite">
@@ -153,7 +197,8 @@ export default function QuickEnquiry() {
             </fieldset>
           ) : (
             <form className={styles.body} onSubmit={submit} noValidate>
-              <p className={styles.question}>{t.q3}</p>
+              {giftBox ? <p className={styles.muted}>{vi ? "Nhà sẽ gửi báo giá gồm trà, hộp và phí giao qua Zalo. Bạn chưa cần thanh toán." : "We’ll send a quote for tea, packaging and delivery on Zalo. No payment is due now."}</p>
+                : <p className={styles.question}>{t.q3}</p>}
               <label className={styles.field}><span>{t.name}</span>
                 <input name="name" autoComplete="name" maxLength={80} required value={form.name} disabled={sending}
                   onChange={(e) => { setForm({ ...form, name: e.target.value }); changed(); }} />
@@ -164,6 +209,12 @@ export default function QuickEnquiry() {
                   onChange={(e) => { setForm({ ...form, phone: e.target.value }); changed(); }} />
                 <small id="quick-enquiry-phone-hint">{t.phoneHint}</small>
               </label>
+              {giftBox && <label className={styles.field}>
+                <span>{vi ? "Ghi chú (tuỳ chọn)" : "Note (optional)"}</span>
+                <textarea rows={2} value={note} maxLength={GIFT_NOTE_LIMIT} disabled={sending}
+                  placeholder={vi ? "Ngân sách, nơi và ngày cần nhận quà…" : "Budget, delivery area and preferred date…"}
+                  onChange={event => { setNote(event.target.value); changed(); }}/>
+              </label>}
               <input className={styles.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website}
                 onChange={(e) => setForm({ ...form, website: e.target.value })} />
               <label className={styles.consent}>
@@ -177,7 +228,7 @@ export default function QuickEnquiry() {
               <a className={styles.secondary} href={`https://zalo.me/${QUICK_ENQUIRY_ZALO}`} target="_blank" rel="noopener noreferrer">{t.zaloNow}</a>
             </form>
           )}
-        </div>
+        </Panel>
       )}
     </>
   );

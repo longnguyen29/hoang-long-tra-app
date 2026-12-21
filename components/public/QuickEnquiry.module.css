@@ -131,3 +131,36 @@
 .muted { margin: 0 0 var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.5; }
 
 .launcher:focus-visible, .panel :focus-visible { outline: var(--rule-focus) solid var(--color-focus); outline-offset: 2px; }
+
+.giftDialog {
+  width: min(28rem, calc(100vw - var(--space-lg)));
+  max-height: calc(100dvh - var(--space-lg));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  overscroll-behavior: contain;
+}
+.giftDialog::backdrop { background: rgb(13 24 19 / .58); }
+.giftDialog .head { position: sticky; inset-block-start: 0; background: var(--color-paper); }
+.giftDialog .body { padding-block: var(--space-sm); }
+.giftDialog .muted { margin: 0; }
+.giftDialog .field textarea {
+  width: 100%;
+  resize: vertical;
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-control);
+  font: 400 var(--text-base)/1.35 var(--font-body);
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-paper-2);
+}
+.summary img { width: 28%; border-radius: var(--radius-control); }
+.summary div { display: grid; gap: var(--space-3xs); font-size: var(--text-sm); }
+.summary strong { font-size: var(--text-base); }

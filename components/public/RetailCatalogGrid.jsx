@@ -3,7 +3,7 @@ import BrandMark from "@/components/BrandMark";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Minus, Plus, Search, X } from "lucide-react";
+import { ChevronRight, Gift, Minus, Plus, Search, X } from "lucide-react";
 import { sellingUnitLabel } from "@/lib/selling-units";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { matchesRetailSearch, retailOptions, retailProductFacts, retailProductHref, retailStockBadge } from "@/lib/retail-catalog";
@@ -190,8 +190,11 @@ export default function RetailCatalogGrid({ products = [], locale = "vi", cart =
           <X size={17} aria-hidden="true"/>
         </button>}
       </div>
-      {groups.length > 1 && <div className={styles.filters} role="group" aria-label={isGoods ? t.goodsFilter : t.filter}>
+      {(groups.length > 1 || (!isGoods && !campaign)) && <div className={styles.filters} role="group" aria-label={isGoods ? t.goodsFilter : t.filter}>
         <button type="button" aria-pressed={activeGroup === "all"} onClick={() => updateFilters(query, "all")}>{t.all}</button>
+        {!isGoods && !campaign && <Link className={styles.gifts} href={`/shop/hop-qua?lang=${language}`}>
+          <Gift size={16} aria-hidden="true"/>{language === "vi" ? "Hộp quà trà" : "Tea gift boxes"}
+        </Link>}
         {groups.map(([key, label]) => <button type="button" key={key} aria-pressed={activeGroup === key} onClick={() => updateFilters(query, key)}>{label}</button>)}
       </div>}
       <p className={styles.resultCount} aria-live="polite">{t.results(visible.length, isGoods)}</p>

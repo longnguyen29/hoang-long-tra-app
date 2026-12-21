@@ -1,4 +1,5 @@
 import Link from "next/link";
+import GiftBoxRange from "@/components/public/GiftBoxRange";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import PublicSiteHeader from "@/components/public/PublicSiteHeader";
 import PolicyLinks from "@/components/PolicyLinks";
@@ -60,6 +61,8 @@ export default function NationalHome() {
           <Link href="/shop">Cửa hàng bán lẻ <ArrowRight size={18}/></Link>
         </div>
       </section>
+
+      <GiftBoxRange/>
 
       <section className={honey.mill} aria-labelledby="mill-title">
         <img src="/landing/1.jpg" loading="lazy" alt="Cây trà trong thư viện ảnh Trà Hoàng Long"/>

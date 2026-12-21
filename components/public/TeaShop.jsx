@@ -116,6 +116,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
         </div>
         {!isGoods && <nav className={styles.shopChoices} aria-label={vi ? "Khám phá cửa hàng" : "Explore the shop"}>
           {campaign && <a href="#tea-selection">{vi ? "Chọn trà ngay" : "Shop tea"} <ArrowRight size={14} aria-hidden="true" /></a>}
+          {catalogStatus === "error" && <Link href={`/shop/hop-qua?lang=${locale}`}>{vi ? "Hộp quà trà" : "Tea gift boxes"} <ArrowRight size={14} aria-hidden="true" /></Link>}
           <a href="#tea-bundles">{vi ? "Bộ trà theo dịp" : "Tea sets"} <ArrowRight size={14} aria-hidden="true" /></a>
           <a href="#partner-teas">{vi ? "Trà tuyển chọn" : "Selected partner teas"} <ArrowRight size={14} aria-hidden="true" /></a>
         </nav>}
