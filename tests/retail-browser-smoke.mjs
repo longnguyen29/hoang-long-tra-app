@@ -121,6 +121,20 @@ try {
     await productCheckout.getByRole("button",{name:"Đóng giỏ hàng"}).click();
     assert.equal(orders,1);
     assert.deepEqual(errors,[]);
+    await page.goto(base+"/shop?lang=vi");
+    await page.getByRole("group",{name:"Lọc theo nhóm trà"}).getByRole("link",{name:"Hộp quà trà"}).click();
+    await page.getByRole("button",{name:"Hồng Sơn"}).click();
+    assert.equal(new URL(page.url()).searchParams.get("box"),"hong-son");
+    await page.reload();
+    await page.getByRole("heading",{name:"Hồng Sơn"}).waitFor();
+    await page.getByRole("button",{name:"Hỏi giá hộp quà"}).click();
+    const gift=page.getByRole("dialog",{name:"Hồng Sơn"});
+    await gift.getByRole("button",{name:"20–100 hộp"}).click();
+    await gift.getByRole("checkbox").waitFor();
+    await page.keyboard.press("Escape");
+    await gift.waitFor({state:"hidden"});
+    assert.equal(orders,1);
+    assert.deepEqual(errors,[]);
     await ctx.close();
     console.log("PASS "+width+"px: pack, direct checkout, invalid contact, address fallback, one mocked receipt");
   }

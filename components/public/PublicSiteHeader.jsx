@@ -42,6 +42,7 @@ const GROUPS = [
     id: "shop", label: { vi: "Mua trà", en: "Shop tea" },
     links: [
       { href: "/shop", label: { vi: "Mua trà lẻ", en: "Loose-leaf tea" } },
+      { href: "/shop/hop-qua", label: { vi: "Hộp quà trà", en: "Tea gift boxes" } },
       { href: "/shop#tea-bundles", label: { vi: "Chọn bộ trà", en: "Tea sets" } },
       { href: "/goods", label: { vi: "Sản vật", en: "Regional goods" } },
     ],
@@ -133,9 +134,9 @@ export default function PublicSiteHeader({ children }) {
   };
   const renderLink = (link) => {
     const [path, hash] = link.href.split("#");
-    const bundleSelected = pathname === "/shop" && currentHash === "#tea-bundles";
-    const current = pathname === path && (hash ? currentHash === `#${hash}` : !(path === "/shop" && bundleSelected));
-    const active = hash ? current : pathMatches(link.href) && !(path === "/shop" && bundleSelected);
+    const specificSelection = pathname === "/shop/hop-qua" || (pathname === "/shop" && currentHash === "#tea-bundles");
+    const current = pathname === path && (hash ? currentHash === `#${hash}` : !(path === "/shop" && specificSelection));
+    const active = hash ? current : pathMatches(link.href) && !(path === "/shop" && specificSelection);
     return (
       <Link
         key={link.href}

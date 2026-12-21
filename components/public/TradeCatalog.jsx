@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import GiftBoxRange from "@/components/public/GiftBoxRange";
 import { ArrowRight, ChevronDown, Download, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -95,6 +96,8 @@ export default function TradeCatalog() {
         </article>;
       })}</div>
     </section>
+
+    <GiftBoxRange lang={locale}/>
 
     <section className={styles.resources} aria-label={vi ? "Hồ sơ & tài liệu" : "Profile & documents"}>
       <div><strong>{vi ? "Hồ sơ sản phẩm & doanh nghiệp" : "Product & company profiles"}</strong><p>{vi ? "Tải hồ sơ bốn sản phẩm xuất khẩu chủ lực và hồ sơ doanh nghiệp. Gửi yêu cầu về thông số kỹ thuật, kiểm nghiệm và chứng từ nhập khẩu cùng đề nghị mẫu hoặc báo giá." : "Download profiles of the four core export teas and the company. Include specifications, testing or destination-market document requirements with your sample and quotation enquiry."}</p></div>

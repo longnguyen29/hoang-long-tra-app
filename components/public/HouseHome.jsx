@@ -3,6 +3,7 @@ import PolicyLinks from "@/components/PolicyLinks";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import GiftBoxRange from "@/components/public/GiftBoxRange";
 import { ArrowDown, ArrowRight, ShoppingBag } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { recordPublicConversion } from "@/lib/public-attribution";
@@ -173,6 +174,8 @@ export default function HouseHome() {
           ))}
         </div>
       </section>
+
+      <GiftBoxRange lang={lang}/>
 
       <section id="capacity" className={styles.capacity}>
         <h2>{t.capacityTitle}</h2>

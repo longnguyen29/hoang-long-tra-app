@@ -36,3 +36,18 @@ test('widget stays off staff, checkout and pages with their own forms',()=>{
   for(const p of ['/','/xuc-tien','/gioi-thieu','/en','/story/abc'])assert.equal(quickEnquiryVisible(p),true,p);
   for(const p of ['/admin','/admin/work','/shop','/shop/123','/mua-rieng/x','/sample','/partners/portal'])assert.equal(quickEnquiryVisible(p),false,p);
 });
+
+test('gift box quotes carry the selected design and tea pairing into the CRM', async () => {
+  const calls = [];
+  setClient({async rpc(name, args) {
+    calls.push(args);
+    return {data: {request_id: args.p_request_id, is_new: true}, error: null};
+  }});
+  const input = {...raw, page: '/shop/hop-qua', giftBox: 'hong-son'};
+  assert.equal((await send(input)).status, 201);
+  assert.match(calls[0].p_note, /Hộp quà Hồng Sơn \(Hồng Trà Shan Mật & Shan Khói\)/);
+  assert.match(calls[0].p_note, /20–100 hộp/);
+  assert.equal((await send({...input, giftBox: 'unknown'})).status, 400);
+  assert.equal((await send({...input, need: 'wholesale', scale: 'lt10'})).status, 400);
+  assert.equal(calls.length, 1);
+});

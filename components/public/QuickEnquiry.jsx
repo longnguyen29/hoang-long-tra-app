@@ -4,7 +4,7 @@
 // 1. What do you need?  2. How big?  3. Name + Zalo number (asked last, once the visitor has started).
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Check, MessageCircle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MessageCircle, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { QUICK_ENQUIRY_NEEDS, QUICK_ENQUIRY_ZALO, quickEnquiryNeed, quickEnquiryVisible } from "@/lib/quick-enquiry";
 import styles from "./QuickEnquiry.module.css";
@@ -45,14 +45,15 @@ const COPY = {
 };
 const FOREIGN = /^\/(en|ja|zh|ru)(\/|$)/;
 
-export default function QuickEnquiry() {
+export default function QuickEnquiry({ giftBox, buttonClass }) {
   const pathname = usePathname() || "/";
   const { locale } = useLocale();
   const lang = FOREIGN.test(pathname) || locale === "en" ? "en" : "vi";
   const t = COPY[lang];
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(1);
-  const [needId, setNeedId] = useState("");
+  const firstStep = giftBox ? 2 : 1;
+  const [step, setStep] = useState(firstStep);
+  const [needId, setNeedId] = useState(giftBox ? "gift" : "");
   const [scale, setScale] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", website: "" });
   const [consent, setConsent] = useState(false);
@@ -72,11 +73,11 @@ export default function QuickEnquiry() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, step, saved]);
 
-  if (!quickEnquiryVisible(pathname)) return null;
+  if (!giftBox && !quickEnquiryVisible(pathname)) return null;
 
   function close() {
     setOpen(false);
-    if (saved) { setSaved(null); setStep(1); setNeedId(""); setScale(""); setForm({ name: "", phone: "", website: "" }); setConsent(false); requestId.current = ""; }
+    if (saved) { setSaved(null); setStep(firstStep); setNeedId(giftBox ? "gift" : ""); setScale(""); setForm({ name: "", phone: "", website: "" }); setConsent(false); requestId.current = ""; }
     requestAnimationFrame(() => launcher.current?.focus());
   }
   function changed() { requestId.current = ""; setError(""); }
@@ -92,7 +93,7 @@ export default function QuickEnquiry() {
       if (!requestId.current) requestId.current = crypto.randomUUID();
       const response = await fetch("/api/quick-enquiries", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId: requestId.current, need: needId, scale, name: form.name, phone: form.phone,
+        body: JSON.stringify({ requestId: requestId.current, need: needId, giftBox: giftBox?.id, scale, name: form.name, phone: form.phone,
           website: form.website, consent: true, page: pathname }),
       });
       const result = await response.json().catch(() => ({}));
@@ -105,10 +106,14 @@ export default function QuickEnquiry() {
     finally { setSending(false); }
   }
 
-  const progress = saved ? 3 : step;
+  const progress = (step - firstStep + 1) / (4 - firstStep);
   return (
     <>
-      {!open && (
+      {giftBox ? (
+        <button ref={launcher} type="button" className={buttonClass} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+          {lang === "vi" ? "Hỏi giá hộp quà" : "Request a quote"} <ArrowRight size={18} aria-hidden="true"/>
+        </button>
+      ) : !open && (
         <button ref={launcher} type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-haspopup="dialog">
           <MessageCircle aria-hidden="true" /><span>{t.launcher}</span>
         </button>
@@ -116,16 +121,16 @@ export default function QuickEnquiry() {
       {open && (
         <div ref={dialog} className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="quick-enquiry-title" lang={lang}>
           <header className={styles.head}>
-            {step > 1 && !saved ? (
+            {step > firstStep && !saved ? (
               <button type="button" className={styles.icon} onClick={() => setStep(step - 1)} aria-label={t.back}><ArrowLeft aria-hidden="true" /></button>
             ) : <span className={styles.iconSpacer} />}
             <div>
-              <strong id="quick-enquiry-title">{t.title}</strong>
-              <small>{saved ? t.doneTitle : t.step(step)}</small>
+              <strong id="quick-enquiry-title">{giftBox ? giftBox.name[lang] : t.title}</strong>
+              <small>{saved ? t.doneTitle : giftBox ? giftBox.teas[lang] : t.step(step)}</small>
             </div>
             <button type="button" className={styles.icon} onClick={close} aria-label={t.close}><X aria-hidden="true" /></button>
           </header>
-          <div className={styles.progress} aria-hidden="true"><span style={{ width: `${(progress / 3) * 100}%` }} /></div>
+          <div className={styles.progress} aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>
 
           {saved ? (
             <div className={styles.body} aria-live="polite">

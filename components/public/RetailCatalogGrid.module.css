@@ -80,6 +80,7 @@
 }
 
 .filters button,
+.filters .gifts,
 .empty button {
   flex-shrink: 0;
   min-height: var(--control-height);
@@ -91,6 +92,18 @@
   font: inherit;
   font-size: var(--text-sm);
 }
+
+.filters .gifts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-accent);
+  border-color: currentColor;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.filters .gifts:hover { background: var(--color-paper-2); }
 
 .filters button[aria-pressed=true] {
   border-color: var(--color-ink);
