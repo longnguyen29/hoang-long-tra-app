@@ -34,7 +34,7 @@ export default function GiftBoxes({ initialBox }) {
           <h1 id="gift-heading" className={styles.label}>{vi ? "Hộp quà trà" : "Tea gift boxes"}</h1>
           <div aria-live="polite" aria-atomic="true">
             <h2>{box.name[lang]}</h2>
-            <strong>{box.teas[lang]}</strong>
+            <strong>{box.detail[lang]}</strong>
             <p>{box.story[lang]}</p>
           </div>
           <div className={styles.actions}>

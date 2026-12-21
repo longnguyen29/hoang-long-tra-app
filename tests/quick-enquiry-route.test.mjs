@@ -37,17 +37,25 @@ test('widget stays off staff, checkout and pages with their own forms',()=>{
   for(const p of ['/admin','/admin/work','/shop','/shop/123','/mua-rieng/x','/sample','/partners/portal'])assert.equal(quickEnquiryVisible(p),false,p);
 });
 
-test('gift box quotes carry the selected design and tea pairing into the CRM', async () => {
+test('gift box quotes carry each selected design into the CRM', async () => {
   const calls = [];
   setClient({async rpc(name, args) {
     calls.push(args);
     return {data: {request_id: args.p_request_id, is_new: true}, error: null};
   }});
-  const input = {...raw, page: '/shop/hop-qua', giftBox: 'hong-son'};
-  assert.equal((await send(input)).status, 201);
-  assert.match(calls[0].p_note, /Hộp quà Hồng Sơn \(Hồng Trà Shan Mật & Shan Khói\)/);
-  assert.match(calls[0].p_note, /20–100 hộp/);
+  const input = {...raw, page: '/shop/hop-qua'};
+  const boxes = [
+    ['dong-hong', 'Đồng Hồng (Hũ trà ánh hồng)'],
+    ['van-go', 'Vân Gỗ (Ẩm kế viền vàng)'],
+    ['van-may', 'Vân Mây (Mây vàng trên nền đỏ)'],
+    ['huyen-kim', 'Huyền Kim (Nắp đen viền vàng)'],
+  ];
+  for (const [giftBox, description] of boxes) {
+    assert.equal((await send({...input, requestId: crypto.randomUUID(), giftBox})).status, 201);
+    assert.ok(calls.at(-1).p_note.includes('Hộp quà ' + description));
+    assert.match(calls.at(-1).p_note, /20–100 hộp/);
+  }
   assert.equal((await send({...input, giftBox: 'unknown'})).status, 400);
-  assert.equal((await send({...input, need: 'wholesale', scale: 'lt10'})).status, 400);
-  assert.equal(calls.length, 1);
+  assert.equal((await send({...input, giftBox: 'van-go', need: 'wholesale', scale: 'lt10'})).status, 400);
+  assert.equal(calls.length, boxes.length);
 });

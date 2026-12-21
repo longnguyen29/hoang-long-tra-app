@@ -11,14 +11,14 @@ export default function GiftBoxRange({ lang = "vi" }) {
         <span className={styles.label}>{vi ? "Quà tặng Hoàng Long" : "Gifts from Hoàng Long"}</span>
         <h2 id="gift-title">{vi ? "Hộp quà trà" : "Tea gift boxes"}</h2>
       </div>
-      <p>{vi ? "Ba mẫu hộp minh hoạ. Chọn một mẫu để xem cặp trà gợi ý và hỏi giá theo số lượng." : "Three box concepts. Choose a design to explore the tea pairing and request a quote."}</p>
+      <p>{vi ? "Chọn một trong bốn mẫu hộp để xem chi tiết và hỏi giá theo số lượng." : "Explore four box designs and request a quote for the quantity you need."}</p>
     </header>
     <div className={styles.gallery}>
-      {GIFT_BOXES.map(box => <Link key={box.id} href={`/shop/hop-qua?box=${box.id}&lang=${lang}`}>
+      {GIFT_BOXES.map(box => <Link data-box={box.id} key={box.id} href={`/shop/hop-qua?box=${box.id}&lang=${lang}`}>
         <img src={`/gifts/${box.id}.webp`} alt={box.alt[lang]} loading="lazy" decoding="async"/>
         <div>
           <strong>{box.name[lang]}</strong>
-          <span>{box.teas[lang]}</span>
+          <span>{box.detail[lang]}</span>
           <ArrowUpRight aria-hidden="true"/>
         </div>
       </Link>)}

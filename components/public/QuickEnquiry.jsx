@@ -126,7 +126,7 @@ export default function QuickEnquiry({ giftBox, buttonClass }) {
             ) : <span className={styles.iconSpacer} />}
             <div>
               <strong id="quick-enquiry-title">{giftBox ? giftBox.name[lang] : t.title}</strong>
-              <small>{saved ? t.doneTitle : giftBox ? giftBox.teas[lang] : t.step(step)}</small>
+              <small>{saved ? t.doneTitle : giftBox ? giftBox.detail[lang] : t.step(step)}</small>
             </div>
             <button type="button" className={styles.icon} onClick={close} aria-label={t.close}><X aria-hidden="true" /></button>
           </header>
