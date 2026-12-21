@@ -112,6 +112,7 @@ export const STAFF_WORK_AREAS = [
     { module: "operations", label: "Giá vốn & định giá", href: "/admin/operations/pricing" },
     { module: "operations", label: "Sổ kế toán", href: "/admin/operations/accounting", description: "Sổ theo Thông tư 133 tự ghi từ đơn, thu, chi; xuất Excel theo tháng, quý, năm." },
     { module: "operations", label: "Chi phí", href: "/admin/operations/expenses" },
+    { module: "operations", label: "Sổ nợ công việc", href: "/admin/operations/debts", description: "Nợ nhỏ với shipper, thợ, nhà cung cấp; trừ vào lần giao sau." },
     { module: "operations", label: "Ngân sách", href: "/admin/operations/budget" },
     { module: "control", label: "Báo cáo kinh doanh", href: "/admin/control?tab=reports" },
     { module: "control", label: "Chỉ số kinh doanh", href: "/admin/control?tab=metrics" },
