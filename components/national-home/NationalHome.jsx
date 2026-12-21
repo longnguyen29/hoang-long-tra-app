@@ -8,6 +8,7 @@ import {
   AUDIENCE_DOORS, HOUSE_ROLE, HOME_SOURCES, HOME_REVIEWED,
 } from "@/lib/national-home";
 import { tradeEnquiryHref } from "@/lib/trade-catalog";
+import { SIGNATURE_TEAS } from "@/lib/signature-teas";
 import honey from "./honey.module.css";
 import styles from "./national.module.css";
 
@@ -16,11 +17,6 @@ function Cite({ source }) {
   return <a className={styles.cite} href={source.url} target="_blank" rel="noopener noreferrer">Nguồn: {source.label}</a>;
 }
 
-const teas = [
-  ["hong-tra-shan-mat", "Hồng Trà Mật", "Hương mật · Trà sữa, trà lạnh"],
-  ["hong-tra-shan-khoi", "Hồng Trà Khói", "Hương khói · Trà sữa đậm vị"],
-  ["luc-tra-lai-tieu-chuan", "Lục Trà Lài", "Hương hoa · Trà trái cây"],
-];
 export default function NationalHome() {
   return <div className={[styles.page, honey.home].join(" ")}>
     <PublicSiteHeader/>
@@ -40,20 +36,25 @@ export default function NationalHome() {
 
       <section className={honey.range} id="tra-pha-che" aria-labelledby="range-title">
         <div className={honey.line}>
-          <h2 id="range-title">Trà cho quán</h2>
+          <div><b className={honey.kicker}>Bộ tứ đặc trưng</b><h2 id="range-title">Trà cho quán</h2></div>
           <Link href={tradeEnquiryHref(null, "quote", "", "vi")}>Báo giá sỉ <ArrowUpRight size={18}/></Link>
         </div>
-        <div className={honey.grid}>
-          {teas.map(([id, name, note]) => <article key={id}>
-            <div className={honey.crop} aria-hidden="true"/>
-            <h3>{name}</h3>
-            <p>{note}</p>
+        {/* Signature block cards: only the photo is a tile; text sits open below it. */}
+        <ol className={honey.signature} aria-label="Bốn dòng trà đặc trưng">
+          {SIGNATURE_TEAS.map(tea => <li key={tea.id} style={{ "--accent": tea.accent }}>
+            <figure className={honey.leaf}>
+              <img src={tea.photo} alt={"Lá trà khô " + tea.name} loading="lazy" decoding="async" style={{ objectPosition: tea.position }}/>
+              <figcaption aria-hidden="true"><b>{tea.no}</b><span>{tea.type}</span></figcaption>
+            </figure>
+            <h3>{tea.name}</h3>
+            <p>{tea.note}</p>
+            {tea.packs ? <p className={honey.packs}>Quy cách {tea.packs}</p> : null}
             <div className={honey.cardActions}>
-              <Link href={tradeEnquiryHref(id, "quote", "", "vi")} aria-label={"Báo giá " + name}>Báo giá <ArrowUpRight size={17}/></Link>
-              <Link href={tradeEnquiryHref(id, "sample", "", "vi")} aria-label={"Hỏi mẫu " + name}>Hỏi mẫu</Link>
+              <Link href={tradeEnquiryHref(tea.id, "quote", "", "vi")} aria-label={"Báo giá " + tea.name}>Báo giá <ArrowUpRight size={17}/></Link>
+              <Link href={tradeEnquiryHref(tea.id, "sample", "", "vi")} aria-label={"Hỏi mẫu " + tea.name}>Hỏi mẫu</Link>
             </div>
-          </article>)}
-        </div>
+          </li>)}
+        </ol>
         <div className={honey.line}>
           <Link href="/catalog">Danh mục cung ứng <ArrowRight size={18}/></Link>
           <Link href="/shop">Cửa hàng bán lẻ <ArrowRight size={18}/></Link>
