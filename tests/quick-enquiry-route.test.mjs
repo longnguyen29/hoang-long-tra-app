@@ -59,3 +59,24 @@ test('gift box quotes carry each selected design into the CRM', async () => {
   assert.equal((await send({...input, giftBox: 'van-go', need: 'wholesale', scale: 'lt10'})).status, 400);
   assert.equal(calls.length, boxes.length);
 });
+
+test('configured gifts keep exact counts, trusted tea details and customer notes separate', async () => {
+  const calls = [];
+  setClient({async rpc(name, args) {
+    calls.push(args);
+    return {data: {request_id: args.p_request_id, is_new: true}, error: null};
+  }});
+  const input = {...raw, scale: undefined, page: '/shop/hop-qua', giftBox: 'van-go',
+    giftTea: 'first-tea', giftQuantity: 2, giftNote: '  Giao tại\nHà Nội ', price: 12};
+  for (const patch of [{giftTea:'unknown'}, {giftQuantity:0}, {giftQuantity:1.5}, {giftQuantity:'2'},
+    {giftQuantity:10000}, {giftBox:undefined}, {giftNote:'x'.repeat(201)}, {scale:'lt20'}, {need:'retail'}]) {
+    assert.equal((await send({...input, ...patch})).status, 400);
+  }
+  assert.equal(calls.length, 0);
+  assert.equal((await send(input)).status, 201);
+  assert.equal(calls[0].p_intent, 'quote');
+  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*Lục Trà Shan 200g · Bạch Mẫu Đơn 50g.*Ghi chú của khách: Giao tại Hà Nội$/);
+  assert.doesNotMatch(calls[0].p_note, /12/);
+  assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTea:'custom',giftQuantity:9999})).status, 201);
+  assert.match(calls[1].p_note, /9999 hộp.*Tư vấn chọn trà/);
+});

@@ -1,7 +1,7 @@
 import GiftBoxes from "@/components/public/GiftBoxes";
 
 const title = "Hộp quà trà | Trà Hoàng Long";
-const description = "Khám phá bốn mẫu hộp quà trà Đồng Hồng, Vân Gỗ, Vân Mây và Huyền Kim. Chọn mẫu và hỏi giá theo số lượng.";
+const description = "Khám phá bốn mẫu hộp quà trà Đồng Hồng, Vân Gỗ, Vân Mây và Huyền Kim. Chọn hộp, phối trà và xem giá trà theo số lượng.";
 const url = "https://www.hoanglongtra.com/shop/hop-qua";
 
 export const metadata = {
@@ -10,5 +10,6 @@ export const metadata = {
 };
 
 export default async function GiftPage({ searchParams }) {
-  return <GiftBoxes initialBox={(await searchParams).box} />;
+  const { box, tea, qty } = await searchParams;
+  return <GiftBoxes initialBox={box} initialTea={tea} initialQuantity={Number(qty)} />;
 }

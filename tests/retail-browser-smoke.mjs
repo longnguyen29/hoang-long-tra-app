@@ -124,12 +124,15 @@ try {
     await page.goto(base+"/shop?lang=vi");
     await page.getByRole("group",{name:"Lọc theo nhóm trà"}).getByRole("link",{name:"Hộp quà trà"}).click();
     await page.getByRole("button",{name:"Vân Mây"}).click();
+    await page.getByRole("radio",{name:/Sen & Bạch/}).check();
+    await page.getByRole("button",{name:"Tăng số hộp"}).click();
     assert.equal(new URL(page.url()).searchParams.get("box"),"van-may");
     await page.reload();
     await page.getByRole("heading",{name:"Vân Mây"}).waitFor();
     await page.getByRole("button",{name:"Hỏi giá hộp quà"}).click();
-    const gift=page.getByRole("dialog",{name:"Vân Mây"});
-    await gift.getByRole("button",{name:"20–100 hộp"}).click();
+    const gift=page.getByRole("dialog",{name:"Báo giá hộp quà"});
+    await gift.getByText("Vân Mây × 2").waitFor();
+    await gift.getByText("Sen & Bạch",{exact:true}).waitFor();
     await gift.getByRole("checkbox").waitFor();
     await page.keyboard.press("Escape");
     await gift.waitFor({state:"hidden"});
