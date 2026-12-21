@@ -5,6 +5,7 @@ import RetailCartProvider from "@/components/public/RetailCartProvider";
 import QuickEnquiry from "@/components/public/QuickEnquiry";
 
 export const metadata = {
+  metadataBase: new URL("https://www.hoanglongtra.com"),
   title: "Hoàng Long — Trà Việt, sản xuất & phát triển thị trường",
   description:
     "Hoàng Long kết nối nền tảng sản xuất tại Hà Giang với phát triển sản phẩm, hợp tác B2B và thị trường xuất khẩu. Hồ sơ doanh nghiệp, danh mục cung ứng và cửa hàng trà.",

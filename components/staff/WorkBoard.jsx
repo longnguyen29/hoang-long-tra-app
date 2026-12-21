@@ -11,6 +11,7 @@ import {
 import LoadFailure from "./LoadFailure";
 import ScreenBar from "./ScreenBar";
 import styles from "./WorkBoard.module.css";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const OPEN_STATUSES = new Set(["assigned", "in_progress", "blocked"]);
 const STATUS = {
@@ -55,7 +56,7 @@ export default function WorkBoard({ supabase, userId, email, role, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice, noticeHold] = useTimedNotice(2400);
   const [view, setView] = useState("today");
   const [linkedTaskId, setLinkedTaskId] = useState("");
   const [drawer, setDrawer] = useState("");
@@ -108,7 +109,6 @@ export default function WorkBoard({ supabase, userId, email, role, onLogout }) {
 
   const flash = (message) => {
     setNotice(message);
-    window.setTimeout(() => setNotice(""), 2400);
   };
 
   const changeStatus = async (task, status, note = "") => {
@@ -225,7 +225,7 @@ export default function WorkBoard({ supabase, userId, email, role, onLogout }) {
     </section>
 
     {error && <p className={styles.error} role="alert"><AlertTriangle/>{error}<button onClick={() => setError("")}>×</button></p>}
-    {notice && <p className={styles.notice}><Check/>{notice}</p>}
+    {notice && <p className={styles.notice} {...noticeHold}><Check/>{notice}</p>}
 
     <section className={styles.metrics} aria-label="Tình hình công việc">
       <article data-alert={overdue.length > 0}><span>Quá hạn</span><b>{overdue.length}</b><small>cần chạm ngay</small></article>

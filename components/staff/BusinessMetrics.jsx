@@ -31,6 +31,8 @@ export default function BusinessMetrics({ supabase, orders = [], role, email, or
   const canManage = ["admin", "manager"].includes(role);
   const [month, setMonth] = useState(currentMonth);
   const [inputs, setInputs] = useState(emptyMetricInputs);
+  // Errors show once a field is left (or a save is tried), then update live while fixing it.
+  const [touched, setTouched] = useState({});
   const [notes, setNotes] = useState("");
   const [version, setVersion] = useState(null);
   const [savedAt, setSavedAt] = useState(null);
@@ -97,7 +99,7 @@ export default function BusinessMetrics({ supabase, orders = [], role, email, or
     if (!/^\d{4}-\d{2}$/.test(next) || next === month) return;
     if (dirty && !window.confirm("Bản nháp chưa lưu. Chuyển tháng và bỏ các thay đổi này?")) return;
     discardDraft();
-    setInputs(emptyMetricInputs()); setNotes(""); setVersion(null); setSavedAt(null); setDirty(false); setMonth(next);
+    setInputs(emptyMetricInputs()); setTouched({}); setNotes(""); setVersion(null); setSavedAt(null); setDirty(false); setMonth(next);
   }
   function update(key, value) {
     setInputs(previous => ({ ...previous, [key]: value })); setDirty(true); setNotice("");
@@ -106,7 +108,11 @@ export default function BusinessMetrics({ supabase, orders = [], role, email, or
     event.preventDefault();
     if (!ready || saving || !canManage) return;
     const { values, errors } = normalizeMetricInputs(inputs);
-    if (Object.keys(errors).length) { setError("Kiểm tra lại các số tiền đang báo lỗi."); return; }
+    if (Object.keys(errors).length) {
+      setTouched(previous => ({ ...previous, ...Object.fromEntries(Object.keys(errors).map(key => [key, true])) }));
+      setError("Kiểm tra lại các số tiền đang báo lỗi.");
+      return;
+    }
     setSaving(true); setError(""); setNotice("");
     try {
       const response = await supabase.rpc("save_business_metric_period", {
@@ -159,13 +165,13 @@ export default function BusinessMetrics({ supabase, orders = [], role, email, or
             <summary>{title}</summary><p>{help}</p>
             {METRIC_FIELDS.filter(field => field.group === group).map(field => <div className={styles.field} key={field.key}>
               <label htmlFor={`metric-${field.key}`}>{field.label}</label>
-              <div><FormattedNumberInput id={`metric-${field.key}`} value={inputs[field.key]} onChange={event => update(field.key,event.target.value)} placeholder="Chưa nhập" min={0} max={1e15} aria-describedby={`metric-help-${field.key}`} aria-invalid={Boolean(calculated.errors[field.key])}/><button type="button" onClick={() => update(field.key,"0")} aria-label={`${field.label}: không phát sinh`}>Không phát sinh</button></div>
-              <small id={`metric-help-${field.key}`}>{calculated.errors[field.key] || field.help}</small>
+              <div><FormattedNumberInput id={`metric-${field.key}`} value={inputs[field.key]} onChange={event => update(field.key,event.target.value)} placeholder="Chưa nhập" min={0} max={1e15} aria-describedby={`metric-help-${field.key}`} onBlur={() => setTouched(previous => ({ ...previous, [field.key]: true }))} aria-invalid={Boolean(touched[field.key] && calculated.errors[field.key])}/><button type="button" onClick={() => update(field.key,"0")} aria-label={`${field.label}: không phát sinh`}>Không phát sinh</button></div>
+              <small id={`metric-help-${field.key}`}>{(touched[field.key] && calculated.errors[field.key]) || field.help}</small>
             </div>)}
           </details>)}
           <label className={styles.notes}>Ghi chú / nguồn số liệu<textarea value={notes} maxLength={3000} onChange={event => {setNotes(event.target.value);setDirty(true);setNotice("");}} placeholder="Ví dụ: sổ bán hàng, bảng giá vốn và chi phí tháng…" rows={3}/></label>
         </fieldset>
-        <div className={styles.actions}><button type="submit" disabled={loading || saving || !ready || !dirty || Object.keys(calculated.errors).length > 0}><Save size={17}/>{saving ? "Đang lưu…" : "Lưu số liệu tháng"}</button><button type="button" onClick={exportCsv} disabled={loading}><Download size={17}/>Xuất CSV</button></div>
+        <div className={styles.actions}><button type="submit" disabled={loading || saving || !ready || !dirty}><Save size={17}/>{saving ? "Đang lưu…" : "Lưu số liệu tháng"}</button><button type="button" onClick={exportCsv} disabled={loading}><Download size={17}/>Xuất CSV</button></div>
         <p className={styles.saved}>{loading ? "Đang tải số liệu…" : dirty ? "Bản nháp chưa lưu" : savedAt ? `Đã lưu: ${new Date(savedAt).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}` : "Tháng này chưa có số liệu đã lưu."}</p>
       </form>
       <section className={styles.calculations} aria-label="Kết quả tính toán" aria-busy={loading}>

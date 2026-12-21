@@ -275,3 +275,5 @@
 @media (min-width: 56rem) { .footerGrid { grid-template-columns: 2fr 1fr 1fr; } }
 
 @media (prefers-reduced-motion: reduce) { .portal * { transition: none !important; } }
+/* Touch screens: stacked footer links get a full 44px row each so they can't be mis-tapped. */
+@media (pointer: coarse) { .footerGrid nav { gap: 0; } .footerGrid nav a { display: flex; align-items: center; min-height: 44px; } }

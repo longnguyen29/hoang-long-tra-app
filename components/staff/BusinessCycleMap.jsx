@@ -11,6 +11,7 @@ const planHref="/admin/control?tab=plan#nhip-kinh-doanh";
 export default function BusinessCycleMap({supabase,revision=0}) {
   const [snapshot,setSnapshot]=useState(null);
   const [unavailable,setUnavailable]=useState(false);
+  const [attempt,setAttempt]=useState(0);
   useEffect(()=>{
     const controller=new AbortController();
     (async()=>{
@@ -28,7 +29,7 @@ export default function BusinessCycleMap({supabase,revision=0}) {
       }
     })();
     return ()=>controller.abort();
-  },[supabase,revision]);
+  },[supabase,revision,attempt]);
 
   const saved=snapshot?.active;
   const selected=businessPhases.find(phase=>phase.id===saved?.cycle.phase);
@@ -48,7 +49,7 @@ export default function BusinessCycleMap({supabase,revision=0}) {
           <p>Continuous extraction can destroy the underlying capacity of a resource. Periods of non-use may preserve resilience, optionality and future productivity. Not everything valuable needs to be continuously utilized.</p>
         </details>
       </div>
-      {unavailable?<p role="status">Chưa tải được nhịp hiện tại.</p>:!snapshot?<p role="status">Đang tải nhịp hiện tại…</p>:<>
+      {unavailable?<p role="status">Chưa tải được nhịp hiện tại. <button type="button" onClick={()=>{setUnavailable(false);setAttempt(value=>value+1);}}>Thử lại</button></p>:!snapshot?<p role="status">Đang tải nhịp hiện tại…</p>:<>
         <p className={styles.phase}>{selected?"Đang ở":"Gợi ý để bắt đầu"} <strong>{(selected||suggested).label}</strong></p>
         <p className={styles.focus}>{focus}</p>
         {saved&&<>

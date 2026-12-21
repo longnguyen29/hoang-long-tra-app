@@ -43,6 +43,7 @@ import AppUpdates from "./AppUpdates";
 import ScreenBar from "./ScreenBar";
 import styles from "./BusinessControl.module.css";
 import FormattedNumberInput from "@/components/FormattedNumberInput";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const blankPromo = () => ({
   id: "",
@@ -103,7 +104,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
     [partner, setPartner] = useState(null),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
-    [saved, setSaved] = useState(""),
+    [saved, setSaved, savedHold] = useTimedNotice(1800),
     [health, setHealth] = useState(null),
     [healthLoading, setHealthLoading] = useState(false),
     [error, setError] = useState("");
@@ -175,7 +176,6 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
   useEffect(() => { if (tab === "connections" && !health) loadHealth(); }, [tab, health, loadHealth]);
   const flash = (message) => {
     setSaved(message);
-    setTimeout(() => setSaved(""), 1800);
   };
   const monthOrders = useMemo(
     () => orders.filter((item) => (item.ts || "").slice(0, 7) === month),
@@ -421,7 +421,7 @@ export default function BusinessControl({ supabase, email, role, onLogout }) {
       </nav>
       {error && <p className={styles.error}>{error}</p>}
       {saved && (
-        <p className={styles.saved}>
+        <p className={styles.saved} {...savedHold}>
           <Check />
           {saved}
         </p>

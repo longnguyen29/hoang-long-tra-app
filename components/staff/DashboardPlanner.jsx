@@ -32,6 +32,7 @@ export default function DashboardPlanner({ supabase }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [obligationError, setObligationError] = useState("");
   const [reminderError, setReminderError] = useState("");
   const [draft, setDraft] = useState(emptyDraft);
@@ -71,10 +72,12 @@ export default function DashboardPlanner({ supabase }) {
     ]);
     setLoading(false);
     if (plansResult.error || tasksResult.error) {
-      setError("Chưa tải được mục chờ hoặc lịch. Thử làm mới trang sau khi cập nhật database.");
+      setError("Chưa tải được mục chờ hoặc lịch.");
+      setLoadFailed(true);
       return;
     }
     setError("");
+    setLoadFailed(false);
     setPlans(plansResult.data || []);
     setTasks(tasksResult.data || []);
   }, [supabase, year, partnerNetworkEnabled]);
@@ -147,7 +150,7 @@ export default function DashboardPlanner({ supabase }) {
       <div><span className={styles.eyebrow}>Ghi nhớ & sắp tới</span><h2>Đang chờ · Lịch năm</h2><p>Mục chưa xong vẫn ở đây cho đến khi bạn đánh dấu hoàn tất.</p></div>
       <button type="button" className={styles.primaryButton} onClick={() => startNew()}><Plus /> Thêm mục</button>
     </div>
-    {error && <p className={styles.error} role="alert">{error}</p>}
+    {error && <p className={styles.error} role="alert">{error}{loadFailed && <> <button type="button" onClick={load} disabled={loading}>{loading ? "Đang tải…" : "Thử lại"}</button></>}</p>}
     {reminderError && <p className={styles.error} role="alert">{reminderError}</p>}
     <ReminderDispatch supabase={supabase} onDispatched={load}/>
     <Link href="/admin/control?tab=updates">Xem cập nhật tính năng app <ChevronRight size={16}/></Link>
@@ -179,7 +182,7 @@ export default function DashboardPlanner({ supabase }) {
     </div>
     {showForm && <div className={styles.dialogBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}><form className={styles.form} onSubmit={save} aria-label={editingId ? "Sửa mục đang chờ" : "Thêm mục đang chờ"}>
       <div className={styles.formHead}><h3>{editingId ? "Sửa mục" : "Thêm mục"}</h3><button type="button" onClick={() => setShowForm(false)} aria-label="Đóng"><X /></button></div>
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}{loadFailed && <> <button type="button" onClick={load} disabled={loading}>{loading ? "Đang tải…" : "Thử lại"}</button></>}</p>}
       <label>Tiêu đề<input autoFocus required maxLength={PLAN_TITLE_LIMIT} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Việc gì cần nhớ?" /><small className={styles.formHint}>Tối đa {PLAN_TITLE_LIMIT.toLocaleString("vi-VN")} ký tự</small></label>
       <label>Loại<select value={draft.kind} onChange={(event) => setDraft({ ...draft, kind: event.target.value })}><option value="feature">Chức năng chờ thử</option><option value="event">Lịch hẹn</option><option value="task">Việc cần làm</option></select></label>
       <label>Ghi chú<textarea maxLength={PLAN_NOTES_LIMIT} rows={5} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Tình trạng, bước tiếp theo hoặc điều cần kiểm tra" /><small className={styles.formHint}>{Array.from(draft.notes).length.toLocaleString("vi-VN")} / {PLAN_NOTES_LIMIT.toLocaleString("vi-VN")} ký tự</small></label>

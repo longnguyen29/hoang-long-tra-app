@@ -59,6 +59,7 @@ export default function OrderJourneyMap({ supabase, allowedModules }) {
   const useFlatFallback = useCallback(() => setGraphUnavailable(true), []);
   const [flat, setFlat] = useState(false);
   const [selection, setSelection] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const flatView = flat || graphUnavailable;
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function OrderJourneyMap({ supabase, allowedModules }) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [supabase]);
+  }, [supabase, attempt]);
 
   const journey = summarize(snapshot?.orders || []);
   const activePhases = journey.slice(0, -1);
@@ -108,7 +109,7 @@ export default function OrderJourneyMap({ supabase, allowedModules }) {
     <header className={styles.header}>
       <div><h2 id={id}>Toàn cảnh vận hành</h2>
         <p className={styles.status} data-stale={unavailable}>{unavailable
-          ? snapshot ? "Mất kết nối · đang hiển thị lượt cập nhật gần nhất" : "Chưa tải được số liệu đơn hàng"
+          ? <>{snapshot ? "Mất kết nối · đang hiển thị lượt cập nhật gần nhất" : "Chưa tải được số liệu đơn hàng"} <button type="button" onClick={() => setAttempt(value => value + 1)}>Thử lại</button></>
           : snapshot ? `Cập nhật lúc ${snapshot.at.toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}` : "Đang tải số liệu đơn hàng…"}</p>
       </div>
       <dl className={styles.totals}>{totals.map(({ label, key, value }) =>

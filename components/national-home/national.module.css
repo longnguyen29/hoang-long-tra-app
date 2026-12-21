@@ -127,3 +127,5 @@ a.cite:hover { color: var(--color-ink); }
 .footer a:hover { color: var(--color-paper); text-decoration: underline; }
 .footerNote { grid-column: 1 / -1; padding-top: 1.5rem; border-top: 1px solid color-mix(in oklch, var(--color-paper) 18%, transparent); font-size: var(--text-xs); }
 @media (min-width: 60rem) { .footer { grid-template-columns: 2fr 1fr 1fr; } }
+/* Touch screens: stacked footer links get a full 44px row each so they can't be mis-tapped. */
+@media (pointer: coarse) { .footer nav, .footerUtility { gap: 0; } .footer nav a, .footerUtility a { display: flex; align-items: center; min-height: 44px; } }

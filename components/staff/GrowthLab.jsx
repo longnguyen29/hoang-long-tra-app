@@ -14,6 +14,7 @@ import { buildKnowledgeBrief, knowledgeMetric, normalizeKnowledgeSnapshot, safeK
 import LoadFailure from "./LoadFailure";
 import MetaInsights from "./MetaInsights";
 import styles from "./GrowthLab.module.css";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const EMPTY_BRIEF = {
   title: "", audience: "Chủ quán và người phát triển menu đồ uống",
@@ -110,7 +111,7 @@ export default function GrowthLab({ supabase, email, role }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice, noticeHold] = useTimedNotice(3200);
   const [editingVariant, setEditingVariant] = useState("");
   const [draftText, setDraftText] = useState("");
   const [generationStage, setGenerationStage] = useState("");
@@ -238,11 +239,6 @@ export default function GrowthLab({ supabase, email, role }) {
     prefill();
     return () => { cancelled = true; };
   }, [navigation, supabase]);
-  useEffect(() => {
-    if (!notice) return undefined;
-    const timer = window.setTimeout(() => setNotice(""), 3200);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   const experiments = snapshot.experiments || [];
   const selected = experiments.find((item) => item.id === selectedId) || experiments[0];
@@ -401,7 +397,7 @@ export default function GrowthLab({ supabase, email, role }) {
     </section>
 
     {error && <p className={styles.error} role="alert">{error}<button onClick={() => setError("")}>×</button></p>}
-    {notice && <p className={styles.notice} role="status"><Check/>{notice}</p>}
+    {notice && <p className={styles.notice} role="status" {...noticeHold}><Check/>{notice}</p>}
 
     <section className={styles.metrics} aria-label="Kết quả phòng tăng trưởng">
       <article><span>Thử nghiệm</span><b>{experiments.length}</b><small>{published} bài đang đo</small></article>

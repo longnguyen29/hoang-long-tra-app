@@ -23,6 +23,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { calculatePricing, DEFAULT_PRICING_INPUTS, packGramsFromLabel } from "@/lib/pricing";
 import ScreenBar from "./ScreenBar";
 import styles from "./PricingControl.module.css";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const COPY = {
   vi: {
@@ -303,7 +304,7 @@ export default function PricingControl({ supabase, email }) {
   const [saving, setSaving] = useState(false);
   const [historyAvailable, setHistoryAvailable] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice, noticeHold] = useTimedNotice(2400);
 
   const skuOptions = useMemo(() => buildSkuOptions(products, variants), [products, variants]);
   const selectedSku = skuOptions.find((item) => item.key === selectedKey) || null;
@@ -324,7 +325,6 @@ export default function PricingControl({ supabase, email }) {
 
   const flash = (message) => {
     setNotice(message);
-    window.setTimeout(() => setNotice(""), 2400);
   };
 
   const selectSku = (key) => {
@@ -623,7 +623,7 @@ export default function PricingControl({ supabase, email }) {
       </section>
 
       {error && <p className={styles.toast} data-error><AlertTriangle />{error}<button onClick={() => setError("")} aria-label="Đóng thông báo">×</button></p>}
-      {notice && <p className={styles.toast}><Check />{notice}</p>}
+      {notice && <p className={styles.toast} {...noticeHold}><Check />{notice}</p>}
 
       <div className={styles.workspace}>
         <section className={styles.ledger}>

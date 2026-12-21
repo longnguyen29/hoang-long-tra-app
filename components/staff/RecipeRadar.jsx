@@ -11,6 +11,7 @@ import { RADAR_MARKETS, RADAR_STAGES, safeExternalUrl } from "@/lib/recipe-radar
 import { uid } from "@/lib/recipe-lab";
 import ScreenBar from "./ScreenBar";
 import styles from "./RecipeRadar.module.css";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const SOURCE_LABELS = { "google-news": "Tin & menu", youtube: "YouTube", reddit: "Reddit", manual: "Đã lưu tay" };
 const CATEGORY_LABELS = {
@@ -51,11 +52,10 @@ export default function RecipeRadar({ supabase, email }) {
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice, noticeHold] = useTimedNotice(2600);
 
   const flash = (message) => {
     setNotice(message);
-    window.setTimeout(() => setNotice(""), 2600);
   };
 
   const load = useCallback(async ({ keepSelection = true } = {}) => {
@@ -189,7 +189,7 @@ export default function RecipeRadar({ supabase, email }) {
     </section>
 
     {error && <p className={styles.toast} data-error><span>{error}</span><button onClick={() => setError("")}>×</button></p>}
-    {notice && <p className={styles.toast}><Check/>{notice}</p>}
+    {notice && <p className={styles.toast} {...noticeHold}><Check/>{notice}</p>}
 
     <section className={styles.pulse} aria-label="Trạng thái Radar">
       <div><Clock3/><span><small>Lần quét gần nhất</small><b>{timeAgo(lastRun?.completed_at || lastRun?.started_at)}</b></span></div>

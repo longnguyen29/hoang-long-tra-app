@@ -9,7 +9,8 @@ export const metadata = {
   description,
   alternates: { canonical: url },
   robots: { index: true, follow: true },
-  openGraph: { title, description, url, type: "website", locale: "vi_VN" },
+  openGraph: { images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Trà Hoàng Long — trà Shan Tuyết cổ thụ Hà Giang" }],
+ title, description, url, type: "website", locale: "vi_VN" },
 };
 
 export default function CafeEntryPage() {

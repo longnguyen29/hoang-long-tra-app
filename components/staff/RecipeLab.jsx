@@ -35,6 +35,7 @@ import {
 import LoadFailure from "./LoadFailure";
 import ScreenBar from "./ScreenBar";
 import styles from "./RecipeLab.module.css";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const money = (value) => value === null || value === undefined || value === ""
   ? "—"
@@ -78,11 +79,10 @@ export default function RecipeLab({ supabase, email }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice, noticeHold] = useTimedNotice(2200);
 
   const flash = (message) => {
     setNotice(message);
-    window.setTimeout(() => setNotice(""), 2200);
   };
 
   const [dataFailure,setDataFailure] = useState(false);
@@ -301,7 +301,7 @@ export default function RecipeLab({ supabase, email }) {
       </section>
 
       {error && <p className={styles.toast} data-error><span>{error}</span><button onClick={() => setError("")}>×</button></p>}
-      {notice && <p className={styles.toast}><Check/>{notice}</p>}
+      {notice && <p className={styles.toast} {...noticeHold}><Check/>{notice}</p>}
 
       <div className={styles.workbench}>
         <aside className={styles.index}>

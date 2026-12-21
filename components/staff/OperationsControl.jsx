@@ -39,6 +39,7 @@ import FormattedNumberInput from "@/components/FormattedNumberInput";
 import MaterialPlanningPanel from "./MaterialPlanningPanel";
 import BatchQualityReviews from "./BatchQualityReviews";
 import LeafIntake from "./LeafIntake";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const money = (value) => `${Number(value || 0).toLocaleString("vi-VN")}đ`;
 const shortDate = (value) =>
@@ -104,7 +105,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
     [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [notice, setNotice, noticeHold] = useTimedNotice(2200),
     [invoice, setInvoice] = useState(null),
     [payment, setPayment] = useState(null),
     [batch, setBatch] = useState(null),
@@ -185,7 +186,6 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
   }, [load]);
   const flash = (message) => {
     setNotice(message);
-    setTimeout(() => setNotice(""), 2200);
   };
   const kpis = snapshot?.kpis || {},
     actions = snapshot?.today_actions || {},
@@ -409,7 +409,7 @@ export default function OperationsControl({ supabase, email, role, onLogout }) {
         </p>
       )}
       {notice && (
-        <p className={styles.toast}>
+        <p className={styles.toast} {...noticeHold}>
           <Check />
           {notice}
         </p>

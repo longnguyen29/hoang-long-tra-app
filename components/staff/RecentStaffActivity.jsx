@@ -10,7 +10,7 @@ const formatDate = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
 });
 
-export default function RecentStaffActivity({ records, loading, incomplete }) {
+export default function RecentStaffActivity({ records, loading, incomplete, onRetry }) {
   const [expanded, setExpanded] = useState(false);
   const rows = recentStaffActivity(records);
   return <section className={styles.recentActivity} aria-labelledby="desk-recent-title">
@@ -27,7 +27,7 @@ export default function RecentStaffActivity({ records, loading, incomplete }) {
           <ArrowUpRight size={17} aria-hidden="true"/>
         </Link>
       </li>)}
-    </ul> : <p role="status">{loading ? "Đang tải hoạt động…" : incomplete ? "Chưa tải được hoạt động." : "Chưa có hoạt động nào để hiển thị."}</p>}
-    {incomplete && rows.length > 0 && <p role="status">Một số hoạt động chưa tải được.</p>}
+    </ul> : <p role="status">{loading ? "Đang tải hoạt động…" : incomplete ? <>Chưa tải được hoạt động.{onRetry && <> <button type="button" onClick={onRetry}>Thử lại</button></>}</> : "Chưa có hoạt động nào để hiển thị."}</p>}
+    {incomplete && rows.length > 0 && <p role="status">Một số hoạt động chưa tải được.{onRetry && !loading && <> <button type="button" onClick={onRetry}>Thử lại</button></>}</p>}
   </section>;
 }

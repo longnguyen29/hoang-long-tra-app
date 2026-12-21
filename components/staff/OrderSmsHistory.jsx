@@ -9,13 +9,13 @@ const money = (value) => new Intl.NumberFormat('vi-VN', {
   style: 'currency', currency: 'VND', maximumFractionDigits: 0,
 }).format(Number(value) || 0);
 
-export default function OrderSmsHistory({ history, unavailable, loading }) {
+export default function OrderSmsHistory({ history, unavailable, loading, onRetry }) {
   return <section className={styles.smsHistory} aria-label="Lịch sử SMS">
     <div className={styles.detailSectionTitle}>
       <span><b>Lịch sử SMS</b><small>SMS vận đơn, thanh toán và hỏi phản hồi mẫu của đơn này. Không gồm tin gửi trực tiếp ngoài ứng dụng.</small></span>
     </div>
     {loading ? <p className={styles.eventEmpty}>Đang tải lịch sử SMS…</p>
-      : unavailable ? <p className={styles.eventEmpty} role="alert">Chưa tải được lịch sử SMS. Hãy đóng và mở lại đơn để thử lại.</p>
+      : unavailable ? <p className={styles.eventEmpty} role="alert">Chưa tải được lịch sử SMS.{onRetry ? <> <button type="button" onClick={onRetry}>Thử lại</button></> : " Hãy đóng và mở lại đơn để thử lại."}</p>
       : history.length ? <ol className={styles.smsHistoryList}>{history.map((item) => {
         const status = smsStatus(item);
         return (

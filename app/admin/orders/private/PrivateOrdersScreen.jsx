@@ -31,16 +31,20 @@ export default function PrivateOrderAdmin() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const stored = pages.find(page => page.id === draft.id);
 
   useEffect(() => {
+    setLoading(true);
     request().then(({ pages: rows, customers: profiles, catalog: options }) => {
+      setLoadFailed(false); setError("");
       setPages(rows); setCustomers(profiles); setCatalog(options);
       const pageId = new URLSearchParams(window.location.search).get("page");
       setDraft(rows.find(page => page.id === pageId) || blank);
-    }).catch(() => setError("Chưa tải được danh sách trang mua riêng."))
+    }).catch(() => { setLoadFailed(true); setError("Chưa tải được danh sách trang mua riêng."); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
 
   function copyProfile(id) {
     const profile = customers.find(customer => customer.id === id);
@@ -144,7 +148,7 @@ export default function PrivateOrderAdmin() {
       </fieldset>
     </form>
     {message && <p role="status">{message}</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{error}{loadFailed && <> <button type="button" onClick={() => setAttempt(value => value + 1)} disabled={loading}>{loading ? "Đang tải…" : "Thử lại"}</button></>}</p>}
     {sharePath && <section className={styles.share}>
       <Link href={sharePath} prefetch={false}>Mở trang của khách</Link>
       <button type="button" onClick={async () => {

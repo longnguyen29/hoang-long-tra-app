@@ -30,6 +30,7 @@ import EventEnquiryInbox from "./EventEnquiryInbox";
 import PartnerReferralLink from "./PartnerReferralLink";
 import { SUPPORTED_SELLING_UNITS, sellingUnitLabel } from "@/lib/selling-units";
 import { editQuoteLine, buildTradeQuoteLines, buildTradePriceRules, priceMinimumLabel, quoteQuantityLabel, quotedLine, selectTradeProduct, tradeMassUnit, tradeProductOptions } from "@/lib/trade-line-units";
+import { useTimedNotice } from "@/lib/use-timed-notice";
 
 const newOpportunity = () => ({ business_name: "", contact: "", product_interest: "", stage: "lead", owner: "", monthly_potential_kg: "", next_action: "Liên hệ và xác nhận nhu cầu", next_action_at: dateInput(1), notes: "" });
 const blankQuoteLine = () => ({ id: crypto.randomUUID(), productKey: "", qty: 1, unit: "", price: "" });
@@ -153,7 +154,7 @@ export default function TradePipeline({ supabase, email, role }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice, noticeHold] = useTimedNotice(2200);
   const [b2bOverviewRevision, setB2bOverviewRevision] = useState(0);
   const canManageB2B = (role === "admin" || role === "manager") && (allowedModules === null || allowedModules.includes("documents"));
 
@@ -286,7 +287,7 @@ export default function TradePipeline({ supabase, email, role }) {
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "center" });
   }, [selected?.id, profilePage, quoteAnchor]);
-  const flash = (message) => { setNotice(message); setTimeout(() => setNotice(""), 2200); };
+  const flash = (message) => setNotice(message);
   const today = dateInput();
   const searchable = useMemo(() => opportunities.filter(item => searchCustomer(item, query, orders, directoryLinks)), [opportunities, query, orders, directoryLinks]);
   const isHidden = (kind, id) => directoryHidden.some(entry => entry.kind === kind && entry.entry_id === id);
@@ -583,7 +584,7 @@ export default function TradePipeline({ supabase, email, role }) {
   return <main className={styles.page}>
     <ScreenBar area="Bán hàng" title="Khách hàng" onRefresh={load} loading={loading}/>
     <section className={styles.hero}><div><h1>Khách hàng</h1><span>Quản lý liên hệ, đơn hàng và việc cần làm tiếp theo.</span></div><button onClick={() => setEditing(newOpportunity())}><Plus/>Thêm khách hàng</button></section>
-    {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice}><Check/>{notice}</p>}
+    {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice} {...noticeHold}><Check/>{notice}</p>}
     <details className={styles.summaryDisclosure}><summary>Tổng quan công việc <span>· {overdue.length} việc quá hạn</span></summary><section className={styles.summary}>
       <article data-urgent={overdue.length > 0}><CalendarClock/><span>Quá hạn</span><b>{overdue.length}</b><small>{dueToday.length} việc đến hạn hôm nay</small></article>
       <article><Target/><span>Tiềm năng tháng</span><b>{formatMassKg(totalPotential)}</b><small>{opportunities.filter((item) => item.stage !== "lost").length} mối quan hệ đang mở</small></article>

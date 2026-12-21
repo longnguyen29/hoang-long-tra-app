@@ -551,7 +551,7 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
  const [editingPrices,setEditingPrices]=useState(false),[priceDrafts,setPriceDrafts]=useState(()=>(order.lines||[]).map(line=>line.price??""));
  const [removingLineIndex,setRemovingLineIndex]=useState(null),[lineRemovalReason,setLineRemovalReason]=useState(""),[lineRemovalNotice,setLineRemovalNotice]=useState("");
  const [unitLineIndex,setUnitLineIndex]=useState(null),[unitDraft,setUnitDraft]=useState(""),[unitReason,setUnitReason]=useState("");
- const [quantityLineIndex,setQuantityLineIndex]=useState(null),[quantityDraft,setQuantityDraft]=useState(""),[quantityReason,setQuantityReason]=useState("");
+ const [quantityLineIndex,setQuantityLineIndex]=useState(null),[quantityDraft,setQuantityDraft]=useState(""),[quantityReason,setQuantityReason]=useState(""),[quantityTouched,setQuantityTouched]=useState(false);
  const [inventoryReviewNote,setInventoryReviewNote]=useState("");
  useEffect(()=>setInventoryReviewNote(""),[order.id]);
  const lastInventoryResolution=events.reduce((latest,event)=>
@@ -637,6 +637,7 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
   const line=order.lines[index];
   quantityTriggerRef.current=trigger;
   setQuantityLineIndex(index);
+  setQuantityTouched(false);
   setQuantityDraft(String(lineQuantity(line)??"").replace(".",","));
   setQuantityReason("");setLineRemovalNotice("");
  };
@@ -720,7 +721,7 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
     {quantityLineIndex===index&&<form id={`order-quantity-correction-${index}`} className={`${styles.lineRemoval} ${styles.unitCorrection}`} onSubmit={saveQuantityCorrection}>
      <h3>Sửa số lượng {lineName(line)}</h3>
      <p>Đang ghi <b>{lineQuantityLabel(line)}</b>. Đơn giá {money(line.price)} / {sellingUnitLabel(line.unit)}. Tổng đơn được tính lại theo giá đã ghi.</p>
-     <label>Số lượng mới ({sellingUnitLabel(line.unit)})<input className={styles.quantityCorrectionInput} autoFocus required maxLength={20} type="text" inputMode={quantityAllowsDecimal?"decimal":"numeric"} autoComplete="off" disabled={saving} value={quantityDraft} onChange={event=>setQuantityDraft(event.target.value)} aria-invalid={quantityDraft!==""&&!validQuantity} aria-describedby={`order-quantity-help-${index}`}/></label>
+     <label>Số lượng mới ({sellingUnitLabel(line.unit)})<input className={styles.quantityCorrectionInput} autoFocus required maxLength={20} type="text" inputMode={quantityAllowsDecimal?"decimal":"numeric"} autoComplete="off" disabled={saving} value={quantityDraft} onChange={event=>setQuantityDraft(event.target.value)} onBlur={()=>setQuantityTouched(true)} aria-invalid={quantityTouched&&quantityDraft!==""&&!validQuantity} aria-describedby={`order-quantity-help-${index}`}/></label>
      <small id={`order-quantity-help-${index}`}>{quantityAllowsDecimal?"Nhập số lớn hơn 0, tối đa 3 chữ số thập phân. Ví dụ: 1,5.":"Nhập số nguyên lớn hơn 0."} Nếu cần bỏ sản phẩm, chọn Thêm → Xoá dòng.</small>
      {changedQuantity&&line.price!==null&&line.price!==undefined&&<div className={styles.lineRemovalPreview}><span><small>Tiền hàng dòng này</small><b>{money(nextQuantity*Number(line.price))}</b></span></div>}
      <label>Lý do sửa số lượng (bắt buộc)<textarea required minLength={5} maxLength={1000} disabled={saving} value={quantityReason} onChange={event=>setQuantityReason(event.target.value)} placeholder="Ví dụ: khách xác nhận lấy 5 kg"/></label>
@@ -771,7 +772,7 @@ export function OrderDetail({onVoidReceivable,onDelete,onReorder,actionError="",
   </section>
   {showProcedures && <ProcedureOrderLink order={order} role={role}/>}
   <details className={styles.orderFold}><summary>SMS vận đơn · {smsQuickStatus}</summary>
-  <TrackingSmsPreview order={order} trackingSms={trackingSms} role={role} onSmsAction={onSmsAction} disabled={saving||loadingEvents}/><OrderSmsHistory history={smsHistory.items} unavailable={smsHistory.unavailable} loading={loadingEvents}/>
+  <TrackingSmsPreview order={order} trackingSms={trackingSms} role={role} onSmsAction={onSmsAction} disabled={saving||loadingEvents}/><OrderSmsHistory history={smsHistory.items} unavailable={smsHistory.unavailable} loading={loadingEvents} onRetry={()=>loadEvents(order.id)}/>
   </details>
   <details className={styles.orderFold}><summary>Soạn SMS thủ công</summary>
   <section id="order-sms-composer" className={styles.messageSection}><div className={styles.detailSectionTitle}><MessageCircle/><span><b>Tin nhắn thủ công trên điện thoại</b><small>Cách dự phòng: mở ứng dụng Tin nhắn trên máy đang dùng, rồi tự bấm gửi. Tin gửi theo cách này không được cổng Android theo dõi.</small></span></div>

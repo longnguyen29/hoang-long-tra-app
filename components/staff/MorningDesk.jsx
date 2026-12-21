@@ -712,7 +712,8 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
               <Link href={resume.href} onClick={(event) => openApp(event, resume)}>Tiếp tục<ArrowRight /></Link>
             </section>
             <RecentStaffActivity records={{ ...activity, ...activityExtras }}
-              loading={loading || activityExtras.loading} incomplete={dataIncomplete || activityExtras.incomplete} />
+              loading={loading || activityExtras.loading} incomplete={dataIncomplete || activityExtras.incomplete}
+              onRetry={() => { load(); loadActivityExtras(); }} />
           </aside>
         </div>
 
