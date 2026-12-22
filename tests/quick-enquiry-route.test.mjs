@@ -45,10 +45,10 @@ test('gift box quotes carry each selected design into the CRM', async () => {
   }});
   const input = {...raw, page: '/shop/hop-qua'};
   const boxes = [
-    ['dong-hong', 'Đồng Hồng (Hũ trà ánh hồng)'],
-    ['van-go', 'Vân Gỗ (Ẩm kế viền vàng)'],
-    ['van-may', 'Vân Mây (Mây vàng trên nền đỏ)'],
-    ['huyen-kim', 'Huyền Kim (Nắp đen viền vàng)'],
+    ['dong-hong', 'Đồng Hồng (Hộp vàng lớn)'],
+    ['van-go', 'Vân Gỗ (Hộp gỗ có ẩm kế)'],
+    ['van-may', 'Vân Mây (Hộp gỗ ngăn kéo)'],
+    ['huyen-kim', 'Huyền Kim (Nắp xanh lục đậm)'],
   ];
   for (const [giftBox, description] of boxes) {
     assert.equal((await send({...input, requestId: crypto.randomUUID(), giftBox})).status, 201);
@@ -75,8 +75,30 @@ test('configured gifts keep exact counts, trusted tea details and customer notes
   assert.equal(calls.length, 0);
   assert.equal((await send(input)).status, 201);
   assert.equal(calls[0].p_intent, 'quote');
-  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*Lục Trà Shan 200g · Bạch Mẫu Đơn 50g.*Ghi chú của khách: Giao tại Hà Nội$/);
+  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*6\.000\.000 – 10\.000\.000\s₫.*Lục Trà Shan · Bạch Mẫu Đơn.*Ghi chú của khách: Giao tại Hà Nội$/);
   assert.doesNotMatch(calls[0].p_note, /12/);
   assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTea:'custom',giftQuantity:9999})).status, 201);
   assert.match(calls[1].p_note, /9999 hộp.*Tư vấn chọn trà/);
+});
+
+test('gift estimates cover tea and packaging once per box, including custom tea', async () => {
+  const calls = [];
+  setClient({rpc: async (_, args) => {
+    calls.push(args);
+    return {data: {request_id: args.p_request_id, is_new: true}, error: null};
+  }});
+  for (const [giftBox, pack, total] of [
+    ['dong-hong', 'Khoảng 200–300 g trà', '6.000.000'],
+    ['van-go', 'tùy loại trà', '6.000.000 – 10.000.000'],
+    ['van-may', '12 gói × 10 g · 120 g trà', '2.000.000'],
+    ['huyen-kim', '12 gói × 10 g · 120 g trà', '1.000.000 – 1.720.000'],
+  ]) {
+    const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
+      giftBox, giftQuantity: 2, giftTea: 'custom', giftTotal: '100.000'};
+    assert.equal((await send(input)).status, 201);
+    const note = calls.at(-1).p_note;
+    assert.ok(note.includes(pack));
+    assert.ok(note.includes('Tổng dự kiến (hộp và trà): ' + total));
+    assert.ok(!note.includes(input.giftTotal));
+  }
 });

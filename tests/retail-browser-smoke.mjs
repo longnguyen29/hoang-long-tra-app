@@ -133,6 +133,8 @@ try {
     const gift=page.getByRole("dialog",{name:"Báo giá hộp quà"});
     await gift.getByText("Vân Mây × 2").waitFor();
     await gift.getByText("Sen & Bạch",{exact:true}).waitFor();
+    await gift.getByText("12 gói × 10 g · 120 g trà").waitFor();
+    await gift.getByText(/Tổng dự kiến · 2\.000\.000/).waitFor();
     await gift.getByRole("checkbox").waitFor();
     await page.keyboard.press("Escape");
     await gift.waitFor({state:"hidden"});

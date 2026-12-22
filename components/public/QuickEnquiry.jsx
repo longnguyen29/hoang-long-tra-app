@@ -166,8 +166,9 @@ export default function QuickEnquiry({ giftBox, giftTea, giftQuantity, giftTotal
             <img src={`/gifts/${giftBox.id}.webp`} alt=""/>
             <div>
               <strong>{giftBox.name[lang]} × {giftQuantity}</strong>
+              <span>{vi ? "Mỗi hộp" : "Per box"} · {giftBox.pack[lang]}</span>
               <span>{giftTea.name[lang]}</span>
-              <span>{vi ? "Tạm tính tiền trà" : "Tea subtotal"} · {giftTotal}</span>
+              <span>{vi ? "Tổng dự kiến" : "Estimated total"} · {giftTotal}</span>
             </div>
           </div> : <div className={styles.progress} aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>}
 
