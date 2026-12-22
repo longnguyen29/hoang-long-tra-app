@@ -356,13 +356,13 @@
 .story h2 { margin: var(--space-sm) 0; font: 500 clamp(2rem, 3.1vw, 3.5rem)/1.12 var(--font-display); text-wrap: balance; }
 .story p { line-height: 1.65; margin: 0; max-width: 52ch; }
 @media (48rem < width <= 60rem) {
-  .story[data-box="van-may"] { grid-template-columns: 48% 1fr; }
-  .story[data-box="van-may"] > div { padding: var(--space-sm); }
+  .story:is([data-box="van-may"], [data-box="dong-hong"]) { grid-template-columns: 48% 1fr; }
+  .story:is([data-box="van-may"], [data-box="dong-hong"]) > div { padding: var(--space-sm); }
 }
 @media (max-width: 48rem) {
   .story { grid-template-columns: minmax(0, 1fr); margin-top: var(--space-md); }
   .story > img { height: auto; aspect-ratio: 1.8; }
   .story[data-box="huyen-kim"] > img { aspect-ratio: 3; }
-  .story[data-box="van-go"] > img { object-position: center 14%; }
+  .story:is([data-box="van-go"], [data-box="dong-hong"]) > img { aspect-ratio: 3 / 2; }
   .story > div { padding: var(--space-md) var(--space-sm); }
 }
