@@ -7,7 +7,7 @@ const mock = "http://127.0.0.1:3101";
 const product = {id:"qa-tea",line:"everyday",available:true,limited:false,name:{vi:"Trà kiểm thử",en:"Test tea"},notes:{vi:"Trà dùng trong kiểm thử"},pack_size:"500g, 1kg",price:200000,kind:"tea",flavors:[]};
 const otherProduct={...product,id:"qa-tea-other",name:{vi:"Trà thứ hai",en:"Second tea"},price:160000,pack_size:"1kg"};
 const gifts = [
-  ["van-may-premium","Vân Mây · Premium",1350000,"Lục Trà Dệt Gạo Sen"],
+  ["van-may-premium","Vân Mây · Premium",1350000,"Bạch Mẫu Đơn hoặc Bạch Trà Tiên"],
   ["van-may-standard","Vân Mây · Tiêu chuẩn",1000000,"Lục Trà Hoa Sen"],
   ["dong-hong-standard","Đồng Hồng · Tiêu chuẩn",1500000,"Lục Trà Sen và Lục Trà Lài"],
 ].map(([id,name,price,tea])=>({...product,id:"gift-box-"+id,name:{vi:"Hộp quà "+name},notes:{vi:tea},kind:"goods",line:"reserve",price,pack_size:"1 hộp"}));
@@ -136,7 +136,11 @@ try {
     await page.getByRole("status").filter({hasText:/3\.000\.000/}).waitFor();
     await page.getByRole("radio",{name:/Premium/}).check();
     await page.getByRole("status").filter({hasText:/5\.000\.000/}).waitFor();
-    await designs.getByRole("button",{name:"Vân Mây"}).click();
+    for (const name of ["Huyền Kim", "Vân Mây"]) {
+      await designs.getByRole("button",{name}).click();
+      await page.getByRole("radio",{name:/Premium.*Bạch Mẫu Đơn hoặc Bạch Trà Tiên/,checked:true}).waitFor();
+      await page.getByText("Hoàng Long sẽ xác nhận loại trà trong hộp khi chốt đơn.").waitFor();
+    }
     assert.equal(new URL(page.url()).searchParams.get("tier"),"premium");
     await page.getByRole("button",{name:"Tăng số hộp"}).click();
     assert.equal(new URL(page.url()).searchParams.get("box"),"van-may");
@@ -153,7 +157,7 @@ try {
     await page.reload();
     await page.getByRole("button",{name:"Xem giỏ hàng (6)"}).click();
     await cartDialog.getByText("Hộp quà Vân Mây · Premium",{exact:true}).waitFor();
-    await cartDialog.getByText(/Lục Trà Dệt Gạo Sen/).waitFor();
+    await cartDialog.getByText(/Bạch Mẫu Đơn hoặc Bạch Trà Tiên/).waitFor();
     await cartDialog.getByText(/Lục Trà Hoa Sen/).waitFor();
     await cartDialog.getByText(/Lục Trà Sen và Lục Trà Lài/).waitFor();
     await cartDialog.getByRole("button",{name:/Bớt Hộp quà Đồng Hồng/}).click();
