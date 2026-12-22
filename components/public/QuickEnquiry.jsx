@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, MessageCircle, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { QUICK_ENQUIRY_NEEDS, QUICK_ENQUIRY_ZALO, quickEnquiryNeed, quickEnquiryVisible } from "@/lib/quick-enquiry";
-import { GIFT_NOTE_LIMIT, teaRate, validGiftQuantity } from "@/lib/gift-boxes";
+import { GIFT_NOTE_LIMIT, giftMoney, validGiftQuantity } from "@/lib/gift-boxes";
 import styles from "./QuickEnquiry.module.css";
 
 const COPY = {
@@ -46,8 +46,8 @@ const COPY = {
 };
 const FOREIGN = /^\/(en|ja|zh|ru)(\/|$)/;
 
-export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstimate, buttonClass }) {
-  const giftBox = giftSet?.box;
+export default function QuickEnquiry({ giftBox, giftTier, giftQuantity, buttonClass }) {
+  const edition = giftBox?.[giftTier?.id];
   const pathname = usePathname() || "/";
   const { locale } = useLocale();
   const lang = FOREIGN.test(pathname) || locale === "en" ? "en" : "vi";
@@ -76,7 +76,7 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
       setConsent(false);
       setError("");
     }
-  }, [giftSet, giftTea, giftQuantity]);
+  }, [giftBox, giftTier, giftQuantity]);
 
   useEffect(() => {
     if (giftBox && open) {
@@ -124,7 +124,7 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
         signal: giftBox && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(20000) : undefined,
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ requestId: requestId.current, need: needId,
-          ...(giftBox ? { giftBox: giftBox.id, giftSet: giftSet.id, giftTea: giftTea.id, giftQuantity, giftNote: note } : { scale }),
+          ...(giftBox ? { giftBox: giftBox.id, giftTier: giftTier.id, giftQuantity, giftNote: note } : { scale }),
           name: form.name, phone: form.phone,
           website: form.website, consent: true, page: pathname }),
       });
@@ -143,7 +143,7 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
     <>
       {giftBox ? (
         <button ref={launcher} type="button" className={buttonClass} disabled={!validGiftQuantity(giftQuantity)} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
-          {lang === "vi" ? "Hỏi giá hộp quà" : "Request a quote"} <ArrowRight size={18} aria-hidden="true"/>
+          {lang === "vi" ? "Đặt hộp quà" : "Order gift boxes"} <ArrowRight size={18} aria-hidden="true"/>
         </button>
       ) : !open && (
         <button ref={launcher} type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-haspopup="dialog">
@@ -158,7 +158,7 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
               <button type="button" className={styles.icon} onClick={() => setStep(step - 1)} aria-label={t.back}><ArrowLeft aria-hidden="true" /></button>
             ) : <span className={styles.iconSpacer} />}
             <div>
-              <strong id="quick-enquiry-title">{giftBox ? (vi ? "Báo giá hộp quà" : "Gift box quote") : t.title}</strong>
+              <strong id="quick-enquiry-title">{giftBox ? (vi ? "Yêu cầu đặt quà" : "Gift order request") : t.title}</strong>
               {!giftBox && <small>{saved ? t.doneTitle : t.step(step)}</small>}
             </div>
             <button type="button" className={styles.icon} disabled={Boolean(giftBox && sending)} onClick={close} aria-label={t.close}><X aria-hidden="true" /></button>
@@ -167,11 +167,10 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
             <img src={`/gifts/${giftBox.id}.webp`} alt=""/>
             <div>
               <strong>{giftBox.name[lang]} × {giftQuantity}</strong>
-              <span>{vi ? "Mỗi hộp" : "Per box"} · {giftSet.pack[lang]}</span>
-              <span>{giftTea.name[lang]} · {teaRate(giftTea, lang)}</span>
-              <span>{vi ? "Vỏ" : "Box"} · {giftEstimate.shell}</span>
-              <span>{vi ? "Trà mỗi hộp" : "Tea per box"} · {giftEstimate.teaCost}</span>
-              <span>{vi ? "Tổng dự kiến" : "Estimated total"} · {giftEstimate.total}</span>
+              <span>{giftTier[lang]} · {giftMoney(edition.price)}{vi ? "/hộp" : "/box"}</span>
+              <span>{edition.tea[lang]}</span>
+              <span>{giftBox.pack[lang]}</span>
+              <span>{vi ? "Tổng dự kiến" : "Estimated total"} · {giftMoney(edition.price * giftQuantity)}</span>
             </div>
           </div> : <div className={styles.progress} aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>}
 
@@ -201,7 +200,7 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
             </fieldset>
           ) : (
             <form className={styles.body} onSubmit={submit} noValidate>
-              {giftBox ? <p className={styles.muted}>{vi ? "Nhà sẽ gửi báo giá gồm trà, hộp và phí giao qua Zalo. Bạn chưa cần thanh toán." : "We’ll send a quote for tea, packaging and delivery on Zalo. No payment is due now."}</p>
+              {giftBox ? <p className={styles.muted}>{vi ? "Hoàng Long sẽ liên hệ qua Zalo để xác nhận đơn và phí giao. Bạn chưa cần thanh toán." : "We’ll confirm your order and delivery fee on Zalo. No payment is due now."}</p>
                 : <p className={styles.question}>{t.q3}</p>}
               <label className={styles.field}><span>{t.name}</span>
                 <input name="name" autoComplete="name" maxLength={80} required value={form.name} disabled={sending}
@@ -216,7 +215,7 @@ export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstim
               {giftBox && <label className={styles.field}>
                 <span>{vi ? "Ghi chú (tuỳ chọn)" : "Note (optional)"}</span>
                 <textarea rows={2} value={note} maxLength={GIFT_NOTE_LIMIT} disabled={sending}
-                  placeholder={vi ? "Ngân sách, nơi và ngày cần nhận quà…" : "Budget, delivery area and preferred date…"}
+                  placeholder={vi ? "Nơi và ngày cần nhận quà…" : "Delivery area and preferred date…"}
                   onChange={event => { setNote(event.target.value); changed(); }}/>
               </label>}
               <input className={styles.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website}
