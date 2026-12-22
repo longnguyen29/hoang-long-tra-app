@@ -75,7 +75,7 @@ test('configured gifts keep exact counts, trusted tea details and customer notes
   assert.equal(calls.length, 0);
   assert.equal((await send(input)).status, 201);
   assert.equal(calls[0].p_intent, 'quote');
-  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*Tiêu chuẩn.*Phổ Nhĩ sống.*6\.000\.000\s₫.*Ghi chú của khách: Giao tại Hà Nội$/);
+  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*Tiêu chuẩn.*Phổ Nhĩ Sống.*6\.000\.000\s₫.*Ghi chú của khách: Giao tại Hà Nội$/);
   assert.doesNotMatch(calls[0].p_note, /12/);
   assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTier:'premium',giftQuantity:9999})).status, 201);
   assert.match(calls[1].p_note, /9999 hộp.*Premium.*49\.995\.000\.000/);
@@ -88,14 +88,14 @@ test('fixed gift editions use server prices and contents for all eight options',
     return {data: {request_id: args.p_request_id, is_new: true}, error: null};
   }});
   for (const [giftBox, giftTier, tea, total] of [
-    ['huyen-kim', 'standard', 'Trà sen', '1.000.000'],
-    ['huyen-kim', 'premium', 'Trà sen gạo', '1.700.000'],
-    ['van-may', 'standard', 'Trà sen', '2.000.000'],
-    ['van-may', 'premium', 'Trà sen gạo', '2.700.000'],
-    ['dong-hong', 'standard', 'Trà sen và trà lài', '3.000.000'],
+    ['huyen-kim', 'standard', 'Lục Trà Hoa Sen', '1.000.000'],
+    ['huyen-kim', 'premium', 'Lục Trà Dệt Gạo Sen', '1.700.000'],
+    ['van-may', 'standard', 'Lục Trà Hoa Sen', '2.000.000'],
+    ['van-may', 'premium', 'Lục Trà Dệt Gạo Sen', '2.700.000'],
+    ['dong-hong', 'standard', 'Lục Trà Sen và Lục Trà Lài', '3.000.000'],
     ['dong-hong', 'premium', 'Trà Móng Rồng và Bạch Trà Tiên', '5.000.000'],
-    ['van-go', 'standard', 'Phổ Nhĩ sống, trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
-    ['van-go', 'premium', 'Trà sen dệt hương gạo thủ công', '10.000.000'],
+    ['van-go', 'standard', 'Phổ Nhĩ Sống, Trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
+    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen Thủ Công', '10.000.000'],
   ]) {
     const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
       giftBox, giftTier, giftQuantity: 2, giftTotal: '100.000', price: 1};

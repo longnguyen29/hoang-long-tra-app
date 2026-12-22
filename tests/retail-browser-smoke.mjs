@@ -6,6 +6,11 @@ const base = "http://127.0.0.1:3100";
 const mock = "http://127.0.0.1:3101";
 const product = {id:"qa-tea",line:"everyday",available:true,limited:false,name:{vi:"Trà kiểm thử",en:"Test tea"},notes:{vi:"Trà dùng trong kiểm thử"},pack_size:"500g, 1kg",price:200000,kind:"tea",flavors:[]};
 const otherProduct={...product,id:"qa-tea-other",name:{vi:"Trà thứ hai",en:"Second tea"},price:160000,pack_size:"1kg"};
+const gifts = [
+  ["van-may-premium","Vân Mây · Premium",1350000,"Lục Trà Dệt Gạo Sen"],
+  ["van-may-standard","Vân Mây · Tiêu chuẩn",1000000,"Lục Trà Hoa Sen"],
+  ["dong-hong-standard","Đồng Hồng · Tiêu chuẩn",1500000,"Lục Trà Sen và Lục Trà Lài"],
+].map(([id,name,price,tea])=>({...product,id:"gift-box-"+id,name:{vi:"Hộp quà "+name},notes:{vi:tea},kind:"goods",line:"reserve",price,pack_size:"1 hộp"}));
 const variants = [{product_id:"qa-tea",weight:"500g",price:120000,stock_soc_son:10},{product_id:"qa-tea",weight:"1kg",price:200000,stock_soc_son:10},{product_id:"qa-tea-other",weight:"1kg",price:160000,stock_soc_son:10}];
 const browser = await chromium.launch({headless:true});
 await mkdir("qa-screenshots",{recursive:true});
@@ -17,14 +22,14 @@ try {
     await ctx.route("**/*", async route => {
       const u=new URL(route.request().url());
       if (u.origin===mock) {
-        const data=u.pathname.endsWith("/catalog_products")?[product,otherProduct]:u.pathname.endsWith("/catalog_variants")?variants:[];
+        const data=u.pathname.endsWith("/catalog_products")?[product,otherProduct,...gifts]:u.pathname.endsWith("/catalog_variants")?variants:[];
         return route.fulfill({json:data,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"GET,POST,OPTIONS"}});
       }
       // Block every external service and every local mutation except explicit mocks.
       if (u.origin!==base) return route.abort();
       if (u.pathname==="/api/retail-order") {
         orders++; payload=route.request().postDataJSON();
-        return route.fulfill({json:{orderId:"qa-order-001",total:480000}});
+        return route.fulfill({json:{orderId:"qa-order-001",total:payload.expectedTotal}});
       }
       if (u.pathname==="/api/notify-order") {notifications++;return route.fulfill({json:{ok:true}});}
       if (!["GET","HEAD"].includes(route.request().method())) return route.abort();
@@ -137,19 +142,39 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("box"),"van-may");
     await page.reload();
     await page.getByRole("heading",{name:"Vân Mây"}).waitFor();
-    await page.getByRole("button",{name:"Đặt hộp quà"}).click();
-    const gift=page.getByRole("dialog",{name:"Yêu cầu đặt quà"});
-    await gift.getByText("Vân Mây × 2").waitFor();
-    await gift.getByText(/Premium · 1\.350\.000/).waitFor();
-    await gift.getByText("Trà sen gạo").waitFor();
-    await gift.getByText("12 gói × 10 g · 120 g trà").waitFor();
-    await gift.getByText(/Tổng dự kiến · 2\.700\.000/).waitFor();
-    await gift.getByRole("checkbox").waitFor();
-    await page.keyboard.press("Escape");
-    await gift.waitFor({state:"hidden"});
-    assert.equal(orders,1);
+    const addGift=page.getByRole("button",{name:"Thêm vào giỏ hàng",exact:true});
+    await addGift.click();
+    await page.getByRole("radio",{name:/Tiêu chuẩn/}).check();
+    await addGift.click();
+    await designs.getByRole("button",{name:"Đồng Hồng"}).click();
+    await addGift.click();
+    await addGift.click();
+    await page.getByRole("button",{name:"Xem giỏ hàng (6)"}).waitFor();
+    await page.reload();
+    await page.getByRole("button",{name:"Xem giỏ hàng (6)"}).click();
+    await cartDialog.getByText("Hộp quà Vân Mây · Premium",{exact:true}).waitFor();
+    await cartDialog.getByText(/Lục Trà Dệt Gạo Sen/).waitFor();
+    await cartDialog.getByText(/Lục Trà Hoa Sen/).waitFor();
+    await cartDialog.getByText(/Lục Trà Sen và Lục Trà Lài/).waitFor();
+    await cartDialog.getByRole("button",{name:/Bớt Hộp quà Đồng Hồng/}).click();
+    await cartDialog.getByRole("button",{name:"Mua hàng (5)"}).click();
+    await productCheckout.getByText(/5\.320\.000/).first().waitFor();
+    await productCheckout.getByRole("button",{name:/Thêm địa chỉ nhận hàng/}).click();
+    const address=page.getByRole("dialog",{name:"Địa chỉ nhận hàng"});
+    await address.getByLabel("Họ tên người nhận").fill("QA Test");
+    await address.getByLabel("Số điện thoại hoặc email").fill("0912345678");
+    await address.getByRole("button",{name:"Nhập địa chỉ cũ hoặc tự nhập"}).click();
+    await address.getByLabel("Địa chỉ đầy đủ").fill("12 đường kiểm thử, Hà Nội");
+    await address.getByRole("button",{name:"Hoàn thành"}).click();
+    await productCheckout.getByRole("checkbox",{name:/Tôi đồng ý/}).check();
+    await productCheckout.getByRole("button",{name:"Đặt hàng",exact:true}).click();
+    await page.getByRole("heading",{name:"Hoàng Long đã nhận đơn"}).waitFor();
+    assert.equal(orders,2);
+    assert.deepEqual(payload.cart,{"qa-tea__500g":1,"gift-box-van-may-premium":2,"gift-box-van-may-standard":1,"gift-box-dong-hong-standard":1});
+    assert.equal(payload.expectedTotal,5320000);
+    assert.ok(payload.expectedLines.filter(line=>line.key.startsWith("gift-box-")).every(line=>line.unit==="hộp"));
     assert.deepEqual(errors,[]);
     await ctx.close();
-    console.log("PASS "+width+"px: pack, direct checkout, invalid contact, address fallback, one mocked receipt");
+    console.log("PASS "+width+"px: retail checkout and multi-edition gift cart with mocked orders");
   }
 } finally { await browser.close(); }

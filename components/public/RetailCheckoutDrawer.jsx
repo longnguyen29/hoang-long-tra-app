@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X, MapPin, ChevronRight } from "lucide-react";
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
+import { isGiftProduct } from "@/lib/gift-boxes";
 import { retailOptions } from "@/lib/retail-catalog";
 import { retailVolumeBenefits } from "@/lib/retail-volume-policy";
 import { validRetailContact } from "@/lib/retail-checkout";
@@ -22,7 +23,7 @@ const emptyCustomer = { name: "", contact: "", address: "", tax: "", note: "", p
 function CartLine({ line, locale, changeQuantity, selected, toggle }) {
   const vi = locale === "vi";
   const name = line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en;
-  const pack = line.displayWeight || line.weight || (line.unit === "kg" ? "" : line.product.packSize) || sellingUnitLabel(line.unit, locale);
+  const pack = (isGiftProduct(line.product) && line.product.notes?.[locale]) || line.displayWeight || line.weight || (line.unit === "kg" ? "" : line.product.packSize) || sellingUnitLabel(line.unit, locale);
   const max = Math.min(RETAIL_CART_MAX, line.stock ?? RETAIL_CART_MAX);
   const [input, setInput] = useState(null);
   function commit() {
@@ -292,7 +293,10 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
               <h3 className={styles.sectionTitle}><ShoppingBag size={18} aria-hidden="true"/>Trà Hoàng Long</h3>
               <ul className={styles.checkoutProducts}>{lines.map(line => <li key={line.key}>
                 <div className={styles.cartImage}>{line.product.photoUrl ? <img src={line.product.photoUrl} alt="" /> : <ShoppingBag size={20} aria-hidden="true"/>}</div>
-                <div><b>{line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en}</b><small>{vi ? "Phân loại: " : "Variant: "}{line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale)}</small><span>{money(line.price)}</span></div><small>×{line.qty}</small>
+                <div><b>{line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en}</b>
+                  <small>{isGiftProduct(line.product) ? line.product.notes?.[locale] : <>{vi ? "Phân loại: " : "Variant: "}{line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale)}</>}</small>
+                  <span>{money(line.price)}</span>
+                </div><small>×{line.qty}</small>
               </li>)}</ul>
               <div className={styles.shippingRow}><Truck size={18} aria-hidden="true"/><div><b>{vi ? "Phương thức vận chuyển" : "Delivery method"}</b><small>{benefits.freeShippingEligible ? (vi ? "Miễn phí giao tiêu chuẩn trong nước" : "Free standard domestic delivery") : (vi ? "Xác nhận phí theo địa chỉ" : "Fee confirmed by address")}</small></div></div>
               <details className={styles.optionalFields}>
@@ -336,7 +340,7 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
             <div className={styles.cartShop}><label><input type="checkbox" checked={allSelected} onChange={() => setExcluded(allSelected ? cartLines.map(line => line.key) : [])} />{vi ? "Tất cả" : "All"}</label><b>Trà Hoàng Long</b></div>
             <ul className={styles.cartItems}>{cartLines.map(line => <CartLine key={line.key} line={line} locale={locale} changeQuantity={changeQuantity} selected={!excluded.includes(line.key)} toggle={() => toggleLine(line.key)} />)}</ul>
             <Summary benefits={benefits} vi={vi} />
-            <RetailVolumeOffer benefits={benefits} locale={locale} />
+            {lines.some(line => !isGiftProduct(line.product)) && <RetailVolumeOffer benefits={benefits} locale={locale} />}
             <p className={styles.deliveryNote}>{benefits.freeShippingEligible ? <Check size={16} aria-hidden="true" /> : <Truck size={16} aria-hidden="true" />}
               {vi ? "Hoàng Long xác nhận phí giao và tổng tiền trước khi bạn thanh toán." : "Hoàng Long confirms delivery costs and the final total before you pay."}</p>
           </>}
