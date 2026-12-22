@@ -150,6 +150,18 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("box"),"van-may");
     await page.reload();
     await page.getByRole("heading",{name:"Vân Mây"}).waitFor();
+    const openPhotos=page.getByRole("button",{name:"Xem thêm ảnh"});
+    await openPhotos.click();
+    const photos=page.getByRole("dialog",{name:"Ảnh hộp Vân Mây"});
+    await photos.locator('img[src="/gifts/van-may-detail.webp"]').evaluate(img=>img.decode());
+    await photos.getByRole("button",{name:"Ảnh trước"}).click();
+    await photos.locator('img[src="/gifts/van-may.webp"]').evaluate(img=>img.decode());
+    await page.keyboard.press("ArrowRight");
+    await photos.getByText("2 / 2").waitFor();
+    await page.keyboard.press("Escape");
+    await photos.waitFor({state:"hidden"});
+    assert.equal(await page.locator("#gift-quantity").inputValue(),"2");
+    assert.ok(await page.getByRole("radio",{name:/Premium/}).isChecked());
     const addGift=page.getByRole("button",{name:"Thêm vào giỏ hàng",exact:true});
     await addGift.click();
     await page.getByRole("radio",{name:/Tiêu chuẩn/}).check();

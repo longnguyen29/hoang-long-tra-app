@@ -9,6 +9,7 @@ import { EVENT_CONTACT } from "@/lib/event-contact";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { retailOptions } from "@/lib/retail-catalog";
 import { useRetailCart } from "./RetailCartProvider";
+import GiftPhotos from "./GiftPhotos";
 import styles from "./GiftBoxes.module.css";
 
 const validGiftQuantity = qty => Number.isInteger(qty) && qty > 0 && qty <= RETAIL_CART_MAX;
@@ -61,14 +62,7 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
   return <div className={styles.page}>
     <section className={styles.feature} data-box={box.id} aria-labelledby="gift-heading">
       <div className={styles.visual}>
-        <div className={styles.photo}>
-          <img key={box.id} src={`/gifts/${box.id}.webp`} alt={box.alt[lang]} fetchPriority="high"/>
-          <div aria-live="polite" aria-atomic="true">
-            <h1 id="gift-heading" className={styles.label}>{vi ? "Hộp quà trà" : "Tea gift boxes"}</h1>
-            <h2>{box.name[lang]}</h2>
-            <span>{box.detail[lang]}</span>
-          </div>
-        </div>
+        <GiftPhotos box={box} lang={lang} />
         <div className={styles.selector} role="group" aria-label={vi ? "Chọn mẫu hộp" : "Choose a box"}>
           {GIFT_BOXES.map(item => <button type="button" key={item.id} aria-pressed={box === item}
             onClick={() => { setBox(item); remember({ box: item.id }); }}>
