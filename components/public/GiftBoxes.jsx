@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Crown, Minus, Phone, Plus, ShoppingBag } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { GIFT_BOXES, GIFT_TIERS, giftMoney, giftProductId } from "@/lib/gift-boxes";
+import { GIFT_BOXES, GIFT_INCLUDES, GIFT_TIERS, giftMoney, giftProductId } from "@/lib/gift-boxes";
 import { EVENT_CONTACT } from "@/lib/event-contact";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { retailOptions } from "@/lib/retail-catalog";
@@ -81,7 +81,9 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
       <div className={styles.builder}>
         <fieldset className={styles.editions}>
           <legend>{vi ? "Chọn phiên bản" : "Choose an edition"}</legend>
-          <p>{box.name[lang]} · {box.pack[lang]}</p>
+          <p><span>{box.name[lang]} · {box.pack[lang]}</span>
+            <span className={styles.includes}><ShoppingBag size={16} aria-hidden="true"/>{GIFT_INCLUDES[lang]}</span>
+          </p>
           {GIFT_TIERS.map((item, index) => <label key={item.id} className={styles.option}>
             <input type="radio" name="gift-tier" value={item.id} checked={tier === item}
               onChange={() => { setTier(item); remember({ tier: item.id }); }}/>
@@ -104,7 +106,7 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
           </div>
         </div>
         {!valid && <small id="gift-quantity-error" role="alert">{vi ? "Nhập từ 1 đến 1.000 hộp." : "Enter 1 to 1,000 boxes."}</small>}
-        <p className={styles.terms}>{vi ? "Giá đã gồm hộp và trà. Bạn có thể thêm nhiều mẫu hộp vào cùng một đơn." : "Prices include the box and tea. You can mix designs and editions in one order."}</p>
+        <p className={styles.terms}>{vi ? "Giá trọn bộ. Bạn có thể thêm nhiều mẫu hộp vào cùng một đơn." : "You can mix designs and editions in one order."}</p>
         {catalogStatus === "error" ? <p role="alert">{vi ? "Chưa tải được danh mục." : "Couldn’t load the catalogue."} <button type="button" onClick={() => window.location.reload()}>{vi ? "Tải lại" : "Reload"}</button></p>
           : catalogStatus === "ready" && !selected?.orderable ? <p role="alert">{vi ? "Phiên bản này tạm hết hàng." : "This edition is currently unavailable."}</p>
           : remaining <= 0 ? <p role="status">{vi ? "Giỏ hàng đã đủ số hộp tối đa cho phiên bản này." : "Your cart has reached the limit for this edition."}</p>

@@ -130,6 +130,7 @@ try {
     await page.getByRole("group",{name:"Lọc theo nhóm trà"}).getByRole("link",{name:"Hộp quà trà"}).click();
     const designs=page.getByRole("group",{name:"Chọn mẫu hộp"});
     await designs.waitFor();
+    await page.getByText("Mỗi hộp quà gồm trà và 1 túi xách đi kèm.",{exact:true}).waitFor();
     assert.equal(await designs.getByRole("button").count(),4);
     assert.equal(await page.getByRole("radio").count(),2);
     await designs.getByRole("button",{name:"Vân Gỗ"}).click();
@@ -164,9 +165,12 @@ try {
     assert.equal(await cartDialog.getByText("15–20 gói × 10 g · 150–200 g trà",{exact:true}).count(),2);
     await cartDialog.getByText(/Lục Trà Hoa Sen/).waitFor();
     await cartDialog.getByText(/Lục Trà Sen và Lục Trà Lài/).waitFor();
+    assert.equal(await cartDialog.getByText("Kèm 2 túi xách",{exact:true}).count(),2);
     await cartDialog.getByRole("button",{name:/Bớt Hộp quà Đồng Hồng/}).click();
     await cartDialog.getByRole("button",{name:"Mua hàng (5)"}).click();
     await productCheckout.getByText(/5\.320\.000/).first().waitFor();
+    assert.equal(await productCheckout.getByText("Kèm 1 túi xách",{exact:true}).count(),2);
+    assert.equal(await productCheckout.getByText("Kèm 2 túi xách",{exact:true}).count(),1);
     await productCheckout.getByRole("button",{name:/Thêm địa chỉ nhận hàng/}).click();
     const address=page.getByRole("dialog",{name:"Địa chỉ nhận hàng"});
     await address.getByLabel("Họ tên người nhận").fill("QA Test");

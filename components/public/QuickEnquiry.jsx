@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, MessageCircle, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { QUICK_ENQUIRY_NEEDS, QUICK_ENQUIRY_ZALO, quickEnquiryNeed, quickEnquiryVisible } from "@/lib/quick-enquiry";
-import { GIFT_NOTE_LIMIT, giftMoney, validGiftQuantity } from "@/lib/gift-boxes";
+import { GIFT_NOTE_LIMIT, giftBags, giftMoney, validGiftQuantity } from "@/lib/gift-boxes";
 import styles from "./QuickEnquiry.module.css";
 
 const COPY = {
@@ -170,6 +170,7 @@ export default function QuickEnquiry({ giftBox, giftTier, giftQuantity, buttonCl
               <span>{giftTier[lang]} · {giftMoney(edition.price)}{vi ? "/hộp" : "/box"}</span>
               <span>{edition.tea[lang]}</span>
               <span>{giftBox.pack[lang]}</span>
+              <span>{giftBags(giftQuantity, lang)}</span>
               <span>{vi ? "Tổng dự kiến" : "Estimated total"} · {giftMoney(edition.price * giftQuantity)}</span>
             </div>
           </div> : <div className={styles.progress} aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>}

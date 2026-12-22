@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { GIFT_BOXES, giftMoney } from "@/lib/gift-boxes";
+import { GIFT_BOXES, GIFT_INCLUDES, giftMoney } from "@/lib/gift-boxes";
 import styles from "./GiftBoxes.module.css";
 
 export default function GiftBoxRange({ lang = "vi" }) {
@@ -11,7 +11,7 @@ export default function GiftBoxRange({ lang = "vi" }) {
         <span className={styles.label}>{vi ? "Quà tặng Hoàng Long" : "Gifts from Hoàng Long"}</span>
         <h2 id="gift-title">{vi ? "Hộp quà trà" : "Tea gift boxes"}</h2>
       </div>
-      <p>{vi ? "Mỗi mẫu hộp có hai phiên bản Tiêu chuẩn và Premium. Giá trọn bộ đã gồm hộp và trà." : "Each box comes in Standard and Premium editions. Prices include both the box and tea."}</p>
+      <p>{vi ? "Mỗi mẫu hộp có hai phiên bản Tiêu chuẩn và Premium." : "Each box comes in Standard and Premium editions."} {GIFT_INCLUDES[lang]}</p>
     </header>
     <div className={styles.gallery}>
       {GIFT_BOXES.map(box => <Link data-box={box.id} key={box.id} href={`/shop/hop-qua?box=${box.id}&lang=${lang}`}>
