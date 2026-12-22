@@ -178,7 +178,15 @@
   .menuLabel {
     display: none;
   }
+}
 
+@media (max-width: 27rem) {
+  .header[data-shopping] .menuLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 23.99rem) {
   .header[data-shopping] .brandShort {
     display: none;
   }
