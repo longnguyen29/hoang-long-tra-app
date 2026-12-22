@@ -78,7 +78,7 @@ test('configured gifts keep exact counts, trusted tea details and customer notes
   assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*Tiêu chuẩn.*Phổ Nhĩ Sống.*6\.000\.000\s₫.*Ghi chú của khách: Giao tại Hà Nội$/);
   assert.doesNotMatch(calls[0].p_note, /12/);
   assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTier:'premium',giftQuantity:9999})).status, 201);
-  assert.match(calls[1].p_note, /9999 hộp.*Premium.*49\.995\.000\.000/);
+  assert.match(calls[1].p_note, /9999 hộp.*Premium.*99\.990\.000\.000/);
 });
 
 test('fixed gift editions use server prices and contents for all eight options', async () => {
@@ -95,7 +95,7 @@ test('fixed gift editions use server prices and contents for all eight options',
     ['dong-hong', 'standard', 'Lục Trà Sen và Lục Trà Lài', '3.000.000'],
     ['dong-hong', 'premium', 'Trà Móng Rồng và Bạch Trà Tiên', '5.000.000'],
     ['van-go', 'standard', 'Phổ Nhĩ Sống, Trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
-    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần', '10.000.000'],
+    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần', '20.000.000'],
   ]) {
     const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
       giftBox, giftTier, giftQuantity: 2, giftTotal: '100.000', price: 1};
