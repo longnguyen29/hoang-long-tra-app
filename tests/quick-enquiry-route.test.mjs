@@ -95,13 +95,14 @@ test('fixed gift editions use server prices and contents for all eight options',
     ['dong-hong', 'standard', 'Lục Trà Sen và Lục Trà Lài', '3.000.000'],
     ['dong-hong', 'premium', 'Trà Móng Rồng và Bạch Trà Tiên', '5.000.000'],
     ['van-go', 'standard', 'Phổ Nhĩ Sống, Trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
-    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen Thủ Công', '10.000.000'],
+    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần hoặc 7 lần', '10.000.000'],
   ]) {
     const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
       giftBox, giftTier, giftQuantity: 2, giftTotal: '100.000', price: 1};
     assert.equal((await send(input)).status, 201);
     const note = calls.at(-1).p_note;
-    assert.ok(note.includes('Trà: ' + tea + ' ·'));
+    const pack = ['huyen-kim', 'van-may'].includes(giftBox) ? '15–20 gói × 10 g · 150–200 g trà' : 'Khoảng 200–300 g trà';
+    assert.ok(note.includes('Trà: ' + tea + ' · ' + pack));
     assert.ok(note.includes('Tổng dự kiến (hộp và trà): ' + total));
     assert.ok(!note.includes(input.giftTotal));
   }

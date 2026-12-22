@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus, ShoppingBag, Truck, X, MapPin, ChevronRight } from "lucide-react";
 import { useDialogFocus } from "@/components/hooks/useDialogFocus";
 import { RETAIL_CART_MAX } from "@/lib/retail-cart";
-import { isGiftProduct } from "@/lib/gift-boxes";
+import { giftPack, isGiftProduct } from "@/lib/gift-boxes";
 import { retailOptions } from "@/lib/retail-catalog";
 import { retailVolumeBenefits } from "@/lib/retail-volume-policy";
 import { validRetailContact } from "@/lib/retail-checkout";
@@ -19,6 +19,11 @@ const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "
 const money = value => currency.format(value);
 const emptyAddress = { province: "", ward: "", street: "", legacy: "" };
 const emptyCustomer = { name: "", contact: "", address: "", tax: "", note: "", payment: "qr", consent: false };
+
+function GiftPack({ product, locale }) {
+  const packing = isGiftProduct(product) && giftPack(product, locale);
+  return packing ? <small>{packing}</small> : null;
+}
 
 function CartLine({ line, locale, changeQuantity, selected, toggle }) {
   const vi = locale === "vi";
@@ -41,6 +46,7 @@ function CartLine({ line, locale, changeQuantity, selected, toggle }) {
     <div className={styles.itemDetails}>
       <strong>{name}</strong>
       <small>{pack} · {money(line.price)}/{sellingUnitLabel(line.unit, locale)}</small>
+      <GiftPack product={line.product} locale={locale} />
       <div className={styles.itemControls}>
         <div className={styles.stepper}>
           <button type="button" disabled={line.qty <= 1} onClick={() => changeQuantity(line.key, -1)} aria-label={vi ? `Bớt ${name}` : `Remove one ${name}`}><Minus size={16} aria-hidden="true" /></button>
@@ -295,6 +301,7 @@ export default function RetailCheckoutDrawer({ locale, lines: cartLines = [], on
                 <div className={styles.cartImage}>{line.product.photoUrl ? <img src={line.product.photoUrl} alt="" /> : <ShoppingBag size={20} aria-hidden="true"/>}</div>
                 <div><b>{line.product.name?.[locale] || line.product.name?.vi || line.product.name?.en}</b>
                   <small>{isGiftProduct(line.product) ? line.product.notes?.[locale] : <>{vi ? "Phân loại: " : "Variant: "}{line.displayWeight || line.weight || sellingUnitLabel(line.unit, locale)}</>}</small>
+                  <GiftPack product={line.product} locale={locale} />
                   <span>{money(line.price)}</span>
                 </div><small>×{line.qty}</small>
               </li>)}</ul>
