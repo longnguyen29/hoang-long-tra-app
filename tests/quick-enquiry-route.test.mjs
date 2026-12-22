@@ -89,9 +89,9 @@ test('fixed gift editions use server prices and contents for all eight options',
   }});
   for (const [giftBox, giftTier, tea, total] of [
     ['huyen-kim', 'standard', 'Lục Trà Hoa Sen', '1.000.000'],
-    ['huyen-kim', 'premium', 'Lục Trà Dệt Gạo Sen', '1.700.000'],
+    ['huyen-kim', 'premium', 'Bạch Mẫu Đơn hoặc Bạch Trà Tiên', '1.700.000'],
     ['van-may', 'standard', 'Lục Trà Hoa Sen', '2.000.000'],
-    ['van-may', 'premium', 'Lục Trà Dệt Gạo Sen', '2.700.000'],
+    ['van-may', 'premium', 'Bạch Mẫu Đơn hoặc Bạch Trà Tiên', '2.700.000'],
     ['dong-hong', 'standard', 'Lục Trà Sen và Lục Trà Lài', '3.000.000'],
     ['dong-hong', 'premium', 'Trà Móng Rồng và Bạch Trà Tiên', '5.000.000'],
     ['van-go', 'standard', 'Phổ Nhĩ Sống, Trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
