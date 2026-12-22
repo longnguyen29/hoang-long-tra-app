@@ -407,7 +407,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
 }
-.drawer header button {
+.drawer > header > button {
   width: var(--control-height);
   height: var(--control-height);
   border: var(--rule-thin) solid var(--color-rule);
