@@ -140,6 +140,15 @@
 .editions { border: 0; padding: 0; margin: 0; min-width: 0; }
 .editions legend { padding: 0; font: 500 clamp(2rem, 3.25vw, 3.25rem)/1.15 var(--font-display); letter-spacing: -.025em; }
 .editions p { margin: var(--space-2xs) 0 var(--space-sm); color: var(--color-ink-2); }
+.includes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-3xs);
+  color: var(--tone);
+  font: 500 var(--text-sm)/1.45 var(--font-body);
+}
+.includes svg { flex-shrink: 0; }
 .option {
   display: grid;
   grid-template-columns: auto 1fr auto;

@@ -103,7 +103,8 @@ test('fixed gift editions use server prices and contents for all eight options',
     const note = calls.at(-1).p_note;
     const pack = ['huyen-kim', 'van-may'].includes(giftBox) ? '15–20 gói × 10 g · 150–200 g trà' : 'Khoảng 200–300 g trà';
     assert.ok(note.includes('Trà: ' + tea + ' · ' + pack));
-    assert.ok(note.includes('Tổng dự kiến (hộp và trà): ' + total));
+    assert.ok(note.includes('Kèm 2 túi xách'));
+    assert.ok(note.includes('Tổng dự kiến (hộp, trà và túi xách): ' + total));
     assert.ok(!note.includes(input.giftTotal));
   }
 });

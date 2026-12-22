@@ -2,7 +2,7 @@ import TeaShop from "@/components/public/TeaShop";
 import GiftBoxes from "@/components/public/GiftBoxes";
 
 const title = "Hộp quà trà | Trà Hoàng Long";
-const description = "Khám phá bốn mẫu hộp quà trà Đồng Hồng, Vân Gỗ, Vân Mây và Huyền Kim. Xem trà và giá trọn bộ của từng phiên bản Tiêu chuẩn và Premium.";
+const description = "Khám phá bốn mẫu hộp quà trà Đồng Hồng, Vân Gỗ, Vân Mây và Huyền Kim. Mỗi hộp Tiêu chuẩn hoặc Premium gồm trà và 1 túi xách đi kèm.";
 const url = "https://www.hoanglongtra.com/shop/hop-qua";
 
 export const metadata = {
