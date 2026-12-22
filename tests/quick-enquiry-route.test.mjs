@@ -67,39 +67,41 @@ test('configured gifts keep exact counts, trusted tea details and customer notes
     return {data: {request_id: args.p_request_id, is_new: true}, error: null};
   }});
   const input = {...raw, scale: undefined, page: '/shop/hop-qua', giftBox: 'van-go',
-    giftTea: 'mong-rong', giftQuantity: 2, giftNote: '  Giao tại\nHà Nội ', price: 12};
-  for (const patch of [{giftTea:'unknown'}, {giftSet:'bad'}, {giftSet:'dong-shan'}, {giftQuantity:0}, {giftQuantity:1.5}, {giftQuantity:'2'},
+    giftTier: 'standard', giftQuantity: 2, giftNote: '  Giao tại\nHà Nội ', price: 12};
+  for (const patch of [{giftTea:'mong-rong'}, {giftSet:'go-sen'}, {giftTier:undefined}, {giftTier:'unknown'}, {giftTier:'constructor'}, {giftQuantity:0}, {giftQuantity:1.5}, {giftQuantity:'2'},
     {giftQuantity:10000}, {giftBox:undefined}, {giftNote:'x'.repeat(201)}, {scale:'lt20'}, {need:'retail'}]) {
     assert.equal((await send({...input, ...patch})).status, 400);
   }
   assert.equal(calls.length, 0);
   assert.equal((await send(input)).status, 201);
   assert.equal(calls[0].p_intent, 'quote');
-  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*300 g trà.*Trà móng rồng.*6\.000\.000\s₫.*Ghi chú của khách: Giao tại Hà Nội$/);
+  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*Tiêu chuẩn.*Phổ Nhĩ sống.*6\.000\.000\s₫.*Ghi chú của khách: Giao tại Hà Nội$/);
   assert.doesNotMatch(calls[0].p_note, /12/);
-  assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTea:'pho-nhi-2002',giftQuantity:9999})).status, 201);
-  assert.match(calls[1].p_note, /9999 hộp.*Phổ Nhĩ chín 2002.*20\.000\.000\s₫\/bánh.*Tổng dự kiến .*Chờ báo giá/);
+  assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTier:'premium',giftQuantity:9999})).status, 201);
+  assert.match(calls[1].p_note, /9999 hộp.*Premium.*49\.995\.000\.000/);
 });
 
-test('gift estimates use the selected portion and tea rate for all five suggestions and a tea swap', async () => {
+test('fixed gift editions use server prices and contents for all eight options', async () => {
   const calls = [];
   setClient({rpc: async (_, args) => {
     calls.push(args);
     return {data: {request_id: args.p_request_id, is_new: true}, error: null};
   }});
-  for (const [giftBox, giftSet, giftTea, pack, total] of [
-    ['dong-hong', 'dong-shan', 'shan-co-thu', '200 g trà', '2.260.000'],
-    ['van-go', 'go-mong-rong', 'mong-rong', '300 g trà', '6.000.000'],
-    ['van-go', 'go-sen', 'sen-3-lan', '230 g trà', '9.900.000'],
-    ['van-may', 'may-tien', 'bach-tra-tien', '12 gói × 10 g · 120 g trà', '2.128.000'],
-    ['huyen-kim', 'luc-sen', 'luc-tra-sen', '12 gói × 10 g · 120 g trà', '1.060.000'],
-    ['huyen-kim', 'luc-sen', 'sen-7-lan', '12 gói × 10 g · 120 g trà', '7.900.000'],
+  for (const [giftBox, giftTier, tea, total] of [
+    ['huyen-kim', 'standard', 'Trà sen', '1.000.000'],
+    ['huyen-kim', 'premium', 'Trà sen gạo', '1.700.000'],
+    ['van-may', 'standard', 'Trà sen', '2.000.000'],
+    ['van-may', 'premium', 'Trà sen gạo', '2.700.000'],
+    ['dong-hong', 'standard', 'Trà sen và trà lài', '3.000.000'],
+    ['dong-hong', 'premium', 'Trà Móng Rồng và Bạch Trà Tiên', '5.000.000'],
+    ['van-go', 'standard', 'Phổ Nhĩ sống, trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
+    ['van-go', 'premium', 'Trà sen dệt hương gạo thủ công', '10.000.000'],
   ]) {
     const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
-      giftBox, giftSet, giftQuantity: 2, giftTea, giftTotal: '100.000', grams: 15, shell: 1};
+      giftBox, giftTier, giftQuantity: 2, giftTotal: '100.000', price: 1};
     assert.equal((await send(input)).status, 201);
     const note = calls.at(-1).p_note;
-    assert.ok(note.includes(pack));
+    assert.ok(note.includes('Trà: ' + tea + ' ·'));
     assert.ok(note.includes('Tổng dự kiến (hộp và trà): ' + total));
     assert.ok(!note.includes(input.giftTotal));
   }

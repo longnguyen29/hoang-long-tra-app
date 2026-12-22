@@ -2,27 +2,28 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Minus, Phone, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crown, Minus, Phone, Plus } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { GIFT_SETS, GIFT_TEAS, MAX_GIFT_QUANTITY, findGiftSet, giftEstimate, teaRate, validGiftQuantity } from "@/lib/gift-boxes";
+import { GIFT_BOXES, GIFT_TIERS, MAX_GIFT_QUANTITY, giftMoney, validGiftQuantity } from "@/lib/gift-boxes";
 import { EVENT_CONTACT } from "@/lib/event-contact";
 import PublicSiteHeader from "./PublicSiteHeader";
 import QuickEnquiry from "./QuickEnquiry";
 import styles from "./GiftBoxes.module.css";
 
-export default function GiftBoxes({ initialBox, initialSet, initialTea, initialQuantity }) {
+export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) {
   const { locale: lang } = useLocale();
   const vi = lang === "vi";
-  const [selection, setSelection] = useState(() => findGiftSet(initialBox, initialSet) || findGiftSet(initialBox) || GIFT_SETS[0]);
-  const { box } = selection;
-  const [tea, setTea] = useState(() => GIFT_TEAS.find(item => item.id === initialTea) || selection.tea);
+  const [box, setBox] = useState(() => GIFT_BOXES.find(item => item.id === initialBox) || GIFT_BOXES[0]);
+  const [tier, setTier] = useState(() => GIFT_TIERS.find(item => item.id === initialTier) || GIFT_TIERS[0]);
+  const edition = box[tier.id];
   const [quantity, setQuantity] = useState(validGiftQuantity(initialQuantity) ? String(initialQuantity) : "1");
   const qty = Number(quantity);
   const valid = /^\d+$/.test(quantity) && validGiftQuantity(qty);
-  const estimate = giftEstimate(selection, tea, valid ? qty : 1, lang);
 
   function remember(changes) {
     const url = new URL(window.location.href);
+    url.searchParams.delete("tea");
+    url.searchParams.delete("set");
     for (const [key, value] of Object.entries(changes)) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
@@ -48,44 +49,28 @@ export default function GiftBoxes({ initialBox, initialSet, initialTea, initialQ
               <span>{box.detail[lang]}</span>
             </div>
           </div>
-          <h3 className={styles.label} id="gift-suggestions">{vi ? "Gợi ý theo ngân sách" : "Gifts by budget"}</h3>
-          <div className={styles.selector} role="group" aria-labelledby="gift-suggestions">
-            {GIFT_SETS.map(item => <button type="button" key={item.id} aria-pressed={selection === item && tea === item.tea}
-              onClick={() => {
-                setSelection(item);
-                setTea(item.tea);
-                remember({ box: item.box.id, set: item.id, tea: item.tea.id });
-              }}>
-              <img src={`/gifts/${item.box.id}.webp`} alt=""/>
-              <span><strong>{item.box.name[lang]}</strong><small>{item.tea.name[lang]} · {item.grams} g</small></span>
-              <b>{giftEstimate(item, item.tea, 1, lang).unit}</b>
+          <div className={styles.selector} role="group" aria-label={vi ? "Chọn mẫu hộp" : "Choose a box"}>
+            {GIFT_BOXES.map(item => <button type="button" key={item.id} aria-pressed={box === item}
+              onClick={() => { setBox(item); remember({ box: item.id }); }}>
+              <img src={`/gifts/${item.id}.webp`} alt=""/>
+              <span>{item.name[lang]}</span>
             </button>)}
           </div>
           <p className={styles.story}>{box.story[lang]}</p>
         </div>
         <div className={styles.builder}>
-          <div className={styles.offer} aria-live="polite">
-            <span className={styles.label}>{vi ? "Giá mỗi bộ · Đã gồm trà" : "Per gift · Tea included"}</span>
-            <strong>{estimate.unit}</strong>
-            <span>{box.name[lang]} · {tea.name[lang]} · {selection.pack[lang]}</span>
-          </div>
-          <fieldset className={styles.teas}>
-            <legend>{vi ? "Chọn trà cho hộp quà" : "Choose your tea"}</legend>
-            <div className={styles.options}>
-              {GIFT_TEAS.map(item => <label key={item.id} className={styles.option}>
-                <input type="radio" name="gift-tea" value={item.id} checked={tea === item}
-                  onChange={() => { setTea(item); remember({ tea: item.id }); }}/>
-                <span><strong>{item.name[lang]}</strong><small>{teaRate(item, lang)}</small></span>
-              </label>)}
-            </div>
+          <fieldset className={styles.editions}>
+            <legend>{vi ? "Chọn phiên bản" : "Choose an edition"}</legend>
+            <p>{box.name[lang]} · {box.pack[lang]}</p>
+            {GIFT_TIERS.map(item => <label key={item.id} className={styles.option}>
+              <input type="radio" name="gift-tier" value={item.id} checked={tier === item}
+                onChange={() => { setTier(item); remember({ tier: item.id }); }}/>
+              <strong>{item[lang]}{item.id === "premium" && <Crown size={18} aria-hidden="true"/>}</strong>
+              <b>{giftMoney(box[item.id].price)}</b>
+              <span>{box[item.id].tea[lang]}</span>
+            </label>)}
           </fieldset>
-          <div className={styles.breakdown} aria-live="polite">
-            <span>{vi ? "Giá vỏ hộp" : "Box price"}</span>
-            <strong>{estimate.shell}</strong>
-            <span>{vi ? "Tiền trà" : "Tea"} · {selection.grams} g</span>
-            <strong>{estimate.teaCost}</strong>
-            {tea.perCake && <small>{vi ? "Trà tách từ bánh. Hoàng Long sẽ báo giá phần trà trong hộp theo trọng lượng thực tế." : "This tea is portioned from a cake. We’ll quote the portion by weight."}</small>}
-          </div>
+          {edition.note && <p className={styles.terms}>{edition.note[lang]}</p>}
           <div className={styles.quantity}>
             <label htmlFor="gift-quantity">{vi ? "Số hộp" : "Boxes"}</label>
             <div>
@@ -99,12 +84,12 @@ export default function GiftBoxes({ initialBox, initialSet, initialTea, initialQ
             </div>
           </div>
           {!valid && <small id="gift-quantity-error" role="alert">{vi ? "Nhập từ 1 đến 9.999 hộp." : "Enter 1 to 9,999 boxes."}</small>}
-          <p className={styles.terms}>{vi ? "Giá mỗi hộp gồm vỏ và trà theo khối lượng thực tế. Hoàng Long sẽ xác nhận tổng tiền và phí giao qua Zalo." : "Each gift includes the box and tea priced by weight. We’ll confirm the total and delivery fee on Zalo."}</p>
+          <p className={styles.terms}>{vi ? "Giá đã gồm hộp và trà. Hoàng Long sẽ xác nhận đơn và phí giao qua Zalo." : "Prices include the box and tea. We’ll confirm your order and delivery fee on Zalo."}</p>
           <div className={styles.checkout}>
             <div className={styles.subtotal} role="status">
-              <span>{vi ? "Tổng dự kiến" : "Estimated total"}</span><strong>{valid ? estimate.total : "—"}</strong>
+              <span>{vi ? "Tổng dự kiến" : "Estimated total"}</span><strong>{valid ? giftMoney(edition.price * qty) : "—"}</strong>
             </div>
-            <QuickEnquiry giftSet={selection} giftTea={tea} giftQuantity={valid ? qty : 0} giftEstimate={estimate} buttonClass={styles.quote}/>
+            <QuickEnquiry giftBox={box} giftTier={tier} giftQuantity={valid ? qty : 0} buttonClass={styles.quote}/>
           </div>
           <div className={styles.help}>
             <small>{vi ? "Hình ảnh hộp minh hoạ" : "Illustrative box images"}</small>
