@@ -95,7 +95,7 @@ test('fixed gift editions use server prices and contents for all eight options',
     ['dong-hong', 'standard', 'Lục Trà Sen và Lục Trà Lài', '3.000.000'],
     ['dong-hong', 'premium', 'Trà Móng Rồng và Bạch Trà Tiên', '5.000.000'],
     ['van-go', 'standard', 'Phổ Nhĩ Sống, Trà Móng Rồng hoặc Bạch Trà Tiên', '6.000.000'],
-    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần hoặc 7 lần', '10.000.000'],
+    ['van-go', 'premium', 'Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần', '10.000.000'],
   ]) {
     const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
       giftBox, giftTier, giftQuantity: 2, giftTotal: '100.000', price: 1};

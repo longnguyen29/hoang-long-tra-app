@@ -135,7 +135,8 @@ try {
     await designs.getByRole("button",{name:"Vân Gỗ"}).click();
     await page.getByRole("status").filter({hasText:/3\.000\.000/}).waitFor();
     await page.getByRole("radio",{name:/Premium/}).check();
-    await page.getByText("Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần hoặc 7 lần",{exact:true}).waitFor();
+    await page.getByText("Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần",{exact:true}).waitFor();
+    assert.equal(await page.getByText(/xác nhận số lần ướp/).count(),0);
     await page.getByRole("status").filter({hasText:/5\.000\.000/}).waitFor();
     for (const name of ["Huyền Kim", "Vân Mây"]) {
       await designs.getByRole("button",{name}).click();
