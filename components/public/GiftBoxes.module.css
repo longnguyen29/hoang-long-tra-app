@@ -136,7 +136,6 @@
 .selector img { width: 100%; border-radius: var(--radius-control); aspect-ratio: 1.95; object-fit: cover; }
 .selector button[aria-pressed=true], .selector button:hover { color: var(--tone); border-color: currentColor; }
 .selector button[aria-pressed=true] img { outline: var(--rule-focus) solid var(--tone); outline-offset: 2px; }
-.story { margin: 0; line-height: 1.55; max-width: 62ch; color: var(--color-ink-2); }
 .editions { border: 0; padding: 0; margin: 0; min-width: 0; }
 .editions legend { padding: 0; font: 500 clamp(2rem, 3.25vw, 3.25rem)/1.15 var(--font-display); letter-spacing: -.025em; }
 .editions p { margin: var(--space-2xs) 0 var(--space-sm); color: var(--color-ink-2); }
@@ -243,7 +242,6 @@
   .photo { aspect-ratio: 1.65; }
   .photo h2 { font-size: clamp(2rem, 9vw, 3.25rem); margin-top: var(--space-2xs); }
   .photo span { font-size: var(--text-sm); }
-  .story { display: none; }
   .gallery b { font-size: var(--text-sm); }
   .more a { font-size: var(--text-xs); }
   .help small { font-size: var(--text-xs); }
@@ -337,3 +335,9 @@
 .viewer button:hover, .viewer button:focus-visible { background: var(--color-paper); color: var(--color-ink); }
 .frame { display: grid; place-items: center; min-width: 0; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); touch-action: pan-y pinch-zoom; }
 .frame img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.selector button small { font: 500 var(--text-xs)/1.25 var(--font-body); color: var(--color-muted); }
+.selector button { row-gap: var(--space-3xs); }
+.editions:focus { outline: none; }
+@media (max-width: 23rem) {
+  .selector button small { font-size: .6875rem; }
+}

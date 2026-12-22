@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { GIFT_STORIES } from "@/lib/gift-stories";
 import styles from "./GiftBoxes.module.css";
 
 export default function GiftPhotos({ box, lang }) {
@@ -35,7 +36,7 @@ export default function GiftPhotos({ box, lang }) {
       <div aria-live="polite" aria-atomic="true">
         <h1 id="gift-heading" className={styles.label}>{vi ? "Hộp quà trà" : "Tea gift boxes"}</h1>
         <h2>{box.name[lang]}</h2>
-        <span>{box.detail[lang]}</span>
+        <span>{GIFT_STORIES[box.id][lang].recipient}</span>
       </div>
       <button type="button" className={styles.morePhotos} aria-haspopup="dialog"
         onClick={() => { setIndex(1); viewer.current.showModal(); }}>
