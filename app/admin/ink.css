@@ -12,6 +12,8 @@
 
 /* Rice paper: fine grain plus long fibres, multiplied into the paper colour. */
 [data-staff-shell] {
+  /* Keep the mountains behind content without trapping drawers below the sibling tab bar. */
+  isolation: isolate;
   background-color: var(--color-paper-2);
   background-image: url("/ink/paper.svg");
   background-size: 320px 320px;
@@ -20,7 +22,6 @@
 /* Distant mountains fade in behind the work area's lower-right corner. */
 [data-staff-shell] #staff-content {
   position: relative;
-  isolation: isolate;
 }
 [data-staff-shell] #staff-content::before {
   content: "";
