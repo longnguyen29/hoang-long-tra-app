@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, MessageCircle, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { QUICK_ENQUIRY_NEEDS, QUICK_ENQUIRY_ZALO, quickEnquiryNeed, quickEnquiryVisible } from "@/lib/quick-enquiry";
-import { GIFT_NOTE_LIMIT, validGiftQuantity } from "@/lib/gift-boxes";
+import { GIFT_NOTE_LIMIT, teaRate, validGiftQuantity } from "@/lib/gift-boxes";
 import styles from "./QuickEnquiry.module.css";
 
 const COPY = {
@@ -46,7 +46,8 @@ const COPY = {
 };
 const FOREIGN = /^\/(en|ja|zh|ru)(\/|$)/;
 
-export default function QuickEnquiry({ giftBox, giftTea, giftQuantity, giftTotal, buttonClass }) {
+export default function QuickEnquiry({ giftSet, giftTea, giftQuantity, giftEstimate, buttonClass }) {
+  const giftBox = giftSet?.box;
   const pathname = usePathname() || "/";
   const { locale } = useLocale();
   const lang = FOREIGN.test(pathname) || locale === "en" ? "en" : "vi";
@@ -75,7 +76,7 @@ export default function QuickEnquiry({ giftBox, giftTea, giftQuantity, giftTotal
       setConsent(false);
       setError("");
     }
-  }, [giftBox, giftTea, giftQuantity]);
+  }, [giftSet, giftTea, giftQuantity]);
 
   useEffect(() => {
     if (giftBox && open) {
@@ -123,7 +124,7 @@ export default function QuickEnquiry({ giftBox, giftTea, giftQuantity, giftTotal
         signal: giftBox && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(20000) : undefined,
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ requestId: requestId.current, need: needId,
-          ...(giftBox ? { giftBox: giftBox.id, giftTea: giftTea.id, giftQuantity, giftNote: note } : { scale }),
+          ...(giftBox ? { giftBox: giftBox.id, giftSet: giftSet.id, giftTea: giftTea.id, giftQuantity, giftNote: note } : { scale }),
           name: form.name, phone: form.phone,
           website: form.website, consent: true, page: pathname }),
       });
@@ -166,9 +167,11 @@ export default function QuickEnquiry({ giftBox, giftTea, giftQuantity, giftTotal
             <img src={`/gifts/${giftBox.id}.webp`} alt=""/>
             <div>
               <strong>{giftBox.name[lang]} × {giftQuantity}</strong>
-              <span>{vi ? "Mỗi hộp" : "Per box"} · {giftBox.pack[lang]}</span>
-              <span>{giftTea.name[lang]}</span>
-              <span>{vi ? "Tổng dự kiến" : "Estimated total"} · {giftTotal}</span>
+              <span>{vi ? "Mỗi hộp" : "Per box"} · {giftSet.pack[lang]}</span>
+              <span>{giftTea.name[lang]} · {teaRate(giftTea, lang)}</span>
+              <span>{vi ? "Vỏ" : "Box"} · {giftEstimate.shell}</span>
+              <span>{vi ? "Trà mỗi hộp" : "Tea per box"} · {giftEstimate.teaCost}</span>
+              <span>{vi ? "Tổng dự kiến" : "Estimated total"} · {giftEstimate.total}</span>
             </div>
           </div> : <div className={styles.progress} aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>}
 
