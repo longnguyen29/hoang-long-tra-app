@@ -1,3 +1,4 @@
+import TeaShop from "@/components/public/TeaShop";
 import GiftBoxes from "@/components/public/GiftBoxes";
 
 const title = "Hộp quà trà | Trà Hoàng Long";
@@ -11,5 +12,7 @@ export const metadata = {
 
 export default async function GiftPage({ searchParams }) {
   const { box, tier, qty } = await searchParams;
-  return <GiftBoxes initialBox={box} initialTier={tier} initialQuantity={Number(qty)} />;
+  return <TeaShop mode="gifts">
+    <GiftBoxes initialBox={box} initialTier={tier} initialQuantity={Number(qty)} />
+  </TeaShop>;
 }

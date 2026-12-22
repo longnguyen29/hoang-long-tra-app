@@ -6,6 +6,7 @@ import { ArrowRight, Check, Copy, ShoppingBag, Phone, MessageCircle } from "luci
 import { EVENT_CONTACT } from "@/lib/event-contact";
 import PolicyLinks from "@/components/PolicyLinks";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { isGiftProduct } from "@/lib/gift-boxes";
 import { retailOptions } from "@/lib/retail-catalog";
 import { retailVolumeBenefits } from "@/lib/retail-volume-policy";
 import { useRetailCart } from "./RetailCartProvider";
@@ -69,14 +70,15 @@ function OrderReceived({ order, isGoods, locale, onContinue, campaign }) {
   </main>;
 }
 
-export default function TeaShop({ mode = "tea", product = null, campaign = false }) {
+export default function TeaShop({ mode = "tea", product = null, campaign = false, children }) {
   const { locale } = useLocale();
   const vi = locale === "vi";
   const isGoods = mode === "goods";
-  const curated = useCuratedTeas(!isGoods);
+  const isGifts = mode === "gifts";
+  const curated = useCuratedTeas(!isGoods && !isGifts);
   const { products: allProducts, vendors, cart, setCartOpen, catalogStatus, changeQuantity, buyNow } = useRetailCart();
   const [complete, setComplete] = useState(null);
-  const products = allProducts.filter(item => isGoods ? item.kind === "goods" : item.kind !== "goods" && item.line !== "sample");
+  const products = allProducts.filter(item => isGoods ? item.kind === "goods" && !isGiftProduct(item) : item.kind !== "goods" && item.line !== "sample");
   const lines = allProducts.flatMap(retailOptions).filter(option => cart[option.key] > 0).map(option => ({ ...option, qty: cart[option.key] }));
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
   const benefits = retailVolumeBenefits(lines);
@@ -107,7 +109,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
     </PublicSiteHeader>
 
     <RetailPartnerBanner locale={locale} />
-    {product ? <RetailProductDetail key={product.id} product={product} curatedSelection={curated.entries.find(entry => entry.productId === product.id)} /> : <>
+    {isGifts ? children : product ? <RetailProductDetail key={product.id} product={product} curatedSelection={curated.entries.find(entry => entry.productId === product.id)} /> : <>
       <section className={styles.intro}>
         <div>
           <h1>{campaign ? (vi ? "Chọn trà, mua trực tiếp từ Hoàng Long" : "Choose tea, buy directly from Hoàng Long") : isGoods ? (vi ? "Sản vật Tây Bắc" : "Northwest pantry") : (vi ? "Chọn trà hợp gu" : "Find your kind of tea")}</h1>
@@ -141,7 +143,7 @@ export default function TeaShop({ mode = "tea", product = null, campaign = false
         </div>
       </>}
     </>}
-    {count > 0 && <button className={styles.cartRail} data-product={Boolean(product)} type="button" onClick={() => setCartOpen(true)}>
+    {!isGifts && count > 0 && <button className={styles.cartRail} data-product={Boolean(product)} type="button" onClick={() => setCartOpen(true)}>
       <ShoppingBag size={19} aria-hidden="true" />
       <span>{vi ? `${count} sản phẩm` : `${count} ${count === 1 ? "item" : "items"}`}<b>{catalogStatus === "ready" ? money.format(benefits.total) : "…"}</b></span>
       <strong>{vi ? "Xem giỏ hàng" : "View cart"} <ArrowRight size={17} aria-hidden="true" /></strong>
