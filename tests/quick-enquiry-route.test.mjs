@@ -67,34 +67,36 @@ test('configured gifts keep exact counts, trusted tea details and customer notes
     return {data: {request_id: args.p_request_id, is_new: true}, error: null};
   }});
   const input = {...raw, scale: undefined, page: '/shop/hop-qua', giftBox: 'van-go',
-    giftTea: 'first-tea', giftQuantity: 2, giftNote: '  Giao tại\nHà Nội ', price: 12};
-  for (const patch of [{giftTea:'unknown'}, {giftQuantity:0}, {giftQuantity:1.5}, {giftQuantity:'2'},
+    giftTea: 'mong-rong', giftQuantity: 2, giftNote: '  Giao tại\nHà Nội ', price: 12};
+  for (const patch of [{giftTea:'unknown'}, {giftSet:'bad'}, {giftSet:'dong-shan'}, {giftQuantity:0}, {giftQuantity:1.5}, {giftQuantity:'2'},
     {giftQuantity:10000}, {giftBox:undefined}, {giftNote:'x'.repeat(201)}, {scale:'lt20'}, {need:'retail'}]) {
     assert.equal((await send({...input, ...patch})).status, 400);
   }
   assert.equal(calls.length, 0);
   assert.equal((await send(input)).status, 201);
   assert.equal(calls[0].p_intent, 'quote');
-  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*6\.000\.000 – 10\.000\.000\s₫.*Lục Trà Shan · Bạch Mẫu Đơn.*Ghi chú của khách: Giao tại Hà Nội$/);
+  assert.match(calls[0].p_note, /Hộp quà Vân Gỗ.*Số lượng: 2 hộp.*300 g trà.*Trà móng rồng.*6\.000\.000\s₫.*Ghi chú của khách: Giao tại Hà Nội$/);
   assert.doesNotMatch(calls[0].p_note, /12/);
-  assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTea:'custom',giftQuantity:9999})).status, 201);
-  assert.match(calls[1].p_note, /9999 hộp.*Tư vấn chọn trà/);
+  assert.equal((await send({...input, requestId: crypto.randomUUID(), giftTea:'pho-nhi-2002',giftQuantity:9999})).status, 201);
+  assert.match(calls[1].p_note, /9999 hộp.*Phổ Nhĩ chín 2002.*20\.000\.000\s₫\/bánh.*Tổng dự kiến .*Chờ báo giá/);
 });
 
-test('gift estimates cover tea and packaging once per box, including custom tea', async () => {
+test('gift estimates use the selected portion and tea rate for all five suggestions and a tea swap', async () => {
   const calls = [];
   setClient({rpc: async (_, args) => {
     calls.push(args);
     return {data: {request_id: args.p_request_id, is_new: true}, error: null};
   }});
-  for (const [giftBox, pack, total] of [
-    ['dong-hong', 'Khoảng 200–300 g trà', '6.000.000'],
-    ['van-go', 'tùy loại trà', '6.000.000 – 10.000.000'],
-    ['van-may', '12 gói × 10 g · 120 g trà', '2.000.000'],
-    ['huyen-kim', '12 gói × 10 g · 120 g trà', '1.000.000 – 1.720.000'],
+  for (const [giftBox, giftSet, giftTea, pack, total] of [
+    ['dong-hong', 'dong-shan', 'shan-co-thu', '200 g trà', '2.260.000'],
+    ['van-go', 'go-mong-rong', 'mong-rong', '300 g trà', '6.000.000'],
+    ['van-go', 'go-sen', 'sen-3-lan', '230 g trà', '9.900.000'],
+    ['van-may', 'may-tien', 'bach-tra-tien', '12 gói × 10 g · 120 g trà', '2.128.000'],
+    ['huyen-kim', 'luc-sen', 'luc-tra-sen', '12 gói × 10 g · 120 g trà', '1.060.000'],
+    ['huyen-kim', 'luc-sen', 'sen-7-lan', '12 gói × 10 g · 120 g trà', '7.900.000'],
   ]) {
     const input = {...raw, requestId: crypto.randomUUID(), page: '/shop/hop-qua', scale: undefined,
-      giftBox, giftQuantity: 2, giftTea: 'custom', giftTotal: '100.000'};
+      giftBox, giftSet, giftQuantity: 2, giftTea, giftTotal: '100.000', grams: 15, shell: 1};
     assert.equal((await send(input)).status, 201);
     const note = calls.at(-1).p_note;
     assert.ok(note.includes(pack));

@@ -123,8 +123,15 @@ try {
     assert.deepEqual(errors,[]);
     await page.goto(base+"/shop?lang=vi");
     await page.getByRole("group",{name:"Lọc theo nhóm trà"}).getByRole("link",{name:"Hộp quà trà"}).click();
+    const suggestions=page.getByRole("group",{name:"Gợi ý theo ngân sách"});
+    await suggestions.waitFor();
+    assert.equal(await suggestions.getByRole("button").count(),5);
+    await suggestions.getByRole("button",{name:/Vân Gỗ.*230 g/}).click();
+    await page.getByRole("status").filter({hasText:/4\.950\.000/}).waitFor();
+    await page.getByRole("radio",{name:/Phổ Nhĩ chín 2002/}).check();
+    await page.getByRole("status").filter({hasText:"Chờ báo giá"}).waitFor();
     await page.getByRole("button",{name:"Vân Mây"}).click();
-    await page.getByRole("radio",{name:/Sen & Bạch/}).check();
+    await page.getByRole("radio",{name:/Lục trà sen/}).check();
     await page.getByRole("button",{name:"Tăng số hộp"}).click();
     assert.equal(new URL(page.url()).searchParams.get("box"),"van-may");
     await page.reload();
@@ -132,9 +139,9 @@ try {
     await page.getByRole("button",{name:"Hỏi giá hộp quà"}).click();
     const gift=page.getByRole("dialog",{name:"Báo giá hộp quà"});
     await gift.getByText("Vân Mây × 2").waitFor();
-    await gift.getByText("Sen & Bạch",{exact:true}).waitFor();
+    await gift.getByText(/Lục trà sen · 1\.500\.000/).waitFor();
     await gift.getByText("12 gói × 10 g · 120 g trà").waitFor();
-    await gift.getByText(/Tổng dự kiến · 2\.000\.000/).waitFor();
+    await gift.getByText(/Tổng dự kiến · 1\.720\.000/).waitFor();
     await gift.getByRole("checkbox").waitFor();
     await page.keyboard.press("Escape");
     await gift.waitFor({state:"hidden"});
