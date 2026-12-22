@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Crown, Minus, Phone, Plus, ShoppingBag } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -10,9 +10,6 @@ import { RETAIL_CART_MAX } from "@/lib/retail-cart";
 import { retailOptions } from "@/lib/retail-catalog";
 import { useRetailCart } from "./RetailCartProvider";
 import { GIFT_STORIES } from "@/lib/gift-stories";
-import GiftCard from "./GiftCard";
-import GiftGuide from "./GiftGuide";
-import experience from "./GiftExperience.module.css";
 import GiftPhotos from "./GiftPhotos";
 import styles from "./GiftBoxes.module.css";
 
@@ -27,8 +24,6 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
   const [feedback, setFeedback] = useState("");
   const edition = box[tier.id];
   const story = GIFT_STORIES[box.id];
-  const cardTrigger = useRef(null);
-  const selection = useRef(null);
   const catalog = new Map(products.filter(isGiftProduct)
     .flatMap(retailOptions).map(option => [option.key, option]));
   const options = GIFT_TIERS.map(item => catalog.get(giftProductId(box, item)));
@@ -60,14 +55,6 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
     window.history.replaceState(window.history.state, "", url);
   }
 
-  function chooseEdition(design, version) {
-    setBox(design);
-    setTier(version);
-    remember({ box: design.id, tier: version.id });
-    selection.current.focus({ preventScroll: true });
-    selection.current.scrollIntoView({ block: "nearest" });
-  }
-
   function changeQuantity(value) {
     setQuantity(value);
     remember({ qty: /^\d+$/.test(value) && validGiftQuantity(Number(value)) ? String(Number(value)) : "" });
@@ -85,13 +72,9 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
             <small aria-hidden="true">{giftMoney(catalog.get(giftProductId(item, tier))?.price ?? item[tier.id].price)}</small>
           </button>)}
         </div>
-        <div className={experience.actions}>
-          <GiftGuide lang={lang} options={catalog} ready={catalogStatus === "ready"} onChoose={chooseEdition}/>
-          <GiftCard box={box} lang={lang} trigger={cardTrigger}/>
-        </div>
       </div>
       <div className={styles.builder}>
-        <fieldset ref={selection} tabIndex={-1} className={styles.editions}>
+        <fieldset className={styles.editions}>
           <legend>{vi ? "Chọn phiên bản" : "Choose an edition"}</legend>
           <p><span>{box.name[lang]} · {box.pack[lang]}</span>
             <span className={styles.includes}><ShoppingBag size={16} aria-hidden="true"/>{GIFT_INCLUDES[lang]}</span>
@@ -143,15 +126,12 @@ export default function GiftBoxes({ initialBox, initialTier, initialQuantity }) 
         </div>
       </div>
     </section>
-    <article className={experience.story} style={{ "--paper-ink": story.color }} data-box={box.id}>
+    <article className={styles.story} style={{ "--paper-ink": story.color }} data-box={box.id}>
       <img src={`/gifts/${box.id}-detail.webp`} alt={box.detailAlt[lang]} loading="lazy"/>
       <div>
         <span className={styles.label}>{vi ? "Chuyện hộp" : "The story of"} {box.name[lang]}</span>
         <h2>{story[lang].title}</h2>
         <p>{story[lang].story}</p>
-        <button type="button" aria-haspopup="dialog" onClick={() => cardTrigger.current.click()}>
-          {vi ? "Viết lời chúc trên thiệp điện tử" : "Write a personal digital card"} <ArrowRight size={17} aria-hidden="true"/>
-        </button>
       </div>
     </article>
     <nav className={styles.more} aria-label={vi ? "Cửa hàng" : "Shop"}>
