@@ -117,6 +117,10 @@
 .editor label { font-weight: 600; gap: var(--space-3xs); min-width: 0; }
 .editor input, .editor textarea { width: 100%; min-width: 0; resize: vertical; }
 .editor button { background: var(--color-ink); color: var(--color-paper); border: none; }
+@media (48rem < width <= 60rem) {
+  .story[data-box="van-may"] { grid-template-columns: 48% 1fr; }
+  .story[data-box="van-may"] > div { padding: var(--space-sm); }
+}
 @media (max-width: 48rem) {
   .story, .editor, .choices { grid-template-columns: minmax(0, 1fr); }
   .story { margin-top: var(--space-md); }
