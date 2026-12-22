@@ -74,6 +74,7 @@
 }
 .gallery strong { font: 500 clamp(1.6rem, 2.48vw, 4rem)/1.1 var(--font-display); letter-spacing: -.025em; }
 .gallery span { grid-row: 2; font-size: var(--text-sm); }
+.gallery b { grid-area: 3 / 1 / auto / -1; font-size: var(--text-sm); color: #ffe3ac; }
 .gallery svg {
   grid-area: 1 / 2 / 3;
   width: var(--control-height);
@@ -95,7 +96,7 @@
 }
 .feature[data-box="van-go"] { --tone: #633610; }
 .feature[data-box="van-may"] { --tone: #711b24; }
-.feature[data-box="huyen-kim"] { --tone: #272320; }
+.feature[data-box="huyen-kim"] { --tone: #0c422e; }
 .photo {
   aspect-ratio: 1.4;
   position: relative;
@@ -137,8 +138,18 @@
 .selector button[aria-pressed=true], .selector button:hover { color: var(--tone); border-color: currentColor; }
 .selector button[aria-pressed=true] img { outline: var(--rule-focus) solid var(--tone); outline-offset: 2px; }
 .story { margin: 0; line-height: 1.55; max-width: 62ch; color: var(--color-ink-2); }
+.offer {
+  display: grid;
+  gap: var(--space-3xs);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-sm);
+  border-bottom: var(--rule-thin) solid var(--color-rule-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.offer strong { font: 600 clamp(1.45rem, 2.3vw, 2.25rem)/1.35 var(--font-display); color: var(--tone); }
 .teas { border: 0; padding: 0; margin: 0; min-width: 0; }
-.teas legend { padding: 0; font: 500 clamp(2rem, 3.25vw, 3.25rem)/1.15 var(--font-display); letter-spacing: -.025em; }
+.teas legend { padding: 0; font: 500 clamp(1.65rem, 2.3vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -.025em; }
 .pair {
   display: grid;
   align-items: center;
@@ -154,7 +165,7 @@
 .pair:has(:checked) { background: color-mix(in srgb, var(--tone) 6%, transparent); }
 .pair input { margin: 0; width: 1.125rem; height: 1.125rem; accent-color: var(--tone); }
 .pair small { display: block; margin-top: var(--space-3xs); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.35; }
-.pair b { font-size: var(--text-sm); color: var(--tone); }
+.pair svg { color: var(--tone); }
 .quantity, .quantity div, .subtotal, .help, .help a, .quote, .more, .more a {
   display: flex;
   align-items: center;
@@ -177,7 +188,7 @@
 .builder [role=alert] { color: var(--color-danger); }
 .checkout { border-top: var(--rule-thin) solid var(--color-rule); padding-top: var(--space-sm); }
 .subtotal { margin-bottom: var(--space-sm); }
-.subtotal strong { color: var(--tone); font: 600 var(--text-lg)/1.2 var(--font-display); }
+.subtotal strong { text-align: right; color: var(--tone); font: 600 var(--text-lg)/1.2 var(--font-display); }
 .terms { margin: var(--space-2xs) 0 var(--space-sm); font-size: var(--text-sm); line-height: 1.45; color: var(--color-muted); }
 .quote {
   width: 100%;
@@ -225,11 +236,11 @@
   .photo { aspect-ratio: 1.65; }
   .photo h2 { font-size: clamp(2rem, 9vw, 3.25rem); margin-top: var(--space-2xs); }
   .photo span { font-size: var(--text-sm); }
-  .selector { margin-block: var(--space-xs) var(--space-md); }
+  .selector { margin-block: var(--space-xs) var(--space-sm); }
   .selector button { gap: var(--space-2xs); padding-bottom: var(--space-2xs); }
   .story { display: none; }
   .pair small { font-size: var(--text-xs); }
-  .pair b { font-size: var(--text-xs); }
+  .gallery b { font-size: clamp(.69rem, 3.1vw, .9rem); letter-spacing: -.02em; word-spacing: -.12em; }
   .more a { font-size: var(--text-xs); }
   .help small { font-size: var(--text-xs); }
   .checkout {
@@ -245,8 +256,13 @@
     background: #fffcf5;
   }
   .subtotal { display: grid; gap: var(--space-3xs); margin: 0; font-size: var(--text-xs); }
-  .subtotal strong { font-size: var(--text-md); }
+  .subtotal strong { text-align: left; font-size: clamp(1rem, 4.3vw, 1.25rem); }
   .quote { width: auto; padding: var(--space-sm); font-size: var(--text-sm); flex-shrink: 0; }
   .quantity input { scroll-margin-bottom: var(--space-3xl); }
+}
+@media (max-width: 23rem) {
+  .gallery a > div { padding-inline: var(--space-2xs); }
+  .quote { padding-inline: var(--space-xs); font-size: var(--text-xs); }
+  .quote svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .photo img { animation: none; } }

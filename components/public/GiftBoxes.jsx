@@ -4,36 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Minus, Phone, Plus } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { GIFT_BOXES, GIFT_TEAS, MAX_GIFT_QUANTITY, validGiftQuantity } from "@/lib/gift-boxes";
-import { RETAIL_BUNDLES, resolveRetailBundle } from "@/lib/retail-bundles";
+import { GIFT_BOXES, GIFT_TEAS, MAX_GIFT_QUANTITY, giftPriceLabel, validGiftQuantity } from "@/lib/gift-boxes";
 import { EVENT_CONTACT } from "@/lib/event-contact";
-import { useRetailCart } from "./RetailCartProvider";
 import PublicSiteHeader from "./PublicSiteHeader";
 import QuickEnquiry from "./QuickEnquiry";
 import styles from "./GiftBoxes.module.css";
 
-const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
-
 export default function GiftBoxes({ initialBox, initialTea, initialQuantity }) {
   const { locale: lang } = useLocale();
   const vi = lang === "vi";
-  const { products, catalogStatus } = useRetailCart();
   const [box, setBox] = useState(() => GIFT_BOXES.find(item => item.id === initialBox) || GIFT_BOXES[0]);
   const [tea, setTea] = useState(() => GIFT_TEAS.find(item => item.id === initialTea) || GIFT_TEAS[0]);
   const [quantity, setQuantity] = useState(validGiftQuantity(initialQuantity) ? String(initialQuantity) : "1");
   const qty = Number(quantity);
   const valid = /^\d+$/.test(quantity) && validGiftQuantity(qty);
-  const choices = GIFT_TEAS.map(item => {
-    const bundle = RETAIL_BUNDLES.find(entry => entry.id === item.id);
-    const result = resolveRetailBundle(bundle, products);
-    const priced = catalogStatus === "ready" && result.canAdd;
-    const enough = priced && result.lines.every(line => line.stock === null || line.stock >= line.qty * qty);
-    return { item, price: priced ? result.subtotal : null, enough };
-  });
-  const selected = choices.find(choice => choice.item === tea);
-  const pending = catalogStatus === "loading" && tea.id !== "custom";
-  const total = !valid ? "—" : pending ? "…" : selected.enough ? money.format(selected.price * qty)
-    : vi ? "Theo báo giá" : "On request";
+  const total = valid ? giftPriceLabel(box, qty) : "—";
 
   function remember(key, value) {
     const url = new URL(window.location.href);
@@ -70,14 +55,18 @@ export default function GiftBoxes({ initialBox, initialTea, initialQuantity }) {
           <p className={styles.story}>{box.story[lang]}</p>
         </div>
         <div className={styles.builder}>
+          <div className={styles.offer}>
+            <span className={styles.label}>{vi ? "Giá mỗi hộp · Đã gồm trà" : "Per box · Tea included"}</span>
+            <strong>{giftPriceLabel(box, 1)}</strong>
+            <span>{box.pack[lang]}</span>
+          </div>
           <fieldset className={styles.teas}>
-            <legend>{vi ? "Chọn trà trong hộp" : "Choose your teas"}</legend>
-            {choices.map(({ item, price }) => <label key={item.id} className={styles.pair}>
+            <legend>{vi ? "Bạn thích trà nào?" : "Which teas do you prefer?"}</legend>
+            {GIFT_TEAS.map(item => <label key={item.id} className={styles.pair}>
               <input type="radio" name="gift-tea" value={item.id} checked={tea === item}
                 onChange={() => { setTea(item); remember("tea", item.id); }}/>
               <span><strong>{item.name[lang]}</strong><small>{item.contents[lang]}</small></span>
-              {item.id !== "custom" && <b>{price ? money.format(price) : catalogStatus === "loading" ? "…" : vi ? "Hỏi giá" : "On request"}</b>}
-              {item.id === "custom" && tea === item && <Check size={18} aria-hidden="true"/>}
+              {tea === item && <Check size={18} aria-hidden="true"/>}
             </label>)}
           </fieldset>
           <div className={styles.quantity}>
@@ -93,10 +82,10 @@ export default function GiftBoxes({ initialBox, initialTea, initialQuantity }) {
             </div>
           </div>
           {!valid && <small id="gift-quantity-error" role="alert">{vi ? "Nhập từ 1 đến 9.999 hộp." : "Enter 1 to 9,999 boxes."}</small>}
-          <p className={styles.terms}>{vi ? "Giá trà chưa gồm hộp và phí giao. Hoàng Long sẽ xác nhận tổng tiền qua Zalo trước khi bạn đặt hàng." : "Tea prices exclude the box and delivery. We’ll confirm the full price on Zalo before you order."}</p>
+          <p className={styles.terms}>{vi ? "Hoàng Long sẽ xác nhận loại trà, giá cuối cùng và phí giao qua Zalo trước khi bạn đặt hàng." : "We’ll confirm your teas, final price and delivery fee on Zalo before you order."}</p>
           <div className={styles.checkout}>
             <div className={styles.subtotal} role="status">
-              <span>{vi ? "Tạm tính tiền trà" : "Tea subtotal"}</span><strong>{total}</strong>
+              <span>{vi ? "Tổng dự kiến" : "Estimated total"}</span><strong>{total}</strong>
             </div>
             <QuickEnquiry giftBox={box} giftTea={tea} giftQuantity={valid ? qty : 0} giftTotal={total} buttonClass={styles.quote}/>
           </div>

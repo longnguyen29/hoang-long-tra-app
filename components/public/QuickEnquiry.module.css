@@ -146,6 +146,7 @@
 .giftDialog .head { position: sticky; inset-block-start: 0; background: var(--color-paper); }
 .giftDialog .body { padding-block: var(--space-sm); }
 .giftDialog .muted { margin: 0; }
+.giftDialog .field input, .giftDialog .field textarea { min-width: 0; }
 .giftDialog .field textarea {
   width: 100%;
   resize: vertical;
