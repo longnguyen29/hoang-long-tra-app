@@ -138,7 +138,7 @@ try {
     await page.getByRole("radio",{name:/Premium/}).check();
     await page.getByText("Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần",{exact:true}).waitFor();
     assert.equal(await page.getByText(/xác nhận số lần ướp/).count(),0);
-    await page.getByRole("status").filter({hasText:/5\.000\.000/}).waitFor();
+    await page.getByRole("status").filter({hasText:/10\.000\.000/}).waitFor();
     for (const name of ["Huyền Kim", "Vân Mây"]) {
       await designs.getByRole("button",{name}).click();
       await page.getByText(name+" · 15–20 gói × 10 g · 150–200 g trà",{exact:true}).waitFor();
