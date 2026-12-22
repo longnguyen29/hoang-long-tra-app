@@ -135,9 +135,11 @@ try {
     await designs.getByRole("button",{name:"Vân Gỗ"}).click();
     await page.getByRole("status").filter({hasText:/3\.000\.000/}).waitFor();
     await page.getByRole("radio",{name:/Premium/}).check();
+    await page.getByText("Lục Trà Dệt Gạo Sen · Ướp thủ công 3 lần hoặc 7 lần",{exact:true}).waitFor();
     await page.getByRole("status").filter({hasText:/5\.000\.000/}).waitFor();
     for (const name of ["Huyền Kim", "Vân Mây"]) {
       await designs.getByRole("button",{name}).click();
+      await page.getByText(name+" · 15–20 gói × 10 g · 150–200 g trà",{exact:true}).waitFor();
       await page.getByRole("radio",{name:/Premium.*Bạch Mẫu Đơn hoặc Bạch Trà Tiên/,checked:true}).waitFor();
       await page.getByText("Hoàng Long sẽ xác nhận loại trà trong hộp khi chốt đơn.").waitFor();
     }
@@ -158,6 +160,7 @@ try {
     await page.getByRole("button",{name:"Xem giỏ hàng (6)"}).click();
     await cartDialog.getByText("Hộp quà Vân Mây · Premium",{exact:true}).waitFor();
     await cartDialog.getByText(/Bạch Mẫu Đơn hoặc Bạch Trà Tiên/).waitFor();
+    assert.equal(await cartDialog.getByText("15–20 gói × 10 g · 150–200 g trà",{exact:true}).count(),2);
     await cartDialog.getByText(/Lục Trà Hoa Sen/).waitFor();
     await cartDialog.getByText(/Lục Trà Sen và Lục Trà Lài/).waitFor();
     await cartDialog.getByRole("button",{name:/Bớt Hộp quà Đồng Hồng/}).click();
