@@ -136,7 +136,7 @@ export default function PartnerPortal() {
       email: auth.email.trim(),
       options: {
         emailRedirectTo: `${window.location.origin}/partners/account`,
-        shouldCreateUser: true,
+        shouldCreateUser: false, // accounts are created only by staff invitation
       },
     });
     setSubmitting(false);
