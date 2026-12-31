@@ -23,10 +23,7 @@ export default function ReorderBox({ supabase, type, onApply, t, TOKENS }) {
     onApply({
       type,
       lines: row.lines,
-      customerName: row.customer_name,
-      contact: row.contact,
-      address: row.address || "",
-      taxNumber: row.tax_number || "",
+      contact: contact.trim(),
     });
     setStatus("applied");
   };

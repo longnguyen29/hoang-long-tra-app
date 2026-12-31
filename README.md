@@ -206,12 +206,10 @@ work; they don't. Verify CORS in a browser, not with `curl -I`.
 - **`track_order` returns only `id` + `status`**, not the customer's name,
   address, etc. — someone who has (or guesses) an order ID only sees shipping
   progress, matching what the UI actually displays.
-- **`reorder_lookup` (phone/email → last order) is a privacy trade-off worth
-  knowing about:** anyone who enters a real customer's phone number or email
-  can see that customer's last order (name, address, items). This mirrors a
-  feature in the original prototype; if that's a concern, consider removing
-  the "Ordered before?" box (`components/ReorderBox.jsx`) from the public
-  pages, or gating it behind a one-time code sent to the customer.
+- **`reorder_lookup` (phone/email → last order) returns tea items only** — never
+  the customer's name, address, tax number or prices. Someone who knows a
+  customer's phone number or email can still see which teas were last ordered;
+  gate it behind a one-time code if that becomes a concern.
 - **Staff roles aren't differentiated yet.** `staff_roles.role` is stored
   (`admin` / `manager` / `employee`) but every row currently grants the same
   full Front Desk access. Add role checks in `is_staff()` or in the UI later
