@@ -1523,10 +1523,8 @@ export default function TeaConsole({ isAdmin, staffEmail, onLogout, initialSecti
       });
       setCart(newCart);
     }
-    setOrderName(order.customerName);
+    // The lookup returns items only; the customer types their own name and address.
     setOrderContact(order.contact);
-    setOrderAddress(order.address || "");
-    setOrderTaxNumber(order.taxNumber || "");
   };
 
   const submitOrder = async (type) => {
