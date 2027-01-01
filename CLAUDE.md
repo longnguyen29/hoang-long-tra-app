@@ -7,6 +7,7 @@ Read `design.md` before any UI change; tokens live in `tokens.css` (paper / jade
 - Public site (`app/`, `components/public`, `components/home-editorial`) — Vietnamese first, `/en /ja /zh /ru` international pages.
 - `/xuc-tien` — trade-promotion & cooperation portal for authorities, agencies, investors. Content in `lib/trade-promotion.js`. Every national figure must carry a public source; company figures are labelled company-declared; programmes are offers, never claimed results. Must stay clearly an enterprise site, not a state agency.
 - `/admin` — staff workbench. Navigation in `components/staff/staff-navigation.js`; ⌘K quick-jump in `QuickJump.jsx`.
+- `/admin/company` — Sổ công ty: state deadlines, company papers with expiry, month close, company setup. Logic in `lib/company-desk.js`; never show "ổn" when data failed to load or was never checked.
 - `/partners` — partner network.
 
 ## Admin rules

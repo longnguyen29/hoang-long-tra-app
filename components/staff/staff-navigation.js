@@ -1,6 +1,6 @@
 import {
   BarChart3, Beaker, ClipboardCheck, ClipboardList, FlaskConical,
-  Handshake, Settings2, Sprout, Search, ListChecks, Network, Files, BrainCircuit, Sparkles, Factory, Globe2,
+  Handshake, Settings2, Sprout, Search, ListChecks, Network, Files, BrainCircuit, Sparkles, Factory, Globe2, Landmark,
 } from "lucide-react";
 
 export const STAFF_APPS = {
@@ -119,8 +119,15 @@ export const STAFF_WORK_AREAS = [
     { module: "control", label: "Xếp hạng", href: "/admin/control?tab=rankings" },
     { module: "control", label: "Thanh toán", href: "/admin/control?tab=payment" },
   ] },
+  { id: "company", label: "Công ty & giấy tờ", icon: Landmark, links: [
+    { module: "documents", label: "Sổ công ty", href: "/admin/company", description: "Hạn nhà nước, giấy tờ, việc cần làm ngay." },
+    { module: "documents", label: "Giấy tờ & hạn", href: "/admin/company?tab=papers", description: "Giấy phép, chứng nhận, hợp đồng nền và ngày hết hạn." },
+    { module: "documents", label: "Khóa sổ tháng", href: "/admin/company?tab=month", description: "Các việc chốt sổ hằng tháng." },
+    { module: "documents", label: "Dựng công ty mới", href: "/admin/company?tab=setup", description: "Các bước lập công ty theo thứ tự." },
+    { module: "documents", label: "Soạn hợp đồng" },
+  ] },
   { id: "content", label: "Nội dung & website", icon: Globe2, links: [
-    { module: "house" }, { module: "growth" }, { module: "knowledge" }, { module: "documents" },
+    { module: "house" }, { module: "growth" }, { module: "knowledge" },
     { label: "Xem website", href: "/", external: true },
     { label: "Cổng hợp tác & xúc tiến", href: "/xuc-tien", external: true },
   ] },

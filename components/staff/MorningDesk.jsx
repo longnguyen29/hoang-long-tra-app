@@ -35,6 +35,7 @@ import { dashboardTextError, FOCUS_TITLE_LIMIT } from "@/lib/dashboard-task-inpu
 import { STAFF_APPS as APPS, STAFF_APP_LIST as APP_LIST } from "./staff-navigation";
 import DashboardPlanner from "./DashboardPlanner";
 import BusinessCycleMap from "./BusinessCycleMap";
+import CompanyPulse from "./CompanyPulse";
 import SampleFollowups from "./SampleFollowups";
 import OrderJourneyMap from "./OrderJourneyMap";
 import RecentStaffActivity from "./RecentStaffActivity";
@@ -616,6 +617,8 @@ export default function MorningDesk({ supabase, email, role, onLogout }) {
         </nav>}
 
         {error && <p className={styles.error} role="alert"><AlertTriangle />{error}<button onClick={() => setError("")} aria-label="Đóng thông báo">×</button></p>}
+
+        {canReview && (allowedModules === null || allowedModules.includes("documents")) && <CompanyPulse supabase={supabase} revision={cycleRevision}/>}
 
         <section className={styles.metrics} aria-label="Sự thật vận hành">
           {metrics.map(([label, value, note]) => (

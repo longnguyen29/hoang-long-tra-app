@@ -19,6 +19,7 @@
     "test:growth": "node --test lib/growth-judge.test.mjs lib/growth-ai.test.mjs",
     "test:ai": "node --test lib/claude.test.mjs lib/growth-ai.test.mjs tests/assistant-extract.test.mjs lib/customer-memory-core.test.mjs",
     "test:recipes": "node --test lib/recipe-lab.test.mjs lib/recipe-radar.test.mjs lib/house-recipes.test.mjs",
+    "test:company": "node --test lib/company-desk.test.mjs",
     "test:journey": "node --test lib/customer-journey.test.mjs",
     "test:materials": "node --test lib/material-planning.test.mjs",
     "test:attribution": "node --test lib/public-attribution.test.mjs",
